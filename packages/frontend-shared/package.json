@@ -32,6 +32,7 @@
     "./ui/chip-button": "./src/shared/ui/atoms/chip-button/index.ts",
     "./ui/chip": "./src/shared/ui/atoms/chip/index.ts",
     "./ui/tile": "./src/shared/ui/atoms/tile/index.ts",
+    "./ui/input-group": "./src/shared/ui/molecules/input-group/index.ts",
     "./ui/button": "./src/shared/ui/atoms/button/index.ts",
     "./ui/link": "./src/shared/ui/atoms/link/index.ts",
     "./ui/skip-link": "./src/shared/ui/atoms/skip-link/index.ts",

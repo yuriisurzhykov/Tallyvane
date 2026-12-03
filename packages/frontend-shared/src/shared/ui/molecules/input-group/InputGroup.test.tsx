@@ -1,0 +1,41 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { Field } from "../field";
+import { InputGroup } from "./InputGroup";
+
+describe("InputGroup", () => {
+    it("puts the input between its slots, in one frame", () => {
+        render(<InputGroup aria-label="Salary" leading={ <span>$</span> } trailing={ <span>a year</span> }/>);
+
+        const input = screen.getByRole("textbox", { name: "Salary" });
+        const frame = input.parentElement;
+        expect(frame).toHaveTextContent("$a year");
+        expect(frame).toHaveClass("border", "bg-surface-elevated");
+    });
+
+    it("gives the input what Field wires up, not the frame", () => {
+        render(
+            <Field label="Region" error="Name one">
+                <InputGroup/>
+            </Field>,
+        );
+
+        const input = screen.getByRole("textbox", { name: "Region" });
+        expect(input).toHaveAttribute("aria-invalid", "true");
+    });
+
+    it("reports typing from the input", () => {
+        const onChange = vi.fn();
+        render(<InputGroup aria-label="Link" onChange={ onChange }/>);
+
+        fireEvent.change(screen.getByRole("textbox", { name: "Link" }), { target: { value: "https://example.test" } });
+
+        expect(onChange).toHaveBeenCalled();
+    });
+
+    it("takes the tall frame's corner at the large size", () => {
+        render(<InputGroup aria-label="Tall" size="lg" className="max-w-full"/>);
+
+        expect(screen.getByRole("textbox", { name: "Tall" }).parentElement).toHaveClass("rounded-control-large", "max-w-full");
+    });
+});
