@@ -77,3 +77,7 @@ to route — `Text` itself owns the actual five-tone `switch`, per its own
 `resolveColorClassName`). Dependency inversion: `Stat` depends on `Text`'s
 public `tone`/`color` contract, never on `Text`'s internal `TONE_CLASS`/
 `COLOR_CLASS` lookup tables.
+
+## Large and centred
+
+2026-12-03. The approved design shows a large centred figure in the comparison summary, so `Stat` gained two optional props. `size="lg"` wraps the value in `Text` with the `display` variant, which renders a span, so a plain string or number reads as a summary figure; `size="md"` is the default and renders exactly as before, with no wrapper. `align="center"` adds `items-center text-center` to the outer stack and `justify-center` to the value row, so the label and the value with its delta sit on the centre line; `align="start"` is the default and adds nothing. A caller's `className` is still merged onto the outer stack alongside the centring classes. The rejected alternative was for the comparison screen to wrap `Stat` in its own display-styled span and centring div, which would have re-decided the figure's typography and alignment on that one screen, the drift this component exists to prevent. The large size applies only to `value`, not to the label or the delta, because the delta is a status cue and should keep its small size beside the figure.

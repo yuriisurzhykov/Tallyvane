@@ -38,4 +38,35 @@ describe("Stat", () => {
         const container = screen.getByText("Applications this week").parentElement;
         expect(container).toHaveClass("col-span-2");
     });
+
+    it("leaves the value unwrapped and start-aligned by default", () => {
+        render(<Stat label="Applications this week" value="12" />);
+        expect(screen.getByText("12")).not.toHaveClass("text-display");
+        expect(screen.getByText("Applications this week").parentElement).not.toHaveClass("items-center", "text-center");
+    });
+
+    it("treats size md the same as the default", () => {
+        render(<Stat label="Applications this week" value="12" size="md" />);
+        expect(screen.getByText("12")).not.toHaveClass("text-display");
+    });
+
+    it("wraps a plain value in the display text style at size lg, as a span", () => {
+        render(<Stat label="Applications this week" value="12" size="lg" />);
+        const figure = screen.getByText("12");
+        expect(figure).toHaveClass("text-display");
+        expect(figure.tagName).toBe("SPAN");
+    });
+
+    it("centres the label and the value row at align center", () => {
+        render(<Stat label="Applications this week" value="12" align="center" />);
+        const container = screen.getByText("Applications this week").parentElement;
+        expect(container).toHaveClass("items-center", "text-center");
+        expect(screen.getByText("12")).toHaveClass("justify-center");
+    });
+
+    it("keeps a caller className alongside the centring classes", () => {
+        render(<Stat label="Applications this week" value="12" align="center" className="col-span-2" />);
+        const container = screen.getByText("Applications this week").parentElement;
+        expect(container).toHaveClass("col-span-2", "items-center", "text-center");
+    });
 });

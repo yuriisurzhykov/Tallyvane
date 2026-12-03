@@ -57,6 +57,22 @@ export const NeutralDelta: Story<StatProps> = {
     },
 };
 
+export const LargeFigure: Story<StatProps> = {
+    args: {
+        label: "Applications this week",
+        value: "12",
+        size: "lg",
+    },
+};
+
+export const CentredFigure: Story<StatProps> = {
+    args: {
+        label: "Applications this week",
+        value: <Numeric>{"12"}</Numeric>,
+        align: "center",
+    },
+};
+
 /** `value` is `ReactNode`, not necessarily numeric — a caller may compose any pre-styled content. */
 export const NonNumericValue: Story<StatProps> = {
     args: {
