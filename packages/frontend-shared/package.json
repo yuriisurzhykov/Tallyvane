@@ -35,6 +35,7 @@
     "./ui/input-group": "./src/shared/ui/molecules/input-group/index.ts",
     "./ui/section": "./src/shared/ui/molecules/section/index.ts",
     "./ui/page-header": "./src/shared/ui/molecules/page-header/index.ts",
+    "./ui/waveform": "./src/shared/ui/atoms/waveform/index.ts",
     "./ui/button": "./src/shared/ui/atoms/button/index.ts",
     "./ui/link": "./src/shared/ui/atoms/link/index.ts",
     "./ui/skip-link": "./src/shared/ui/atoms/skip-link/index.ts",
