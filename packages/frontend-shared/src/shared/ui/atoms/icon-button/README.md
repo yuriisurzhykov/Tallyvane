@@ -52,3 +52,8 @@ is this asked" button is a circle (`shape="round"`). Neither could be reached wi
 only. The 56px size rounds with `controlLarge`, like `Button`.
 
 2026-12-03. An `xs` size (24px) was added for a button inside a chip, so `Tag` no longer draws its own.
+
+## Disabled
+
+2026-12-03. A disabled icon button looked the same as an enabled one, so each caller that disabled it had to dim it.
+It now carries the same dimming and cursor as `Button`, for the native attribute and for Base UI's `data-disabled`.

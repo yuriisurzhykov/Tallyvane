@@ -133,4 +133,14 @@ describe("IconButton", () => {
         expect(screen.getByRole("button", { name: "Close" })).toHaveClass("rounded-control");
         expect(screen.getByRole("button", { name: "Why" })).toHaveClass("rounded-pill");
     });
+
+    it("looks disabled when it is disabled", () => {
+        render(
+            <IconButton tone="primary" label="Send" disabled>
+                x
+            </IconButton>,
+        );
+
+        expect(screen.getByRole("button", { name: "Send" })).toHaveClass("disabled:opacity-60", "disabled:cursor-not-allowed");
+    });
 });

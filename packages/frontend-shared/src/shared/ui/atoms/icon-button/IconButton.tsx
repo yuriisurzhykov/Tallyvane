@@ -69,7 +69,7 @@ export type IconButtonProps = useRender.ComponentProps<"button"> & IconButtonOwn
 /** Icon-only action. As wide as it is tall at every size, and always named via `aria-label` — there is no icon-only button with no name. */
 export function IconButton({ label, tone, size = "md", shape = "square", render, className, ...props }: IconButtonProps) {
     const radius = shape === "round" ? "rounded-pill" : size === "lg" ? "rounded-control-large" : size === "xs" ? "rounded-chip" : "rounded-control";
-    const classNames = `inline-flex shrink-0 items-center justify-center outline-none transition-hover focus-visible:focus-ring ${ radius } ${ SIZE_CLASS[size] } ${ TONE_CLASS[tone] }`;
+    const classNames = `inline-flex shrink-0 items-center justify-center outline-none transition-hover focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 ${ radius } ${ SIZE_CLASS[size] } ${ TONE_CLASS[tone] }`;
 
     return useRender({
         defaultTagName: "button",
