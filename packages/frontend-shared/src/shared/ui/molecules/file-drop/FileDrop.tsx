@@ -1,12 +1,11 @@
 import type { MouseEvent } from "react";
 import { useRef, useState } from "react";
-import { FileText, Upload, X } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { VisuallyHidden } from "../../atoms/visually-hidden";
 import { Text } from "../../atoms/text";
 import { Truncate } from "../../atoms/truncate";
 import { Button } from "../../atoms/button";
 import { IconButton } from "../../atoms/icon-button";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 import { useDragTracking } from "./use-drag-tracking";
 
 export interface FileDropProps {
@@ -40,8 +39,6 @@ export interface FileDropProps {
  */
 const CLASS_NAME =
     "flex flex-col items-center justify-center gap-stack-tight rounded-card border-2 border-dashed border-border-default bg-surface-inset p-section-gap text-center transition-hover data-[dragging-over]:border-interactive-primary data-[dragging-over]:bg-interactive-primary-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
-
-const DROP_ICON_CLASS = `text-text-muted h-[calc(var(--control-icon)*1.5)] w-[calc(var(--control-icon)*1.5)]`;
 
 /**
  * Tier 0 — the drop zone and file selection only, single file. Upload
@@ -169,7 +166,7 @@ function SelectedFileView({ file, clearLabel, disabled, onClear }: {
 }) {
     return (
         <>
-            <FileText aria-hidden="true" className={DROP_ICON_CLASS}/>
+            <Icon name="file" size="lg" className="text-text-muted"/>
             <div className="flex items-center gap-inline-tight">
                 {/* `Truncate` takes no `style` prop (see its own README) — the width cap lives on this plain wrapper instead, which `Truncate`'s own `overflow-hidden` then clips against. */ }
                 <div style={ { maxWidth: "var(--ds-component-file-drop-filename-max-width)" } }>
@@ -180,7 +177,7 @@ function SelectedFileView({ file, clearLabel, disabled, onClear }: {
                     </Truncate>
                 </div>
                 <IconButton label={ clearLabel } tone="ghost" size="sm" disabled={ disabled } onClick={ onClear }>
-                    <X aria-hidden="true" className={CONTROL_ICON_CLASS}/>
+                    <Icon name="close"/>
                 </IconButton>
             </div>
         </>
@@ -195,7 +192,7 @@ function BrowsePrompt({ label, browseLabel, disabled, onBrowse }: {
 }) {
     return (
         <>
-            <Upload aria-hidden="true" className={DROP_ICON_CLASS}/>
+            <Icon name="upload" size="lg" className="text-text-muted"/>
             <Text variant="small" color="muted">
                 { label }
             </Text>

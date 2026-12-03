@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { Input, type InputProps, type InputSize } from "../../atoms/input";
 import { IconButton } from "../../atoms/icon-button";
-import { CONTROL_ICON_CLASS, mergeStyle } from "../../../lib";
+import { mergeStyle } from "../../../lib";
 
 export interface PasswordFieldOwnProps {
     /** Accessible name for the toggle while the password is hidden — announces the action the click performs, not the current state. */
@@ -49,7 +49,7 @@ export function PasswordField({ showPasswordLabel, hidePasswordLabel, size = "md
                 onClick={() => { setVisible((current) => !current); }}
                 className="absolute top-1/2 right-0 -translate-y-1/2"
             >
-                {visible ? <EyeOff className={CONTROL_ICON_CLASS} /> : <Eye className={CONTROL_ICON_CLASS} />}
+                {visible ? <Icon name="eyeOff" /> : <Icon name="eye" />}
             </IconButton>
         </div>
     );

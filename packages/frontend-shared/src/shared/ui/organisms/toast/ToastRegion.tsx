@@ -5,6 +5,7 @@ import { Toast as BaseToast } from "@base-ui/react/toast";
 import type { ToastManager } from "@base-ui/react/toast";
 import { Dot } from "../../atoms/dot";
 import { IconButton } from "../../atoms/icon-button";
+import { Icon } from "../../atoms/icon";
 
 export type ToastTone = "neutral" | "info" | "success" | "danger" | "attention";
 
@@ -138,19 +139,6 @@ export function useToast<Data extends object = Record<string, never>>(): {
 }
 
 /**
- * A placeholder glyph — real icons arrive once `Icon`'s own API is decided
- * (`COMPONENTS.md` §13). Kept private to this file, same reasoning as
- * `Popover.tsx`'s own copy.
- */
-function DismissGlyph() {
-    return (
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        </svg>
-    );
-}
-
-/**
  * `bg-status-{tone}-subtle` mirrors `Badge`'s own planned tone treatment
  * (`COMPONENTS.md`'s Status and feedback row: "`tone` plus `solid`/`subtle`,
  * backed by the existing `statusBadge` component tokens") rather than a
@@ -197,7 +185,7 @@ function ToastItem<Data extends object>({ toast }: { readonly toast: BaseToast.R
             <BaseToast.Close
                 render={
                     <IconButton label="Dismiss" tone="ghost" size="sm">
-                        <DismissGlyph />
+                        <Icon name="close" />
                     </IconButton>
                 }
             />

@@ -1,7 +1,7 @@
 import type { CheckboxRootProps as BaseCheckboxRootProps } from "@base-ui/react/checkbox";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
-import { Check, Minus } from "lucide-react";
-import { CONTROL_ICON_CLASS, mergeStyle } from "../../../lib";
+import { Icon } from "../icon";
+import { mergeStyle } from "../../../lib";
 
 export interface CheckboxOwnProps {
     /** Layout and position only — see `COMPONENTS.md` §11. */
@@ -55,8 +55,8 @@ export function Checkbox({ className, style, ...props }: CheckboxProps) {
             { ...props }
         >
             <BaseCheckbox.Indicator className="flex" keepMounted={ false }>
-                <Check aria-hidden="true" className={`${CONTROL_ICON_CLASS} group-data-[indeterminate]:hidden`}/>
-                <Minus aria-hidden="true" className={`${CONTROL_ICON_CLASS} hidden group-data-[indeterminate]:block`}/>
+                <Icon name="check" className="group-data-[indeterminate]:hidden"/>
+                <Icon name="minus" className="hidden group-data-[indeterminate]:block"/>
             </BaseCheckbox.Indicator>
         </BaseCheckbox.Root>
     );

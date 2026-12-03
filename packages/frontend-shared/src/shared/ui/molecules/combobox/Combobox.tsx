@@ -2,11 +2,10 @@
 
 import type { ReactNode } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { Check, ChevronDown, X } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { IconButton } from "../../atoms/icon-button";
 import { Separator } from "../../atoms/separator";
 import { Text } from "../../atoms/text";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 
 export type ComboboxSize = "sm" | "md" | "lg";
 
@@ -168,7 +167,7 @@ function Trigger({ label, children, className }: ComboboxIconButtonOwnProps) {
         <BaseCombobox.Trigger
             render={
                 <IconButton label={ label } tone="ghost" size="sm" className={ className }>
-                    { children ?? <ChevronDown className={CONTROL_ICON_CLASS}/> }
+                    { children ?? <Icon name="chevronDown"/> }
                 </IconButton>
             }
         />
@@ -180,7 +179,7 @@ function Clear({ label, children, className }: ComboboxIconButtonOwnProps) {
         <BaseCombobox.Clear
             render={
                 <IconButton label={ label } tone="ghost" size="sm" className={ className }>
-                    { children ?? <X className={CONTROL_ICON_CLASS}/> }
+                    { children ?? <Icon name="close"/> }
                 </IconButton>
             }
         />
@@ -303,7 +302,7 @@ function Item({ children, className, ...rest }: ComboboxItemProps) {
         <BaseCombobox.Item className={ [ITEM_CLASS, className].filter(Boolean).join(" ") } { ...rest }>
             <span className="flex w-4 shrink-0 items-center justify-center">
                 <BaseCombobox.ItemIndicator>
-                    <Check className={CONTROL_ICON_CLASS}/>
+                    <Icon name="check"/>
                 </BaseCombobox.ItemIndicator>
             </span>
             <span className="flex-1 text-left">{ children }</span>

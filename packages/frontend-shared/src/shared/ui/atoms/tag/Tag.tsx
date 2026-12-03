@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { X } from "lucide-react";
-import { CONTROL_ICON_CLASS } from "../../../lib";
+import { Icon } from "../icon";
 
 export type TagTone = "neutral" | "info" | "attention" | "success" | "danger";
 
@@ -84,7 +83,7 @@ export function Tag({ tone = "neutral", children, onRemove, removeLabel, classNa
         <span className={ classNames }>
             { children }
             <button type="button" aria-label={ removeLabel } onClick={ onRemove } className={ REMOVE_BUTTON_CLASS }>
-                <X aria-hidden="true" className={CONTROL_ICON_CLASS}/>
+                <Icon name="close"/>
             </button>
         </span>
     );

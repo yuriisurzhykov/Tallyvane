@@ -75,6 +75,13 @@ module.exports = {
             to: { path: "^\\.\\./design-tokens/" },
         },
         {
+            name: "ui-glyphs-only-through-icon",
+            severity: "error",
+            comment: "Draw a glyph with `Icon`, so the set is named in one place and can be swapped there.",
+            from: { path: "^src/", pathNot: "^src/shared/ui/atoms/icon/" },
+            to: { path: "node_modules/(\\.pnpm/)?lucide-react" },
+        },
+        {
             name: "ui-atoms-compose-downward",
             severity: "error",
             comment: "Atomic design: an atom may import atoms only. Move the importer up a level instead.",

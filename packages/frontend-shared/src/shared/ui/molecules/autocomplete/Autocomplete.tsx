@@ -2,11 +2,10 @@
 
 import type { ReactNode } from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
-import { ChevronDown, X } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { IconButton } from "../../atoms/icon-button";
 import { Separator } from "../../atoms/separator";
 import { Text } from "../../atoms/text";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 
 export type AutocompleteSize = "sm" | "md" | "lg";
 
@@ -133,7 +132,7 @@ function Trigger({ label, children, className }: AutocompleteIconButtonOwnProps)
         <BaseAutocomplete.Trigger
             render={
                 <IconButton label={ label } tone="ghost" size="sm" className={ className }>
-                    { children ?? <ChevronDown className={CONTROL_ICON_CLASS}/> }
+                    { children ?? <Icon name="chevronDown"/> }
                 </IconButton>
             }
         />
@@ -145,7 +144,7 @@ function Clear({ label, children, className }: AutocompleteIconButtonOwnProps) {
         <BaseAutocomplete.Clear
             render={
                 <IconButton label={ label } tone="ghost" size="sm" className={ className }>
-                    { children ?? <X className={CONTROL_ICON_CLASS}/> }
+                    { children ?? <Icon name="close"/> }
                 </IconButton>
             }
         />

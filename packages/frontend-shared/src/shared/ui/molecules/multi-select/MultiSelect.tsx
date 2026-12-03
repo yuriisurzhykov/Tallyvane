@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import { X } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { Combobox } from "../combobox";
 import type { TagTone } from "../../atoms/tag";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 
 export type MultiSelectSize = "sm" | "md" | "lg";
 
@@ -185,7 +184,7 @@ function ChipRemove({ label, children, className }: MultiSelectChipRemoveProps) 
     return (
         <BaseCombobox.ChipRemove aria-label={ label }
                                  className={ [REMOVE_BUTTON_CLASS, className].filter(Boolean).join(" ") }>
-            { children ?? <X className={CONTROL_ICON_CLASS} aria-hidden="true"/> }
+            { children ?? <Icon name="close"/> }
         </BaseCombobox.ChipRemove>
     );
 }

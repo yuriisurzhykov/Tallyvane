@@ -2,10 +2,9 @@
 
 import { createContext, type ReactNode, use } from "react";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import { Minus, Plus } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { IconButton } from "../../atoms/icon-button";
 import { Text } from "../../atoms/text";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 
 export type NumberFieldSize = "sm" | "md" | "lg";
 
@@ -236,7 +235,7 @@ function Increment({ label, size, children, className }: NumberFieldStepperOwnPr
             render={
                 <IconButton label={ label } tone="neutral" size={ resolvedSize }
                             className={ [DISABLED_CLASS, className].filter(Boolean).join(" ") }>
-                    { children ?? <Plus className={CONTROL_ICON_CLASS}/> }
+                    { children ?? <Icon name="plus"/> }
                 </IconButton>
             }
         />
@@ -254,7 +253,7 @@ function Decrement({ label, size, children, className }: NumberFieldStepperOwnPr
             render={
                 <IconButton label={ label } tone="neutral" size={ resolvedSize }
                             className={ [DISABLED_CLASS, className].filter(Boolean).join(" ") }>
-                    { children ?? <Minus className={CONTROL_ICON_CLASS}/> }
+                    { children ?? <Icon name="minus"/> }
                 </IconButton>
             }
         />

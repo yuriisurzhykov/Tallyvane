@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ChangeEventHandler } from "react";
-import { Search, X } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { Input, type InputProps } from "../../atoms/input";
-import { CONTROL_ICON_CLASS, mergeStyle } from "../../../lib";
+import { mergeStyle } from "../../../lib";
 
 export interface SearchFieldOwnProps {
     readonly value: string;
@@ -116,7 +116,7 @@ export function SearchField({
 
     return (
         <div className={["relative", className].filter(Boolean).join(" ")}>
-            <Search className={`pointer-events-none absolute top-1/2 left-inline -translate-y-1/2 text-text-muted ${CONTROL_ICON_CLASS}`} />
+            <Icon name="search" className="pointer-events-none absolute top-1/2 left-inline -translate-y-1/2 text-text-muted" />
             <Input
                 {...rest}
                 ref={inputRef}
@@ -134,7 +134,7 @@ export function SearchField({
                     onClick={handleClear}
                     className="absolute top-1/2 right-inline -translate-y-1/2 rounded-control p-inline-tight text-text-muted transition-hover hover:bg-surface-row-hover hover:text-text-primary focus-visible:focus-ring"
                 >
-                    <X className={CONTROL_ICON_CLASS} />
+                    <Icon name="close" />
                 </button>
             ) : null}
         </div>

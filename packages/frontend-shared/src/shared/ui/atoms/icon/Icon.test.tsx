@@ -9,7 +9,13 @@ describe("Icon", () => {
 
         expect(glyph).not.toBeNull();
         expect(glyph).toHaveAttribute("aria-hidden", "true");
-        expect(glyph).toHaveClass("size-stack");
+        expect(glyph).toHaveClass("h-(--control-icon)");
+    });
+
+    it("draws the standalone size larger than the in-control one", () => {
+        const { container } = render(<Icon name="upload" size="lg" />);
+
+        expect(container.querySelector("svg")).toHaveClass("h-[calc(var(--control-icon)*1.5)]");
     });
 
     it("passes layout classes through", () => {

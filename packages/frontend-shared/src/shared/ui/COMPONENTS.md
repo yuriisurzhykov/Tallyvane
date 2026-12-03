@@ -517,6 +517,9 @@ deferred:
 
 None of this is decided. Revisit before `Icon` is actually implemented.
 
+Since then `Icon` was implemented with a `name` union over Lucide (`atoms/icon/README.md`); the text above is
+the earlier proposal.
+
 **Charts.** Hand-built SVG, decided. Three shapes are needed — funnel, weekly
 activity, rejection breakdown — and they must take their colours from status
 roles and stay legible in both themes. No dependency.

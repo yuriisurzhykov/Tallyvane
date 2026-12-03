@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
-import { cn, CONTROL_ICON_CLASS } from "../../../lib";
+import { Icon } from "../../atoms/icon";
+import { cn } from "../../../lib";
 import { Truncate } from "../../atoms/truncate";
 import { useDataTableContext } from "./data-table-context";
 import type { DataTableHeaderProps } from "./DataTable.types";
@@ -17,9 +17,9 @@ function sortAriaValue(sorted: false | "asc" | "desc"): "ascending" | "descendin
 }
 
 function SortIcon({ sorted }: { readonly sorted: false | "asc" | "desc" }) {
-    if (sorted === "asc") return <ArrowUp className={CONTROL_ICON_CLASS} aria-hidden="true"/>;
-    if (sorted === "desc") return <ArrowDown className={CONTROL_ICON_CLASS} aria-hidden="true"/>;
-    return <ChevronsUpDown className={`${CONTROL_ICON_CLASS} opacity-60`} aria-hidden="true"/>;
+    if (sorted === "asc") return <Icon name="arrowUp"/>;
+    if (sorted === "desc") return <Icon name="arrowDown"/>;
+    return <Icon name="chevronsUpDown" className="opacity-60"/>;
 }
 
 /**

@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Icon as Glyph } from "../../atoms/icon";
 import { Separator } from "../../atoms/separator";
 import { Text } from "../../atoms/text";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 
 export type SelectSize = "sm" | "md" | "lg";
 
@@ -103,7 +102,7 @@ export interface SelectIconProps {
 function Icon({ className }: SelectIconProps) {
     return (
         <BaseSelect.Icon className={ ["shrink-0 text-text-muted", className].filter(Boolean).join(" ") }>
-            <ChevronsUpDown className={CONTROL_ICON_CLASS}/>
+            <Glyph name="chevronsUpDown"/>
         </BaseSelect.Icon>
     );
 }
@@ -194,7 +193,7 @@ function Item({ children, className, ...rest }: SelectItemProps) {
         <BaseSelect.Item className={ [ITEM_CLASS, className].filter(Boolean).join(" ") } { ...rest }>
             <span className="flex w-4 shrink-0 items-center justify-center">
                 <BaseSelect.ItemIndicator>
-                    <Check className={CONTROL_ICON_CLASS}/>
+                    <Glyph name="check"/>
                 </BaseSelect.ItemIndicator>
             </span>
             <BaseSelect.ItemText className="flex-1 text-left">{ children }</BaseSelect.ItemText>

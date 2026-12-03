@@ -2,6 +2,7 @@
 
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { IconButton } from "../../atoms/icon-button";
+import { Icon } from "../../atoms/icon";
 
 /**
  * `Root` and `Trigger` render no tokens of their own — `Root` renders no DOM
@@ -116,20 +117,6 @@ export function PopoverArrow({ className, ...rest }: PopoverArrowProps) {
     );
 }
 
-/**
- * A placeholder glyph — real icons arrive once `Icon`'s own API is decided
- * (`COMPONENTS.md` §13). Kept private to this file rather than shared,
- * since minting a shared close-icon component would itself be a quiet
- * answer to that still-open decision.
- */
-function DismissGlyph() {
-    return (
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        </svg>
-    );
-}
-
 export interface PopoverCloseProps {
     /** The accessible name for the close button — required, per `IconButton`'s own contract. */
     readonly label: string;
@@ -142,7 +129,7 @@ export function PopoverClose({ label, className }: PopoverCloseProps) {
         <BasePopover.Close
             render={
                 <IconButton label={label} tone="ghost" size="sm" {...(className ? { className } : {})}>
-                    <DismissGlyph />
+                    <Icon name="close" />
                 </IconButton>
             }
         />

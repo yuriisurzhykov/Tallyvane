@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { IconButton } from "../../atoms/icon-button";
 import { Text } from "../../atoms/text";
+import { Icon } from "../../atoms/icon";
 
 /** See `Popover.tsx` for why `Trigger` is re-exported directly rather than wrapped with nothing to add. */
 const DrawerTrigger = BaseDrawer.Trigger;
@@ -105,19 +106,6 @@ function DrawerDescription({ children, className, ...rest }: DrawerDescriptionPr
     );
 }
 
-/**
- * A placeholder glyph — real icons arrive once `Icon`'s own API is decided
- * (`COMPONENTS.md` §13). Kept private to this file rather than shared, for
- * the same reason `Popover.tsx` keeps its own copy instead of exporting one.
- */
-function DismissGlyph() {
-    return (
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        </svg>
-    );
-}
-
 export interface DrawerCloseProps {
     /** The accessible name for the close button — required, per `IconButton`'s own contract. */
     readonly label: string;
@@ -130,7 +118,7 @@ function DrawerClose({ label, className }: DrawerCloseProps) {
         <BaseDrawer.Close
             render={
                 <IconButton label={label} tone="ghost" size="sm" {...(className ? { className } : {})}>
-                    <DismissGlyph />
+                    <Icon name="close" />
                 </IconButton>
             }
         />

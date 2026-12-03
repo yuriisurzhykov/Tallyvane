@@ -1,8 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { RowData } from "@tanstack/react-table";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { Icon } from "../../atoms/icon";
 import { Collapsible } from "../../molecules/collapsible";
-import { CONTROL_ICON_CLASS } from "../../../lib";
 import { useDataTableContext } from "./data-table-context";
 import { handleRovingKeyDown } from "./handle-roving-key-down";
 import { Cell } from "./Cell";
@@ -84,7 +83,7 @@ function ExpandToggleCell({ rowIndex, expanded }: { readonly rowIndex: number; r
             onKeyDown={handleKeyDown}
             onFocus={() => { actions.moveActiveCell(rowIndex, 0); }}
         >
-            {expanded ? <ChevronDown className={CONTROL_ICON_CLASS} aria-hidden="true" /> : <ChevronRight className={CONTROL_ICON_CLASS} aria-hidden="true" />}
+            {expanded ? <Icon name="chevronDown" /> : <Icon name="chevronRight" />}
         </Collapsible.Trigger>
     );
 }
