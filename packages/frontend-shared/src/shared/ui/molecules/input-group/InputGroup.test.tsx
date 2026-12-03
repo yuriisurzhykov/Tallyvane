@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Field } from "../field";
-import { InputGroup } from "./InputGroup";
+import { InputFrame, InputGroup } from "./InputGroup";
 
 describe("InputGroup", () => {
     it("puts the input between its slots, in one frame", () => {
@@ -37,5 +37,17 @@ describe("InputGroup", () => {
         render(<InputGroup aria-label="Tall" size="lg" className="max-w-full"/>);
 
         expect(screen.getByRole("textbox", { name: "Tall" }).parentElement).toHaveClass("rounded-control-large", "max-w-full");
+    });
+
+    it("frames a control that is not the package's Input", () => {
+        render(
+            <InputFrame trailing="kg">
+                <input aria-label="Weight" />
+            </InputFrame>,
+        );
+
+        const input = screen.getByRole("textbox", { name: "Weight" });
+        expect(input.parentElement).toHaveClass("border", "bg-surface-elevated");
+        expect(input.parentElement).toHaveTextContent("kg");
     });
 });

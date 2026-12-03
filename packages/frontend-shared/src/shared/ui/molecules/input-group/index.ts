@@ -1,2 +1,2 @@
-export { InputGroup } from "./InputGroup";
-export type { InputGroupOwnProps, InputGroupProps } from "./InputGroup";
+export { InputFrame, InputGroup } from "./InputGroup";
+export type { InputFrameProps, InputGroupOwnProps, InputGroupProps } from "./InputGroup";

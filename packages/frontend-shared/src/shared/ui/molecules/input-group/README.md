@@ -28,3 +28,10 @@ Two slots take any node. A multi-line field is not this component's job; the com
 
 Single responsibility: one frame around an input and its neighbours. Liskov: it takes every `Input` prop, so it can
 stand wherever an `Input` stood.
+
+## The frame on its own
+
+2026-12-03. Some controls cannot be this package's `Input`: a Base UI part that parses numbers or carries the field
+wiring has to be the rendered element, and nesting `Input` inside it registers the value in a form twice.
+`InputFrame` is the frame with the control as `children`; `InputGroup` is now `InputFrame` around `Input`, so there
+is still one definition of the frame. A disabled input is dimmed once, by the frame.
