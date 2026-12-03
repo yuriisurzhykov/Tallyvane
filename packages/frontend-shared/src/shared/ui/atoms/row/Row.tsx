@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import type { SpacingRole } from "../stack";
 
-export type SpacingRole = "inline-tight" | "inline" | "stack-tight" | "stack" | "group-gap" | "section-gap";
+export type { SpacingRole };
 
 const GAP_CLASS_NAME: Record<SpacingRole, string> = {
     "inline-tight": "gap-inline-tight",

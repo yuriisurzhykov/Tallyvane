@@ -208,7 +208,7 @@ never mutates.
 | `Separator`     | Hairline from `border-subtle`, semantic or decorative. Behaviour is Base UI's `Separator`; `decorative` is our own translation to `role="none"`, since the installed Base UI version (1.7.0) dropped that prop. | Base UI | server |
 | `ScrollArea`    | Scroll container with a styled track/thumb (`surface-inset`/`border-strong`), so an inner scroll region never looks like a browser default. Both axes plus corner; one visual treatment, no variant.            | Base UI | client |
 | `Stack` / `Row` | Vertical and horizontal flow, gaps **only** from the spacing roles (`inline-tight` … `section-gap`). `Row` centres its cross axis by default (icon+label). These exist to make the scale unavoidable.           | —       | server |
-| `Grid`          | Column layout with token gaps; `columns` count is the one inline style, since no token names an arbitrary column count.                                                                                         | —       | server |
+| `Grid`          | Column layout with token gaps; `columns` is a count or width shares, the one inline style since no token names them.                                                                                            | —       | server |
 | `AspectRatio`   | Media boxes that do not shift on load. Hand-built on the CSS `aspect-ratio` property — Base UI 1.7.0 ships no `AspectRatio` primitive.                                                                          | —       | server |
 
 ### Overlays

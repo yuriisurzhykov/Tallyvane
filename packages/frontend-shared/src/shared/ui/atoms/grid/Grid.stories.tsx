@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Grid, type SpacingRole } from "./Grid";
+import { Grid, type GridColumns, type SpacingRole } from "./Grid";
 import { Text } from "../text";
 
 /** See `Logo.stories.tsx` for why this local shape stands in for CSF3's real types. */
@@ -10,7 +10,7 @@ interface StoryMeta {
 
 interface Story {
     readonly args: {
-        readonly columns: number;
+        readonly columns: GridColumns;
         readonly gap: SpacingRole;
         readonly children: ReactNode;
     };
@@ -33,4 +33,8 @@ export const StackGap: Story = {
 
 export const SectionGap: Story = {
     args: { columns: 3, gap: "section-gap", children: cells },
+};
+
+export const RatioColumns: Story = {
+    args: { columns: [2, 1, 1], gap: "stack", children: cells },
 };

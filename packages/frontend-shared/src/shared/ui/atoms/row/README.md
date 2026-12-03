@@ -32,3 +32,11 @@ identical prop surface to `Stack`'s, which is deliberate rather than
 duplicated by accident — the two components solve the same problem on two
 different axes, and a caller switching between them shouldn't have to learn
 a second API to do it.
+
+## 2026-12-03 — shared spacing role
+
+`SpacingRole` is no longer declared here. It is imported from `../stack`,
+where the one shared union lives, and re-exported from this folder's index
+unchanged, so `Row` and `Stack` cannot drift apart on which roles exist.
+The rejected alternative was a copy of the union in each folder, which is
+how the three could have silently disagreed.

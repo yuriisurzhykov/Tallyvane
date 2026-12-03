@@ -33,3 +33,11 @@ nothing about what fills the stack. Open/closed: a new vertical layout need
 is a new composition of `Stack` plus its children, never a new prop on this
 component — there is genuinely nothing left to add to a "flex column with a
 gap" primitive without it stopping being one.
+
+## 2026-12-03 — shared spacing role
+
+The six-role union is now declared once, in `spacing-role.ts` next to this
+component, and re-exported from `Stack.tsx` and the folder index under the
+same name. `Row` and `Grid` import it from here. The rejected alternative
+was a separate shared file at the atoms level, which would need an index
+entry for a type that only the three flow primitives use.
