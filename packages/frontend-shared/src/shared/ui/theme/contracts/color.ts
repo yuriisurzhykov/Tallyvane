@@ -60,5 +60,8 @@ export const colorContract = defineContract({
         "statusInfo",
         "statusInfoSubtle",
         "statusInfoText",
+        "statusDormant",
+        "statusDormantSubtle",
+        "statusDormantText",
     ],
 });

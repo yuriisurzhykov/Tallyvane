@@ -50,3 +50,5 @@ understands the other.
 2026-12-03. The approved design's most common icon action sits on a grey fill with no border (`soft`), and its "why
 is this asked" button is a circle (`shape="round"`). Neither could be reached with `className`, which is for layout
 only. The 56px size rounds with `controlLarge`, like `Button`.
+
+2026-12-03. An `xs` size (24px) was added for a button inside a chip, so `Tag` no longer draws its own.

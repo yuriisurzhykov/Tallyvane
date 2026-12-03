@@ -34,4 +34,7 @@ export const statusBadgeTokens = defineComponentTokens("statusBadge", {
     radius: "{semantic.radius.pill}",
 
     dotSize: "{dimension.2}",
+
+    /** One width for a column of statuses, so the rows line up whatever the word. */
+    fixedWidth: "{dimension.32}",
 });

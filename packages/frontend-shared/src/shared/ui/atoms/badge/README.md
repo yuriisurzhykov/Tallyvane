@@ -79,3 +79,7 @@ Open/closed: a sixth tone or a third treatment is a new map entry, not a new
 conditional branch. Interface segregation: no icon slot, no dismiss
 affordance, no size prop — everything `COMPONENTS.md` didn't ask this
 component to carry.
+
+## Built on Chip
+
+2026-12-03. `Badge` is now `Chip` (`../chip/README.md`) with fully round ends; the tone tables moved there.

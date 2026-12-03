@@ -82,6 +82,9 @@
     --color-status-info: var(--ds-color-status-info);
     --color-status-info-subtle: var(--ds-color-status-info-subtle);
     --color-status-info-text: var(--ds-color-status-info-text);
+    --color-status-dormant: var(--ds-color-status-dormant);
+    --color-status-dormant-subtle: var(--ds-color-status-dormant-subtle);
+    --color-status-dormant-text: var(--ds-color-status-dormant-text);
 
     /* --------------------------------------------------------------------
      * SPACING

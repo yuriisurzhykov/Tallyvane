@@ -1,6 +1,6 @@
 import { VisuallyHidden } from "../visually-hidden";
 
-export type DotTone = "neutral" | "info" | "attention" | "success" | "danger";
+export type DotTone = "neutral" | "info" | "attention" | "success" | "danger" | "dormant";
 
 export interface DotProps {
     /** A dot with no meaning is pointless — there is no ambient default. */
@@ -29,6 +29,7 @@ const TONE_CLASS: Record<DotTone, string> = {
     attention: "bg-status-attention-text",
     success: "bg-status-success-text",
     danger: "bg-status-danger-text",
+    dormant: "bg-status-dormant-text",
 };
 
 /** The status dot: a small filled circle carrying a `tone`. The other round thing, besides `Avatar`. */

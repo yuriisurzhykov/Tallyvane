@@ -8,6 +8,7 @@ const TONE_CLASS: Record<TagTone, string> = {
     attention: "bg-status-attention-subtle",
     success: "bg-status-success-subtle",
     danger: "bg-status-danger-subtle",
+    dormant: "bg-status-dormant-subtle",
 };
 
 describe("Tag", () => {

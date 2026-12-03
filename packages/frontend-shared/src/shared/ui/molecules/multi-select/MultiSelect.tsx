@@ -123,6 +123,7 @@ const CHIP_TONE_CLASS: Record<MultiSelectChipTone, string> = {
     attention: "border-status-attention bg-status-attention-subtle text-status-attention-text",
     success: "border-status-success bg-status-success-subtle text-status-success-text",
     danger: "border-status-danger bg-status-danger-subtle text-status-danger-text",
+    dormant: "border-status-dormant bg-status-dormant-subtle text-status-dormant-text",
 };
 
 /**

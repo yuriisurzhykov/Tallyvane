@@ -29,6 +29,7 @@
     "./ui/numeric": "./src/shared/ui/atoms/numeric/index.ts",
     "./ui/truncate": "./src/shared/ui/atoms/truncate/index.ts",
     "./ui/icon-button": "./src/shared/ui/atoms/icon-button/index.ts",
+    "./ui/chip": "./src/shared/ui/atoms/chip/index.ts",
     "./ui/button": "./src/shared/ui/atoms/button/index.ts",
     "./ui/link": "./src/shared/ui/atoms/link/index.ts",
     "./ui/skip-link": "./src/shared/ui/atoms/skip-link/index.ts",

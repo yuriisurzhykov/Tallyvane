@@ -54,4 +54,5 @@ export const lightTheme = defineTheme(colorContract, mergeTokenTree(sharedColorR
     statusDangerText: "{color.red.900}",
     statusAttentionText: "{color.amber.900}",
     statusInfoText: "{color.blue.800}",
+    statusDormantText: "{color.violet.800}",
 }));

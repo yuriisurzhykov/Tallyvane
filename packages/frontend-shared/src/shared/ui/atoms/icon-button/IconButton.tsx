@@ -3,7 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 
 export type IconButtonTone = "primary" | "neutral" | "soft" | "ghost" | "danger";
-export type IconButtonSize = "sm" | "md" | "lg";
+export type IconButtonSize = "xs" | "sm" | "md" | "lg";
 export type IconButtonShape = "square" | "round";
 
 /**
@@ -12,6 +12,8 @@ export type IconButtonShape = "square" | "round";
  * pinned to its height.
  */
 const SIZE_CLASS: Record<IconButtonSize, string> = {
+    // The glyph plus a tight margin: 24px, the smallest target WCAG 2.2 accepts. For a button inside a chip.
+    xs: "h-[calc(var(--control-icon)+var(--spacing-inline))] w-[calc(var(--control-icon)+var(--spacing-inline))]",
     sm: "h-(--control-height-sm) w-(--control-height-sm)",
     md: "h-(--control-height-md) w-(--control-height-md)",
     lg: "h-(--control-height-lg) w-(--control-height-lg)",
@@ -66,7 +68,7 @@ export type IconButtonProps = useRender.ComponentProps<"button"> & IconButtonOwn
 
 /** Icon-only action. As wide as it is tall at every size, and always named via `aria-label` — there is no icon-only button with no name. */
 export function IconButton({ label, tone, size = "md", shape = "square", render, className, ...props }: IconButtonProps) {
-    const radius = shape === "round" ? "rounded-pill" : size === "lg" ? "rounded-control-large" : "rounded-control";
+    const radius = shape === "round" ? "rounded-pill" : size === "lg" ? "rounded-control-large" : size === "xs" ? "rounded-chip" : "rounded-control";
     const classNames = `inline-flex shrink-0 items-center justify-center outline-none transition-hover focus-visible:focus-ring ${ radius } ${ SIZE_CLASS[size] } ${ TONE_CLASS[tone] }`;
 
     return useRender({

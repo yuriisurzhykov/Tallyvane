@@ -18,6 +18,8 @@ export const resolved = {
             "statusAttentionSubtle": "hsl(37 75% 64% / 14%)",
             "statusInfo": "hsl(205 28% 38%)",
             "statusInfoSubtle": "hsl(205 26% 48% / 14%)",
+            "statusDormant": "hsl(262 40% 40%)",
+            "statusDormantSubtle": "hsl(262 36% 58% / 14%)",
             "textOnSolid": "hsl(30 8% 99%)",
             "surfacePrimary": "hsl(30 5% 7%)",
             "surfaceElevated": "hsl(30 4% 10%)",
@@ -42,14 +44,16 @@ export const resolved = {
             "statusSuccessText": "hsl(131 50% 82%)",
             "statusDangerText": "hsl(0 82% 92%)",
             "statusAttentionText": "hsl(37 70% 82%)",
-            "statusInfoText": "hsl(205 26% 82%)"
+            "statusInfoText": "hsl(205 26% 82%)",
+            "statusDormantText": "hsl(262 40% 84%)"
         },
         "component": {
             "statusBadge": {
                 "paddingX": "0.5rem",
                 "paddingY": "0.25rem",
                 "radius": "9999px",
-                "dotSize": "0.5rem"
+                "dotSize": "0.5rem",
+                "fixedWidth": "8rem"
             },
             "timelineConnector": {
                 "color": "hsl(0 0% 100% / 12%)",
@@ -175,6 +179,8 @@ export const resolved = {
             "statusAttentionSubtle": "hsl(37 75% 64% / 14%)",
             "statusInfo": "hsl(205 28% 38%)",
             "statusInfoSubtle": "hsl(205 26% 48% / 14%)",
+            "statusDormant": "hsl(262 40% 40%)",
+            "statusDormantSubtle": "hsl(262 36% 58% / 14%)",
             "textOnSolid": "hsl(30 8% 99%)",
             "surfacePrimary": "hsl(30 7% 97%)",
             "surfaceElevated": "hsl(30 8% 99%)",
@@ -199,14 +205,16 @@ export const resolved = {
             "statusSuccessText": "hsl(131 68% 21%)",
             "statusDangerText": "hsl(0 62% 22%)",
             "statusAttentionText": "hsl(37 85% 20%)",
-            "statusInfoText": "hsl(205 34% 22%)"
+            "statusInfoText": "hsl(205 34% 22%)",
+            "statusDormantText": "hsl(262 42% 32%)"
         },
         "component": {
             "statusBadge": {
                 "paddingX": "0.5rem",
                 "paddingY": "0.25rem",
                 "radius": "9999px",
-                "dotSize": "0.5rem"
+                "dotSize": "0.5rem",
+                "fixedWidth": "8rem"
             },
             "timelineConnector": {
                 "color": "hsl(0 0% 0% / 12%)",

@@ -116,6 +116,23 @@ export const color = definePrimitives({
     },
 
     /**
+     * Dormant: something that went silent. Muted like `blue`, so it does not outshout the statuses that ask for action.
+     */
+    violet: {
+        50: "hsl(262 45% 97%)",
+        100: "hsl(262 42% 92%)",
+        200: "hsl(262 40% 84%)",
+        300: "hsl(262 38% 76%)",
+        400: "hsl(262 36% 68%)",
+        500: "hsl(262 36% 58%)",
+        600: "hsl(262 38% 48%)",
+        700: "hsl(262 40% 40%)",
+        800: "hsl(262 42% 32%)",
+        900: "hsl(262 44% 23%)",
+        950: "hsl(262 46% 13%)",
+    },
+
+    /**
      * Overlays are a scale of intensity, not of colour. One step number means
      * the same visual strength over any base; the theme chooses the base, never
      * the strength. That is why a hover state can be the same step in both

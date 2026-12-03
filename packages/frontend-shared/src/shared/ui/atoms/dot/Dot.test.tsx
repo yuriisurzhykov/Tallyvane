@@ -8,6 +8,7 @@ const TONE_CLASS: Record<DotTone, string> = {
     attention: "bg-status-attention-text",
     success: "bg-status-success-text",
     danger: "bg-status-danger-text",
+    dormant: "bg-status-dormant-text",
 };
 
 describe("Dot", () => {

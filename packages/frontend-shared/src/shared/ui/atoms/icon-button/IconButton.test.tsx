@@ -11,6 +11,7 @@ const TONE_CLASS: Record<IconButtonTone, string> = {
 };
 
 const SIZE_CLASS: Record<IconButtonSize, string> = {
+    xs: "h-[calc(var(--control-icon)+var(--spacing-inline))]",
     sm: "h-(--control-height-sm)",
     md: "h-(--control-height-md)",
     lg: "h-(--control-height-lg)",

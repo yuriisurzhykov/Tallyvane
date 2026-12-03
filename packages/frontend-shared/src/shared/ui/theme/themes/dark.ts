@@ -81,4 +81,5 @@ export const darkTheme = defineTheme(colorContract, mergeTokenTree(sharedColorRo
     statusDangerText: "{color.red.100}",
     statusAttentionText: "{color.amber.200}",
     statusInfoText: "{color.blue.200}",
+    statusDormantText: "{color.violet.200}",
 }));

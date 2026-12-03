@@ -8,6 +8,7 @@ const SOLID_CLASS: Record<BadgeTone, string> = {
     attention: "bg-status-attention",
     success: "bg-status-success",
     danger: "bg-status-danger",
+    dormant: "bg-status-dormant",
 };
 
 const SUBTLE_CLASS: Record<BadgeTone, string> = {
@@ -16,6 +17,7 @@ const SUBTLE_CLASS: Record<BadgeTone, string> = {
     attention: "bg-status-attention-subtle",
     success: "bg-status-success-subtle",
     danger: "bg-status-danger-subtle",
+    dormant: "bg-status-dormant-subtle",
 };
 
 describe("Badge", () => {

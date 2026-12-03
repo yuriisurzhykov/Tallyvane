@@ -98,3 +98,9 @@ component, not a mode flag on this one. Dependency inversion, in the
 smallest sense: this component depends on the existing `chip`/spacing roles'
 public contract, not on how they resolve — exactly the property that made
 correcting the first draft a one-file deletion rather than a rewrite.
+
+## Built on Chip
+
+2026-12-03. `Tag` is now an outlined `Chip` (`../chip/README.md`). Its remove button, hand-rolled before because `IconButton`
+started at 32px, is `IconButton` at the new 24px `xs` size. The notes above about its own classes describe the
+earlier version.
