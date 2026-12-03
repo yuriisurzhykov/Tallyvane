@@ -77,4 +77,26 @@ describe("Field", () => {
 
         expect(screen.getByLabelText("Email")).not.toBeRequired();
     });
+
+    it("sets the label beside the control when inline, still naming it", () => {
+        render(
+            <Field label="Phone" orientation="inline">
+                <input />
+            </Field>,
+        );
+
+        expect(screen.getByText("Phone")).toHaveClass("w-1/4");
+        expect(screen.getByRole("textbox", { name: "Phone" })).toBeInTheDocument();
+    });
+
+    it("hides the label visually without unnaming the control", () => {
+        render(
+            <Field label="Region" hideLabel>
+                <input />
+            </Field>,
+        );
+
+        expect(screen.getByText("Region")).toHaveClass("sr-only");
+        expect(screen.getByRole("textbox", { name: "Region" })).toBeInTheDocument();
+    });
 });

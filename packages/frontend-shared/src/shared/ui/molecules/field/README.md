@@ -51,3 +51,9 @@ file changing. Dependency inversion: every real ARIA behavior belongs to
 `@base-ui/react/field`; the one thing that would need to change if the
 underlying field engine ever did is this file's five props and the `Text`
 variants they render through.
+
+## Inline orientation and a hidden label
+
+2026-12-03. The approved design lists contacts with the label to the left of the field, and names some fields only
+by their placeholder and surroundings. `orientation="inline"` and `hideLabel` cover both without a second field
+component; the label stays in the document either way, so the control keeps its accessible name.

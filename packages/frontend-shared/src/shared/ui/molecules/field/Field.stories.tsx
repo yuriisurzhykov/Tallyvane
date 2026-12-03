@@ -54,3 +54,11 @@ export const Required: Story<FieldProps> = {
         children: <Input type="email" />,
     },
 };
+
+export const Inline: Story<FieldProps> = {
+    args: { label: "Phone", orientation: "inline", children: <Input type="tel" /> },
+};
+
+export const HiddenLabel: Story<FieldProps> = {
+    args: { label: "Region", hideLabel: true, children: <Input placeholder="Add a region" /> },
+};
