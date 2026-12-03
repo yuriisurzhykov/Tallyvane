@@ -160,6 +160,15 @@
     --ease-*: initial;
     --animate-*: initial;
 
+    --animate-rise: rise var(--ds-transition-popover-duration) var(--ds-transition-popover-easing) both;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            translate: 0 var(--ds-semantic-spacing-inline);
+        }
+    }
+
     --animate-blink: blink 1s ease-in-out infinite;
 
     @keyframes blink {
