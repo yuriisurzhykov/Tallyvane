@@ -1,5 +1,6 @@
 "use client";
 
+import { AsyncState } from "frontend-shared/ui/async-state";
 import { Badge } from "frontend-shared/ui/badge";
 import { Button } from "frontend-shared/ui/button";
 import { Callout } from "frontend-shared/ui/callout";
@@ -9,7 +10,6 @@ import { Skeleton } from "frontend-shared/ui/skeleton";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
-import { VisuallyHidden } from "frontend-shared/ui/visually-hidden";
 import { useSecurityActivity, type EntryWords, type SecurityEntry } from "@/entities/security-entry";
 import { useStrings } from "@/shared/i18n";
 
@@ -44,51 +44,46 @@ export function ActivityList() {
         },
     };
 
-    if (state.status === "loading") {
-        return (
-            <Stack gap="stack">
-                <VisuallyHidden>{t("loading")}</VisuallyHidden>
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-            </Stack>
-        );
-    }
-
-    if (state.status === "failed") {
-        return (
-            <Stack gap="stack">
-                <Callout tone="danger">{t("loadFailed")}</Callout>
-                <Row gap="inline">
-                    <Button tone="neutral" onClick={reload}>{t("tryAgain")}</Button>
-                </Row>
-            </Stack>
-        );
-    }
-
-    const { log, more } = state;
-
-    if (log.isEmpty()) {
-        return <EmptyState title={t("empty")} description={t("emptyHint")} />;
-    }
-
+    const empty = state.status === "ready" && state.log.isEmpty();
     return (
-        <Stack gap="stack">
-            {log.map((entry, position) => (
-                <EntryRow key={position} entry={entry} words={words} />
-            ))}
-            {more === "failed" ? (
-                <Callout tone="attention">{t("moreFailed")}</Callout>
-            ) : null}
-            {log.hasMore() ? (
-                <Row gap="inline">
-                    <Button tone="neutral" loading={more === "loading"} onClick={showMore}>
-                        {more === "failed" ? t("tryAgain") : t("showMore")}
-                    </Button>
-                </Row>
-            ) : null}
-        </Stack>
+        <AsyncState
+            status={state.status === "failed" ? "error" : empty ? "empty" : state.status}
+            loadingLabel={t("loading")}
+            errorMessage={t("loadFailed")}
+            retryLabel={t("tryAgain")}
+            onRetry={reload}
+            empty={<EmptyState title={t("empty")} description={t("emptyHint")} />}
+            placeholder={
+                <Stack gap="stack">
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                </Stack>
+            }
+        >
+            {state.status === "ready" ? renderLog(state) : null}
+        </AsyncState>
     );
+
+    function renderLog({ log, more }: Extract<typeof state, { status: "ready" }>) {
+        return (
+            <Stack gap="stack">
+                {log.map((entry, position) => (
+                    <EntryRow key={position} entry={entry} words={words} />
+                ))}
+                {more === "failed" ? (
+                    <Callout tone="attention">{t("moreFailed")}</Callout>
+                ) : null}
+                {log.hasMore() ? (
+                    <Row gap="inline">
+                        <Button tone="neutral" loading={more === "loading"} onClick={showMore}>
+                            {more === "failed" ? t("tryAgain") : t("showMore")}
+                        </Button>
+                    </Row>
+                ) : null}
+            </Stack>
+        );
+    }
 }
 
 interface EntryRowProps {
