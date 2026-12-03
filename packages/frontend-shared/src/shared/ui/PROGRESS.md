@@ -1,7 +1,7 @@
 # Shared UI progress
 
-State on 2026-12-03, branch `claude/shared-ui-components`. `COMPONENTS.md` says what each component is for; this file
-says what is built and what is left.
+State on 2026-12-03, branch `claude/shared-ui-rest` (on top of `claude/shared-ui-components`). `COMPONENTS.md` says
+what each component is for; this file says what is built and what is left.
 
 ## Done
 
@@ -16,23 +16,42 @@ Extended or rebuilt: `Icon`, `Button`, `IconButton`, `Badge`, `Tag`, `Avatar`, `
 Moved onto them in the apps: both sign-in frames (`AuthLayout`), the device and activity lists (`List`, `ListItem`,
 `AsyncState`).
 
+Of the gap document, only `DateTimeField` is not built.
+
+Fixed after a second pass against the gap document: the `Drawer` scrolling body was unreachable by keyboard; the toast
+entrance offset and the `Select` indicator width produced no CSS; `Track` carried a class that did nothing; `Stack`,
+`Row` and `Grid` each held a copy of the gap class map.
+
+## Checks
+
+- `verify` passes.
+- Accessibility suite passes.
+- Contrast suite: 1556 of 1564 pass. The 8 failures are listed under "Left to do".
+
 ## Left to do
 
 ### Defects
 
-- [ ] Accessibility suite: 780 pass, 2 fail, both the `Drawer` "With header" story (light and dark). The cause is not
-      confirmed; the likely one is a scrolling body that the keyboard cannot reach.
-- [ ] Classes that produce no CSS, older than this branch: `font-semibold` (`Track`; also keeps a selected large
-      `Toggle` at weight 500), `w-4` (`Select`), `data-[starting-style]:translate-y-1` (`ToastRegion`).
-- [ ] `DeviceNameEdit` in the app puts a `div` and a `p` inside the button of `InlineEdit`.
+- [ ] `DeviceNameEdit` in the app puts a `div` and a `p` inside the button of `InlineEdit`. A `span` is banned outside
+      `shared/ui`, and `Text` has no other way to render one in `bodyStrong`.
+- [ ] Contrast: `Chip` tone `dormant` in the dark theme reaches Lc 72.9 of 75.
+- [ ] Contrast: the subtitle of a selected `ListItem` in the light theme reaches Lc 74.8 of 75.
+- [ ] Contrast: `AuthLayout` footer links have no text style (4 tests). They inherit 16px, and no text style is 16px.
+- [ ] Contrast: the `Drawer` "With header" story (2 WCAG tests). axe cannot judge text in a scrolled drawer body and
+      reports "Element midpoint exceeds the grid bounds". A story that does not scroll passes, and then the
+      accessibility suite no longer reaches the scrolling body.
+- [ ] `TypingDots` inside `MessageLog` is a live region inside a live region (confirmed in the DOM, not with a screen
+      reader).
+- [ ] The selected large `Toggle` and the current `Track` label were meant to be weight 600; the theme registers no
+      such utility at body size.
+- [ ] `agent-check.mjs` passes a literal `--` to the script, so filters such as a test path or `-g` are ignored.
 
 ### Checks not run
 
-- [ ] Contrast suite (`test:contrast`).
 - [ ] Visual baselines: they are expected to change and were not regenerated.
-- [ ] Nothing was looked at in a browser: popup alignment of `Autocomplete` and `Combobox`, new layouts, dark
-      `Highlight` colours.
-- [ ] Screen reader: `TypingDots` inside `MessageLog` may be announced twice.
+- [ ] Screen reader.
+- [ ] A person has not looked through the components. Some were screenshotted: popup alignment of `Autocomplete` and
+      `Combobox` and the dark `Highlight` colours looked right.
 
 ### Not built or not moved
 
@@ -40,7 +59,7 @@ Moved onto them in the apps: both sign-in frames (`AuthLayout`), the device and 
 - [ ] The product screens of the design. Most new components have no call site yet.
 - [ ] Admin lists `VersionList`, `ProviderCards`, `CostTable` are still built by hand.
 - [ ] `PageFrame` draws its own header instead of `PageHeader` (left as is by decision).
-- [ ] Capitals labels remain in `RouteCard`, `StepCard`, `ResumeSheet`.
+- [ ] Capitals labels remain in `RouteCard`, `StepCard`, `ResumeSheet` and in some admin widgets.
 
 ### In the inventory, not built, outside this work
 
@@ -55,3 +74,9 @@ for, and `AuthLayout` covers `CenteredLayout` for sign-in.
 - Date input: native, React Aria or our own (`COMPONENTS.md` §13).
 - Is the contacts explanation window (screen 4и-1) an approved modal? ADR-102 does not list it.
 - `COMPONENTS.md` §13 still calls the `Icon` API undecided, while `Icon` is built with a `name` prop.
+- `BoardColumn` shows its `count` on a line under the heading; decorative counts in headings were rejected.
+- `Input` defaults to 40px; the design's 56px field is `size="lg"`.
+- `ToggleGroup` takes `layout="columns"` (three) where the gap document says `columns={3}`; `MessageBubble` sides are
+  `bot` / `me` where it says assistant / person.
+- `Dock` draws what it is given above its buttons; opening and closing that area is left to the caller.
+- `ProductShell` widths 1176 and 1392 include the side padding.
