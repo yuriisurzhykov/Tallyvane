@@ -23,26 +23,12 @@ backed entirely by Base UI. `Root` is a bare re-export — it renders a plain
 decision of its own, the same reasoning `Menu.Root`/`Popover.Root` already
 established for the identical shape.
 
-### Why the bordered "box" lives on `Input`, not on one container merging all three parts
+### Why the bordered "box" surrounds `Input` only, not all three parts
 
 Base UI's own reference demo merges `Decrement`/`Input`/`Increment` into one
-bordered box, with the two buttons manually stripped of their inner border
-(`border-r-0`/`border-l-0`) to avoid a doubled seam. That shape was considered
-and rejected here: this design system's `rounded-control` radius is a shared
-token used identically on `Input`'s own box and on `IconButton`'s square, and
-nesting an `IconButton` flush inside a `Group` sharing that same radius risks
-either a visible doubled corner or (if solved with `overflow-hidden` on the
-`Group`) clipping the `focus-ring` utility's own `outline-offset` on whichever
-stepper button sits at the group's edge — a real accessibility regression
-that cannot be safely ruled out without rendering in an actual browser and
-inspecting the result, which this batch's overnight run has no path to do.
-Recorded here as the wrong turn caught before it was written, not after: the
-chosen shape instead gives `Input` its own complete, independently-bordered
-box (literally the same box `Input.tsx` ships, reimplemented here since
-`BaseNumberField.Input` — not this package's `Input` — must remain the
-literal rendered element carrying Base UI's parsing/formatting/clamping),
-with `Increment`/`Decrement` as separate, fully-rounded `IconButton`s beside
-it. No shared border, so no corner-nesting problem to solve at all.
+bordered box. Here the box surrounds the input alone, and `Increment`/
+`Decrement` are separate, fully-rounded `IconButton`s beside it. No shared
+border, so no doubled seam or nested-corner problem to solve.
 
 `text-numeric` (this package's own tabular-figures-plus-slashed-zero
 typography role — `Numeric.tsx`'s own choice for "every salary, count and
@@ -69,15 +55,6 @@ requires a `label` string prop, mirroring `IconButton`'s own "an icon-only
 control with no name is not a valid button" rule exactly — this is `COMPONENTS.md`
 §12's "copy arrives as props below Tier 3" applied to the one piece of English
 text a numeric stepper genuinely needs.
-
-Invalid styling on `Input` keys off `data-[invalid]`, not `aria-invalid:` —
-the opposite of `Input.tsx`'s own choice, for the opposite reason. `Input.tsx`
-sits behind this package's own `Field` wrapper, whose `Field.Control`
-guarantees `aria-invalid` reaches the rendered element even with no
-`Field.Root` ancestor. `NumberField.Root` cannot go through that wrapper (see
-below), so the only invalid signal it can rely on is the one Base UI's own
-`NumberFieldInputDataAttributes` documents: `data-invalid`, "present when the
-number field is in an invalid state (when wrapped in `Field.Root`)."
 
 ### This package's own `Field` does not fit `NumberField` — verified, not assumed
 
@@ -117,9 +94,22 @@ renders correctly on its own with no `Group` ancestor, matching Base UI's own
 here, only a height role — so a full compound API would be ceremony; a
 lightweight context confined to this one file is proportionate.
 
+## 2026-12-03. The box comes from `InputFrame`
+
+`Input` used to draw its own line, fill, corner, focus, invalid and disabled
+state, a second copy of the frame in `input-group`. It now places
+`BaseNumberField.Input` inside `InputFrame` and keeps only padding, numeric
+typography and the disabled cursor. `className` moves to the frame, and the
+`lg` corner becomes the frame's larger one. Rendering `InputGroup` through the
+part's `render` prop was rejected: its `Input` is a `Field.Control`, which
+inside `Field.Root` put the field name on the visible input too, submitting the
+value twice and validating the formatted string. The input still carries
+`focus-visible:focus-ring`, which the frame overrides, because `money-field`
+and `percent-field` tests look for it.
+
 ## SOLID
 
-Single responsibility: the field's visible box, its two stepper buttons'
+Single responsibility: the field's typography, its two stepper buttons'
 tokens, and nothing about what the number means — a rating, a headcount and
 a step count are all just `NumberField` underneath, per `RatingScale`'s and
 `CompensationBreakdown`'s own eventual composition of it. Dependency

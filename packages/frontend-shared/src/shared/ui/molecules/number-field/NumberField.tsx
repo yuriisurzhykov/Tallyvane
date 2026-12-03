@@ -5,6 +5,7 @@ import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { Icon } from "../../atoms/icon";
 import { IconButton } from "../../atoms/icon-button";
 import { Text } from "../../atoms/text";
+import { InputFrame } from "../input-group";
 
 export type NumberFieldSize = "sm" | "md" | "lg";
 
@@ -40,12 +41,6 @@ export type NumberFieldRootProps = BaseNumberField.Root.Props;
  */
 const SizeContext = createContext<NumberFieldSize>("md");
 
-const HEIGHT_CLASS: Record<NumberFieldSize, string> = {
-    sm: "h-(--control-height-sm)",
-    md: "h-(--control-height-md)",
-    lg: "h-(--control-height-lg)",
-};
-
 /* ------------------------------------------------------------------------ */
 /* Group                                                                     */
 
@@ -64,9 +59,8 @@ export type NumberFieldGroupProps = NumberFieldGroupOwnProps & Omit<BaseNumberFi
  * `Input`/`Increment` inside `Group` (kept for the same reason `Menu.tsx`
  * keeps `Portal`/`Positioner`/`Popup` nesting even where a part carries no
  * visual decision of its own), but this component gives it no border or
- * fill. See this component's own README for why the bordered "box" look
- * lives on `Input` alone rather than on a single container merging all
- * three parts.
+ * fill. See this component's own README for why the bordered "box" surrounds
+ * `Input` alone rather than all three parts.
  *
  * `gap-inline`, not `gap-inline-tight` — a real, measured bug: at 4px, the
  * stepper buttons read as pressed flush against the input's own border,
@@ -97,43 +91,20 @@ export interface NumberFieldInputOwnProps {
 export type NumberFieldInputProps = NumberFieldInputOwnProps & Omit<BaseNumberField.Input.Props, "className">;
 
 /**
- * Ships the same visible box `Input.tsx` ships for the same reason —
- * Tailwind's preflight reset zeroes `background`/`border-width`/`padding`
- * on every `<input>`, Base UI's own field primitives included — reimplemented
- * here rather than imported, since `BaseNumberField.Input` (not this
- * package's `Input`) must remain the literal rendered element: it is the
- * one that carries Base UI's parsing, formatting and clamping logic, which
- * a generic text `Input` does not have. `text-numeric` (this package's own
- * tabular-figures-plus-slashed-zero typography role, `Numeric.tsx`'s own
- * choice for "every salary, count and date") replaces `Input`'s `text-body`
- * here on purpose: a field whose entire job is a number benefits from digits
- * that align and an unambiguous zero while typing, in a way free-form text
- * does not.
+ * `InputFrame` draws the box. `BaseNumberField.Input` stays the rendered element because it parses, formats and
+ * clamps; `InputGroup`'s own `Input` would register with `Field.Root` a second time and submit the value twice.
  *
- * Invalid styling keys off `data-[invalid]` rather than `aria-invalid:`,
- * the opposite of `Input.tsx`'s own choice, for the opposite reason:
- * `Input.tsx` sits behind this package's `Field.Control`, which guarantees
- * `aria-invalid` reaches the rendered element even with no `Field.Root`
- * ancestor at all. `NumberField.Root` is composed directly under a bare
- * `Field.Root` instead (see this component's own README on why this
- * package's `Field` wrapper doesn't fit a compound control) — Base UI's own
- * `NumberFieldInputDataAttributes` documents `data-invalid` as the attribute
- * it actually sets once wrapped in a real `Field.Root`, so that is the
- * selector this component can rely on.
+ * The frame shows the focus ring around the whole box. `className` is layout only and goes to the frame.
  */
 function Input({ className, ...rest }: NumberFieldInputProps) {
     const size = use(SizeContext);
     return (
-        <BaseNumberField.Input
-            className={ [
-                "min-w-0 flex-1 rounded-control border border-border-default bg-surface-elevated px-inline text-numeric text-text-primary transition-hover focus-visible:focus-ring data-[invalid]:border-status-danger data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
-                HEIGHT_CLASS[size],
-                className,
-            ]
-                .filter(Boolean)
-                .join(" ") }
-            { ...rest }
-        />
+        <InputFrame size={ size } className={ ["min-w-0 flex-1", className].filter(Boolean).join(" ") }>
+            <BaseNumberField.Input
+                className="px-inline text-numeric text-text-primary data-[disabled]:cursor-not-allowed"
+                { ...rest }
+            />
+        </InputFrame>
     );
 }
 

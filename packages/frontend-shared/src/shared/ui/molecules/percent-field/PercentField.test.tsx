@@ -203,8 +203,8 @@ describe("PercentField", () => {
         });
     });
 
-    it("carries the focus-visible ring utility on the input, required of every interactive component in this system", () => {
+    it("shows the focus ring on the frame around the input", () => {
         render(<BasicPercentField defaultValue={ 0 }/>);
-        expect(getInput()).toHaveClass("focus-visible:focus-ring");
+        expect(getInput().parentElement).toHaveClass("has-[input:focus-visible]:focus-ring");
     });
 });
