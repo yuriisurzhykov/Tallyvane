@@ -213,6 +213,7 @@
     --layout-brief-max-width: var(--ds-semantic-layout-brief-max-width);
     --layout-column-max-width: var(--ds-semantic-layout-column-max-width);
     --layout-column-wide-max-width: var(--ds-semantic-layout-column-wide-max-width);
+    --layout-dialog-max-width: var(--ds-semantic-layout-dialog-max-width);
     --layout-sidebar-expanded: var(--ds-semantic-layout-sidebar-expanded);
     --layout-sidebar-collapsed: var(--ds-semantic-layout-sidebar-collapsed);
 

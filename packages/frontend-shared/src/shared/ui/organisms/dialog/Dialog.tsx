@@ -10,13 +10,22 @@ const DialogRoot = BaseDialog.Root;
 
 const FULL_VIEWPORT_STYLE = { position: "fixed", inset: 0 } as const;
 
+export type DialogAlign = "start" | "center";
+
+const ALIGN_CLASS: Record<DialogAlign, string> = {
+    start: "text-start",
+    center: "text-center",
+};
+
 export interface DialogPopupProps {
     readonly children: ReactNode;
+    /** Text alignment of the whole window; a direct child such as an action stays full width either way. */
+    readonly align?: DialogAlign;
     readonly className?: string;
 }
 
 /** Portal > Backdrop + Viewport > Popup, centred. Focus trap, scroll lock and Escape are Base UI's own. */
-function DialogPopup({ children, className }: DialogPopupProps) {
+function DialogPopup({ children, align = "start", className }: DialogPopupProps) {
     return (
         <BaseDialog.Portal>
             <BaseDialog.Backdrop
@@ -26,12 +35,12 @@ function DialogPopup({ children, className }: DialogPopupProps) {
             <BaseDialog.Viewport style={FULL_VIEWPORT_STYLE} className="z-modal flex items-center justify-center p-stack">
                 <BaseDialog.Popup
                     className={[
-                        "flex w-full flex-col gap-stack rounded-card border border-border-subtle bg-surface-elevated p-stack text-body text-text-primary shadow-elevation3 outline-none transition-popover data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+                        "flex w-full max-w-(--layout-dialog-max-width) flex-col gap-stack rounded-surface border border-border-subtle bg-surface-elevated p-section-gap text-body text-text-primary shadow-elevation3 outline-none transition-popover data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+                        ALIGN_CLASS[align],
                         className,
                     ]
                         .filter(Boolean)
                         .join(" ")}
-                    style={{ maxWidth: "var(--ds-component-drawer-width)" }}
                 >
                     {children}
                 </BaseDialog.Popup>

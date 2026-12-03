@@ -1,2 +1,2 @@
 export { Dialog } from "./Dialog";
-export type { DialogPopupProps, DialogRootProps, DialogTextProps } from "./Dialog";
+export type { DialogAlign, DialogPopupProps, DialogRootProps, DialogTextProps } from "./Dialog";
