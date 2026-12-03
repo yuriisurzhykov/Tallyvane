@@ -5,6 +5,7 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { Icon as Glyph } from "../../atoms/icon";
 import { Separator } from "../../atoms/separator";
 import { Text } from "../../atoms/text";
+import { CONTROL_ICON_CLASS } from "../../../lib/control-icon-class";
 
 export type SelectSize = "sm" | "md" | "lg";
 
@@ -92,12 +93,8 @@ export interface SelectIconProps {
 }
 
 /**
- * Defaults to `lucide-react`'s `ChevronsUpDown` — the same reasoning
- * `PasswordField.tsx` already used to pick a glyph from this package's
- * already-installed icon dependency rather than waiting on `COMPONENTS.md`
- * §13's still-open `Icon` API: a bidirectional caret is the universal
- * "opens a choice list" affordance and is unlikely to be revisited once that
- * decision lands.
+ * Defaults to the `chevronsUpDown` glyph of `Icon`: a bidirectional caret is
+ * the universal "opens a choice list" affordance.
  */
 function Icon({ className }: SelectIconProps) {
     return (
@@ -191,7 +188,7 @@ const ITEM_CLASS =
 function Item({ children, className, ...rest }: SelectItemProps) {
     return (
         <BaseSelect.Item className={ [ITEM_CLASS, className].filter(Boolean).join(" ") } { ...rest }>
-            <span className="flex w-4 shrink-0 items-center justify-center">
+            <span className={ `flex shrink-0 items-center justify-center ${ CONTROL_ICON_CLASS }` }>
                 <BaseSelect.ItemIndicator>
                     <Glyph name="check"/>
                 </BaseSelect.ItemIndicator>

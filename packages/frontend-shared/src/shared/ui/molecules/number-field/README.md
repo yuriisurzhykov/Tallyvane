@@ -45,12 +45,8 @@ button," rather than a fourth reimplementation of a square icon button.
 dismiss affordance or a menu item's leading icon, increment/decrement are two
 of the three behaviours this component's own one-line purpose names
 explicitly, so they stay discoverable without requiring a hover first.
-Default glyphs are `lucide-react`'s `Plus`/`Minus` — the same reasoning
-`PasswordField.tsx` already used to pick `Eye`/`EyeOff` from the same,
-already-installed dependency rather than waiting on `COMPONENTS.md` §13's
-still-open `Icon` API decision, since a plus/minus pair is a near-universal
-glyph unlikely to be revisited once that decision lands. They are sized with
-`h-(--control-icon) w-(--control-icon)`, not Lucide `size={n}`. Each stepper button
+Default glyphs are the `plus`/`minus` names of `Icon`, the only place the icon set is imported.
+Each stepper button
 requires a `label` string prop, mirroring `IconButton`'s own "an icon-only
 control with no name is not a valid button" rule exactly — this is `COMPONENTS.md`
 §12's "copy arrives as props below Tier 3" applied to the one piece of English
