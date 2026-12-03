@@ -30,7 +30,7 @@ export interface UseDebouncedAutosaveResult<T> {
 
 /**
  * The debounce/optimistic/rollback state machine behind `InlineEdit`
- * (`shared/ui/inline-edit/`), pulled out on its own because nothing about it
+ * (`shared/ui/molecules/inline-edit/`), pulled out on its own because nothing about it
  * is specific to "click to edit" — a future `Switch` that autosaves
  * immediately (`debounceMs={0}`) needs the identical pending/error/retry
  * machinery, not a text-field-shaped copy of it. Pure state, no UI, no

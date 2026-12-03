@@ -18,8 +18,8 @@ test("rebuildReason: missing output rebuilds; matching stamp skips", () => {
     assert.equal(rebuildReason({ci: false, outputExists: false, stalePath: null}), "missing storybook-static/index.json");
     assert.equal(rebuildReason({ci: false, outputExists: true, stalePath: null}), null);
     assert.equal(
-        rebuildReason({ci: false, outputExists: true, stalePath: "../frontend-shared/src/shared/ui/menu/Menu.tsx"}),
-        "stale: ../frontend-shared/src/shared/ui/menu/Menu.tsx",
+        rebuildReason({ci: false, outputExists: true, stalePath: "../frontend-shared/src/shared/ui/molecules/menu/Menu.tsx"}),
+        "stale: ../frontend-shared/src/shared/ui/molecules/menu/Menu.tsx",
     );
 });
 

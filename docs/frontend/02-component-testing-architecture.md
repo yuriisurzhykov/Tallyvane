@@ -216,7 +216,7 @@ defineA11ySpecs(pagesManifest);
 ### 7.1. Что для этого пишется руками, а что — нет
 
 ```
-packages/frontend-shared/src/shared/ui/button/
+packages/frontend-shared/src/shared/ui/atoms/button/
   Button.tsx           - компонент
   Button.test.tsx      - Vitest: роли, клавиатура, варианты
   Button.stories.tsx   - Storybook: не страница, только данные для показа

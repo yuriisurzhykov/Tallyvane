@@ -3,6 +3,9 @@
  * as `frontend-web/.dependency-cruiser.cjs`, scoped to a package that holds only
  * the `shared` FSD layer.
  */
+// Tests and stories ship nowhere, and may show a component inside a bigger one.
+const DEMO_FILE = "\\.(test|stories)\\.(ts|tsx)$";
+
 module.exports = {
     forbidden: [
         {
@@ -30,6 +33,8 @@ module.exports = {
                     // the boundary is declared before there is anything behind
                     // it; treating them as dead code inverts the intent.
                     "^src/shared/[^/]+/index\\.ts$",
+                    // The atomic-design levels' empty public APIs; components are imported by their own path.
+                    "^src/shared/ui/(atoms|molecules|organisms|templates)/index\\.ts$",
                     // A test is an entry point Vitest finds by filename glob,
                     // not a module anything imports — it will always look like
                     // an orphan to a check that only follows `import`, the
@@ -68,6 +73,27 @@ module.exports = {
                 pathNot: "^src/shared/ui/theme/(tokens|contracts|themes|semantic|components|composites)/|^src/shared/ui/theme/compiler\\.config\\.ts$",
             },
             to: { path: "^\\.\\./design-tokens/" },
+        },
+        {
+            name: "ui-atoms-compose-downward",
+            severity: "error",
+            comment: "Atomic design: an atom may import atoms only. Move the importer up a level instead.",
+            from: { path: "^src/shared/ui/atoms/", pathNot: DEMO_FILE },
+            to: { path: "^src/shared/ui/(molecules|organisms|templates)/" },
+        },
+        {
+            name: "ui-molecules-compose-downward",
+            severity: "error",
+            comment: "Atomic design: a molecule may import atoms and molecules only.",
+            from: { path: "^src/shared/ui/molecules/", pathNot: DEMO_FILE },
+            to: { path: "^src/shared/ui/(organisms|templates)/" },
+        },
+        {
+            name: "ui-organisms-compose-downward",
+            severity: "error",
+            comment: "Atomic design: an organism never imports a template.",
+            from: { path: "^src/shared/ui/organisms/", pathNot: DEMO_FILE },
+            to: { path: "^src/shared/ui/templates/" },
         },
     ],
 

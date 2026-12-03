@@ -3,10 +3,21 @@
 What exists, what will exist, and — the part that actually decides arguments —
 **which rung of the ladder a thing belongs on and why.**
 
-This is a plan, not a report. Almost nothing here is built yet; the design
-system beneath it is (`theme/`). The inventory is written now, before the first
-screen, because the alternative is discovering the ladder retroactively from
-whatever got written first.
+The shared tiers (0 to 2) are largely built; rows that are not yet built stay
+here as plan. Each built component's own `README.md` is the report about it.
+
+Inside `shared/ui` the folders are the atomic-design levels, and a level never
+imports one above it (`.dependency-cruiser.cjs`):
+
+| Folder        | What goes there                                                |
+|---------------|----------------------------------------------------------------|
+| `atoms/`      | One element with one job.                                      |
+| `molecules/`  | A small group of atoms acting as one control or block.         |
+| `organisms/`  | A self-contained part of a screen with behaviour of its own.   |
+| `templates/`  | Where things sit on a page; content arrives through slots.     |
+
+The folder is not part of the public name: every component is imported as
+`frontend-shared/ui/<name>`, so moving one between levels changes no caller.
 
 ## Contents
 
@@ -41,9 +52,9 @@ The useful part is the promotion rule, and it is not about size:
 
 | Tier             | Knows                                                                    | Lives in                   |
 |------------------|--------------------------------------------------------------------------|----------------------------|
-| **0. Primitive** | Design tokens. Nothing else.                                             | `shared/ui/<name>/`        |
-| **1. Compound**  | Other Tier-0 components. Still no domain noun.                           | `shared/ui/<name>/`        |
-| **2. Layout**    | Where things sit on a screen. Not what they are.                         | `shared/ui/layout/`        |
+| **0. Primitive** | Design tokens. Nothing else.                                             | `shared/ui/atoms/`         |
+| **1. Compound**  | Other Tier-0 components. Still no domain noun.                           | `molecules/`, `organisms/` |
+| **2. Layout**    | Where things sit on a screen. Not what they are.                         | `shared/ui/templates/`     |
 | **3. Entity**    | Exactly **one** domain noun, and how to display it. Reads, never writes. | `entities/<noun>/ui/`      |
 | **4. Feature**   | Exactly **one** verb. It **mutates** something.                          | `features/<verb-noun>/ui/` |
 | **5. Widget**    | Several entities and features, composed into a working area.             | `widgets/<name>/`          |
@@ -237,7 +248,7 @@ methodology rule.
 
 | Component               | Purpose                                                                                                                                                                                                                                                                                                                                            |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DataTable`             | Dense, virtualized, keyboard-navigable compound (`Root`/`Header`/`Body`/`Row`/`Cell`) with a slot for an expanded row (`Collapsible` inside a row). Column definitions come from the caller via `DataTableColumnDef`, TanStack's own `ColumnDef` specialized to this component's fixed feature set. Backed by TanStack Table v9 and Virtual — headless, so no styling arrives with them (`ADR-031`'s own named gap). One fixed row height for now, not density-aware yet — `data-density` has nothing to switch until §5's density tokens exist. This is the single most load-bearing component in the product: the pipeline is a thousand rows at 16 ms a frame. See `shared/ui/data-table/README.md`. |
+| `DataTable`             | Dense, virtualized, keyboard-navigable compound (`Root`/`Header`/`Body`/`Row`/`Cell`) with a slot for an expanded row (`Collapsible` inside a row). Column definitions come from the caller via `DataTableColumnDef`, TanStack's own `ColumnDef` specialized to this component's fixed feature set. Backed by TanStack Table v9 and Virtual — headless, so no styling arrives with them (`ADR-031`'s own named gap). One fixed row height for now, not density-aware yet — `data-density` has nothing to switch until §5's density tokens exist. This is the single most load-bearing component in the product: the pipeline is a thousand rows at 16 ms a frame. See `shared/ui/organisms/data-table/README.md`. |
 | `Board` / `BoardColumn` | Generic column-and-card shell. The pipeline board is this with applications in it.                                                                                                                                                                                                                                                                 |
 | `Timeline`              | Vertical event list with a connector. The `timelineConnector` component tokens already exist for it.                                                                                                                                                                                                                                               |
 | `KeyValueList`          | Label-and-value pairs: parsed job fields, the compensation breakdown.                                                                                                                                                                                                                                                                              |
@@ -245,7 +256,7 @@ methodology rule.
 | `EmptyState`            | Icon, headline, explanation, one action. Every list needs one and they must not each invent it.                                                                                                                                                                                                                                                    |
 | `ErrorState`            | The same shape with a retry, for a failed query.                                                                                                                                                                                                                                                                                                   |
 | `LoadingRegion`         | Skeleton composition matching the shape of what is loading, rather than a spinner in the middle of nothing.                                                                                                                                                                                                                                        |
-| `InlineEdit`            | Built — `shared/ui/inline-edit/`. Click to edit, 400 ms debounce, optimistic write, failure surfaced through a caller-supplied `onError(error, retry)` rather than an assumed `ToastRegion`. **The default write interaction of the product**, not a special case. See its own `README.md` for the rollback-semantics decision and the debounce engine (`shared/lib/use-debounced-autosave.ts`) behind it. |
+| `InlineEdit`            | Built — `shared/ui/molecules/inline-edit/`. Click to edit, 400 ms debounce, optimistic write, failure surfaced through a caller-supplied `onError(error, retry)` rather than an assumed `ToastRegion`. **The default write interaction of the product**, not a special case. See its own `README.md` for the rollback-semantics decision and the debounce engine (`shared/lib/use-debounced-autosave.ts`) behind it. |
 | `ActionMenu`            | `Menu` plus a `KeyboardKey` column and a final row pointing at the command palette — the menu says out loud that it is a short list of the frequent, not the whole set (ADR-030).                                                                                                                                                                  |
 | `CommandPalette`        | The other surface of that same action set: `Dialog` plus `Combobox` over a command registry.                                                                                                                                                                                                                                                       |
 | `Toolbar`               | Grouped controls above a list or editor.                                                                                                                                                                                                                                                                                                           | 
@@ -264,7 +275,7 @@ methodology rule.
 
 ## 5. Tier 2 — Layouts
 
-`shared/ui/layout/`. These know where things sit, never what they are. Worth
+`shared/ui/templates/`. These know where things sit, never what they are. Worth
 naming as its own tier because three different screens turn out to be the same
 shape, and discovering that after building all three is how a codebase gets a
 `BriefLayout` that the résumé studio quietly imports.

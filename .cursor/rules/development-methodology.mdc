@@ -32,7 +32,7 @@ an area it covers.
 1. **"Will this be reused?"** — ask before writing anything. If yes, it goes in
    a shared location, not duplicated at the call site:
    - Cross-cutting UI (a11y-correct overlay mechanics, form controls, error
-     fallbacks) → `packages/frontend-shared/src/shared/ui/<name>/`.
+     fallbacks) → `packages/frontend-shared/src/shared/ui/<level>/<name>/`.
    - Cross-cutting frontend glue (formatting, fetch wrappers, hooks) →
      `packages/frontend-shared/src/shared/lib/`.
    - Anything about colour, size, type or motion → it is a **token**, and it
@@ -68,7 +68,7 @@ an area it covers.
    package, an architectural layer or segment (`theme/`), a single Tier-0/1
    UI component, a token category, a CI script, or a backend module.
    - A `README.md` per slice you **create or meaningfully change**, colocated
-     with its code — for a UI component this is `shared/ui/<name>/README.md`,
+     with its code — for a UI component this is `shared/ui/<level>/<name>/README.md`,
      not a shared package-level file.
    - Structure: what it is and what problem it solves, **why nothing existing
      could be reused instead** → what needed doing → what was actually done,
