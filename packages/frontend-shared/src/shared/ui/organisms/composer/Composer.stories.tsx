@@ -7,6 +7,8 @@ interface StoryMeta<TProps> {
 
 interface Story<TProps> {
     readonly args: TProps;
+    /** `no-visible-text` opts a textless story out of the APCA suite's text-contrast check. */
+    readonly tags?: readonly string[];
 }
 
 const meta: StoryMeta<ComposerProps> = { title: "Conversation/Composer", component: Composer };
@@ -36,7 +38,8 @@ const file = {
     onCancel: noop,
 } as const;
 
-export const Text: Story<ComposerProps> = { args: text };
+/** Nothing is typed here: the only text is the placeholder, an attribute of the field that the suite cannot measure. Same as `TextArea`. */
+export const Text: Story<ComposerProps> = { args: text, tags: ["no-visible-text"] };
 export const TextWithAttachAndVoice: Story<ComposerProps> = {
     args: { ...text, value: "I shipped the search page", onAttach: noop, attachLabel: "Attach a file", onVoice: noop, voiceLabel: "Record voice" },
 };

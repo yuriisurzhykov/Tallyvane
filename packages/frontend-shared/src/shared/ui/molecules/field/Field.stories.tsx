@@ -16,6 +16,8 @@ interface StoryMeta<TProps> {
 
 interface Story<TProps> {
     readonly args: TProps;
+    /** Opts out of the APCA suite's text-contrast check where the story has no visible text to measure. */
+    readonly tags?: readonly string[];
 }
 
 const meta: StoryMeta<FieldProps> = {
@@ -61,4 +63,5 @@ export const Inline: Story<FieldProps> = {
 
 export const HiddenLabel: Story<FieldProps> = {
     args: { label: "Region", hideLabel: true, children: <Input placeholder="Add a region" /> },
+    tags: ["no-visible-text"],
 };

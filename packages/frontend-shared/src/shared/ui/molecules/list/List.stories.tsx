@@ -1,3 +1,4 @@
+import { Text } from "../../atoms/text";
 import { List, type ListProps } from "./List";
 
 /** See `panel/Panel.stories.tsx` for why this local shape stands in for CSF3's real types. */
@@ -14,9 +15,9 @@ const meta: StoryMeta<ListProps> = { title: "Lists/List", component: List };
 export default meta;
 
 const rows = [
-    <span key="first">{"Product designer, Tallinn"}</span>,
-    <span key="second">{"Frontend engineer, remote"}</span>,
-    <span key="third">{"Design lead, Berlin"}</span>,
+    <Text key="first" variant="body" render={<span />}>{"Product designer, Tallinn"}</Text>,
+    <Text key="second" variant="body" render={<span />}>{"Frontend engineer, remote"}</Text>,
+    <Text key="third" variant="body" render={<span />}>{"Design lead, Berlin"}</Text>,
 ];
 
 export const Grouped: Story<ListProps> = { args: { label: "Saved searches", variant: "grouped", children: rows } };

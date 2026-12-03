@@ -8,12 +8,19 @@ interface StoryMeta<TProps> {
 
 interface Story<TProps> {
     readonly args: TProps;
+    /** No visible text. Opts out of the APCA suite's text-contrast check, which has nothing to measure here. */
+    readonly tags?: readonly string[];
 }
 
 const meta: StoryMeta<TileProps> = { title: "Marks/Tile", component: Tile };
 export default meta;
 
-export const WithIcon: Story<TileProps> = { args: { children: <Icon name="briefcase"/> }, };
+/** An icon only: the glyph is not text, so there is nothing for the contrast check to measure. */
+export const WithIcon: Story<TileProps> = { args: { children: <Icon name="briefcase"/> }, tags: ["no-visible-text"] };
 export const Initials: Story<TileProps> = { args: { size: "lg", children: "PR" } };
 export const Face: Story<TileProps> = { args: { size: "xl", shape: "circle", tone: "strong", children: "AK" } };
-export const Success: Story<TileProps> = { args: { size: "lg", tone: "success", children: <Icon name="shield" size="lg"/> } };
+/** An icon only, as in the success state of a row. */
+export const Success: Story<TileProps> = {
+    args: { size: "lg", tone: "success", children: <Icon name="shield" size="lg"/> },
+    tags: ["no-visible-text"],
+};

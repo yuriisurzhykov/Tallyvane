@@ -40,4 +40,4 @@ export const Inset: Story = {
     args: { variant: "inset", children: <Text variant="body">Surface — inset</Text> },
 };
 
-export const LargeRadius = { args: { variant: "elevated" as const, radius: "large" as const, children: "A step's panel" } };
+export const LargeRadius = { args: { variant: "elevated" as const, radius: "large" as const, children: <Text variant="body">{"A step's panel"}</Text> } };

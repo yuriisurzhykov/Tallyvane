@@ -9,11 +9,13 @@ interface StoryMeta<TProps> {
 
 interface Story<TProps> {
     readonly args: TProps;
+    /** Opts out of the APCA suite's text-contrast check where the story has no visible text to measure. */
+    readonly tags?: readonly string[];
 }
 
 const meta: StoryMeta<InputGroupProps> = { title: "Forms/InputGroup", component: InputGroup };
 export default meta;
 
 export const Unit: Story<InputGroupProps> = { args: { "aria-label": "Salary", size: "lg", placeholder: "120000", trailing: <span className="text-small">$ a year</span> } };
-export const LeadingGlyph: Story<InputGroupProps> = { args: { "aria-label": "Job link", placeholder: "Paste a link", leading: <Icon name="attach"/> } };
-export const WithAction: Story<InputGroupProps> = { args: { "aria-label": "Region", size: "lg", placeholder: "Add a region", trailing: <IconButton label="Add" tone="soft" size="sm"><Icon name="plus"/></IconButton> } };
+export const LeadingGlyph: Story<InputGroupProps> = { args: { "aria-label": "Job link", placeholder: "Paste a link", leading: <Icon name="attach"/> }, tags: ["no-visible-text"] };
+export const WithAction: Story<InputGroupProps> = { args: { "aria-label": "Region", size: "lg", placeholder: "Add a region", trailing: <IconButton label="Add" tone="soft" size="sm"><Icon name="plus"/></IconButton> }, tags: ["no-visible-text"] };

@@ -8,6 +8,8 @@ interface StoryMeta<TProps> {
 
 interface Story<TProps> {
     readonly args: TProps;
+    /** No visible text on purpose. Opts out of the APCA suite's text-contrast check, which has nothing to measure here. */
+    readonly tags?: readonly string[];
 }
 
 const meta: StoryMeta<SidebarNavProps> = {
@@ -41,4 +43,5 @@ export const AdminItems: Story<SidebarNavProps> = {
 
 export const Empty: Story<SidebarNavProps> = {
     args: { items: [] },
+    tags: ["no-visible-text"],
 };

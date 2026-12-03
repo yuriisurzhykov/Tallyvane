@@ -1,3 +1,4 @@
+import { Text } from "../../atoms/text";
 import { Section, type SectionProps } from "./Section";
 
 interface StoryMeta<TProps> {
@@ -12,6 +13,6 @@ interface Story<TProps> {
 const meta: StoryMeta<SectionProps> = { title: "Layout/Section", component: Section };
 export default meta;
 
-export const Plain: Story<SectionProps> = { args: { title: "Experience", children: "Three roles in product design." } };
-export const WithLead: Story<SectionProps> = { args: { title: "Experience", lead: "Roles from the last five years, newest first.", children: "Three roles in product design." } };
-export const NestedLevel: Story<SectionProps> = { args: { title: "Skills", level: 3, children: "Interviewing, facilitation, research." } };
+export const Plain: Story<SectionProps> = { args: { title: "Experience", children: <Text variant="body">Three roles in product design.</Text> } };
+export const WithLead: Story<SectionProps> = { args: { title: "Experience", lead: "Roles from the last five years, newest first.", children: <Text variant="body">Three roles in product design.</Text> } };
+export const NestedLevel: Story<SectionProps> = { args: { title: "Skills", level: 3, children: <Text variant="body">Interviewing, facilitation, research.</Text> } };
