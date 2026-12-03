@@ -173,4 +173,65 @@ describe("FileDrop", () => {
         expect(screen.getByText("Drag and drop your résumé here")).toBeInTheDocument();
         expect(clickSpy).not.toHaveBeenCalled();
     });
+
+    const copy = { label: "Drop a file", browseLabel: "Browse files", clearLabel: "Remove selected file" };
+
+    it("is a stacked card by default and a one-row strip at size sm", () => {
+        const { container, rerender } = render(<FileDrop { ...copy }/>);
+        const zone = container.firstElementChild;
+        expect(zone).toHaveClass("flex-col", "rounded-card", "p-section-gap");
+
+        rerender(<FileDrop { ...copy } size="sm"/>);
+
+        expect(zone).toHaveClass("flex-row", "h-(--control-height-lg)", "rounded-control-large", "border-dashed");
+        expect(zone).not.toHaveClass("flex-col", "p-section-gap");
+        expect(screen.getByTitle("Drop a file")).toHaveTextContent("Drop a file");
+        expect(screen.getByRole("button", { name: "Browse files" })).toBeInTheDocument();
+    });
+
+    it("picks and clears a file at size sm", () => {
+        const { onFileChange } = renderFileDrop({ size: "sm" });
+
+        fireEvent.change(screen.getByLabelText("Browse files", { selector: "input" }), { target: { files: [makeFile("resume.pdf")] } });
+        expect(screen.getByText("resume.pdf")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove selected file" }));
+        expect(onFileChange).toHaveBeenLastCalledWith(null);
+        expect(screen.queryByText("resume.pdf")).not.toBeInTheDocument();
+    });
+
+    it("keeps its own selection when no onFileChange is given", () => {
+        render(<FileDrop { ...copy }/>);
+
+        fireEvent.change(screen.getByLabelText("Browse files", { selector: "input" }), { target: { files: [makeFile("resume.pdf")] } });
+
+        expect(screen.getByText("resume.pdf")).toBeInTheDocument();
+    });
+
+    it("shows only the controlled file: a pick or a clear is reported, not applied", () => {
+        const onFileChange = vi.fn();
+        const { rerender } = render(<FileDrop { ...copy } onFileChange={ onFileChange } file={ null }/>);
+        const picked = makeFile("resume.pdf");
+
+        fireEvent.change(screen.getByLabelText("Browse files", { selector: "input" }), { target: { files: [picked] } });
+        expect(onFileChange).toHaveBeenLastCalledWith(picked);
+        expect(screen.queryByText("resume.pdf")).not.toBeInTheDocument();
+
+        rerender(<FileDrop { ...copy } onFileChange={ onFileChange } file={ picked }/>);
+        fireEvent.click(screen.getByRole("button", { name: "Remove selected file" }));
+        expect(onFileChange).toHaveBeenLastCalledWith(null);
+        expect(screen.getByText("resume.pdf")).toBeInTheDocument();
+    });
+
+    it("resets the native input when the parent clears the controlled file", () => {
+        const { rerender } = render(<FileDrop { ...copy } file={ makeFile("resume.pdf") }/>);
+        const input = screen.getByLabelText<HTMLInputElement>("Browse files", { selector: "input" });
+        // jsdom cannot give a file input a non-empty value, so stand one in.
+        Object.defineProperty(input, "value", { writable: true, value: "resume.pdf" });
+
+        rerender(<FileDrop { ...copy } file={ null }/>);
+
+        expect(input.value).toBe("");
+        expect(screen.getByText("Drop a file")).toBeInTheDocument();
+    });
 });

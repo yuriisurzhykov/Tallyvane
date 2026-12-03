@@ -16,11 +16,7 @@ const meta: StoryMeta<FileDropProps> = {
 };
 export default meta;
 
-// Idle, drag-over and "file selected" are all internal state this
-// component owns itself (see its own README) rather than props — these
-// stories show the one state genuinely reachable through props alone.
-// Storybook's own interaction/play functions, once this package adopts
-// them, are the right place to exercise the other two; out of scope here.
+// Drag-over is internal state with no prop, so it has no story; "file selected" is reached through `file`.
 export const Idle: Story<FileDropProps> = {
     args: {
         label: "Drag and drop your résumé here",
@@ -40,3 +36,19 @@ export const Disabled: Story<FileDropProps> = {
         onFileChange: () => undefined,
     },
 };
+
+const copy: FileDropProps = {
+    label: "Drag and drop your résumé here",
+    browseLabel: "Browse files",
+    clearLabel: "Remove selected file",
+};
+
+const sampleFile = new File(["résumé"], "resume.pdf", { type: "application/pdf" });
+
+export const ControlledFile: Story<FileDropProps> = { args: { ...copy, file: sampleFile } };
+
+export const Small: Story<FileDropProps> = { args: { ...copy, size: "sm" } };
+
+export const SmallControlledFile: Story<FileDropProps> = { args: { ...copy, size: "sm", file: sampleFile } };
+
+export const SmallDisabled: Story<FileDropProps> = { args: { ...copy, size: "sm", disabled: true } };

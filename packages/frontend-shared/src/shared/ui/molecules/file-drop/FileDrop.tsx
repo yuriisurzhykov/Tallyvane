@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../atoms/icon";
 import { VisuallyHidden } from "../../atoms/visually-hidden";
 import { Text } from "../../atoms/text";
@@ -8,6 +8,8 @@ import { Button } from "../../atoms/button";
 import { IconButton } from "../../atoms/icon-button";
 import { useDragTracking } from "./use-drag-tracking";
 
+export type FileDropSize = "md" | "sm";
+
 export interface FileDropProps {
     /** The primary instruction shown inside the drop zone, e.g. "Drag and drop your résumé here". This component holds no copy of its own (`COMPONENTS.md` §12) — wording and localisation are the caller's. */
     readonly label: string;
@@ -15,8 +17,12 @@ export interface FileDropProps {
     readonly browseLabel: string;
     /** Accessible name for the button that removes the selected file. */
     readonly clearLabel: string;
-    /** Fires with the picked file, or `null` once cleared. See this component's README for why there is no `value`/controlled equivalent — a native file input's selection cannot be set programmatically. */
-    readonly onFileChange: (file: File | null) => void;
+    /** Fires with the picked file, or `null` once cleared. */
+    readonly onFileChange?: (file: File | null) => void;
+    /** The chosen file when the parent holds it, `null` for none. Omit to let the component keep its own. */
+    readonly file?: File | null;
+    /** `sm` is a one-row strip for tight places such as a composer. @default "md" */
+    readonly size?: FileDropSize;
     /** The native `accept` attribute — only narrows what the Browse dialog offers; a drop is not filtered by it. See the README's "Judgment calls" note. */
     readonly accept?: string;
     readonly disabled?: boolean;
@@ -38,7 +44,12 @@ export interface FileDropProps {
  * one has to track itself.
  */
 const CLASS_NAME =
-    "flex flex-col items-center justify-center gap-stack-tight rounded-card border-2 border-dashed border-border-default bg-surface-inset p-section-gap text-center transition-hover data-[dragging-over]:border-interactive-primary data-[dragging-over]:bg-interactive-primary-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
+    "flex items-center border-2 border-dashed border-border-default bg-surface-inset transition-hover data-[dragging-over]:border-interactive-primary data-[dragging-over]:bg-interactive-primary-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
+
+const SIZE_CLASS: Record<FileDropSize, string> = {
+    md: "flex-col justify-center gap-stack-tight rounded-card p-section-gap text-center",
+    sm: "h-(--control-height-lg) flex-row gap-inline rounded-control-large px-stack",
+};
 
 /**
  * Tier 0 — the drop zone and file selection only, single file. Upload
@@ -77,12 +88,22 @@ export function FileDrop({
                              browseLabel,
                              clearLabel,
                              onFileChange,
+                             file,
+                             size = "md",
                              accept,
                              disabled = false,
                              className
                          }: FileDropProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [ownFile, setOwnFile] = useState<File | null>(null);
+    const selectedFile = file === undefined ? ownFile : file;
+
+    // A parent can clear the file without touching the input, which would then ignore the same file picked again.
+    useEffect(() => {
+        if (file === null && inputRef.current) {
+            inputRef.current.value = "";
+        }
+    }, [file]);
 
     function openFileDialog() {
         if (!disabled) {
@@ -90,9 +111,9 @@ export function FileDrop({
         }
     }
 
-    function selectFile(file: File | null) {
-        setSelectedFile(file);
-        onFileChange(file);
+    function selectFile(next: File | null) {
+        setOwnFile(next);
+        onFileChange?.(next);
     }
 
     function handleClear(event: MouseEvent) {
@@ -108,14 +129,14 @@ export function FileDrop({
 
     const { isDraggingOver, handleDragEnter, handleDragOver, handleDragLeave, handleDrop } = useDragTracking(
         disabled,
-        (file) => {
-            if (file) selectFile(file);
+        (dropped) => {
+            if (dropped) selectFile(dropped);
         },
     );
 
     return (
         <div
-            className={ [CLASS_NAME, className].filter(Boolean).join(" ") }
+            className={ [CLASS_NAME, SIZE_CLASS[size], className].filter(Boolean).join(" ") }
             { ...(disabled ? { "data-disabled": "", "aria-disabled": "true" as const } : {}) }
             { ...(isDraggingOver ? { "data-dragging-over": "" } : {}) }
             onClick={ openFileDialog }
@@ -150,15 +171,16 @@ export function FileDrop({
                 }
             />
             { selectedFile ? (
-                <SelectedFileView file={ selectedFile } clearLabel={ clearLabel } disabled={ disabled } onClear={ handleClear } />
+                <SelectedFileView size={ size } file={ selectedFile } clearLabel={ clearLabel } disabled={ disabled } onClear={ handleClear } />
             ) : (
-                <BrowsePrompt label={ label } browseLabel={ browseLabel } disabled={ disabled } onBrowse={ openFileDialog } />
+                <BrowsePrompt size={ size } label={ label } browseLabel={ browseLabel } disabled={ disabled } onBrowse={ openFileDialog } />
             ) }
         </div>
     );
 }
 
-function SelectedFileView({ file, clearLabel, disabled, onClear }: {
+function SelectedFileView({ size, file, clearLabel, disabled, onClear }: {
+    readonly size: FileDropSize;
     readonly file: File;
     readonly clearLabel: string;
     readonly disabled: boolean;
@@ -166,10 +188,10 @@ function SelectedFileView({ file, clearLabel, disabled, onClear }: {
 }) {
     return (
         <>
-            <Icon name="file" size="lg" className="text-text-muted"/>
-            <div className="flex items-center gap-inline-tight">
+            <Icon name="file" size={ size === "sm" ? "md" : "lg" } className="text-text-muted"/>
+            <div className="flex min-w-0 items-center gap-inline-tight">
                 {/* `Truncate` takes no `style` prop (see its own README) — the width cap lives on this plain wrapper instead, which `Truncate`'s own `overflow-hidden` then clips against. */ }
-                <div style={ { maxWidth: "var(--ds-component-file-drop-filename-max-width)" } }>
+                <div className="min-w-0" style={ { maxWidth: "var(--ds-component-file-drop-filename-max-width)" } }>
                     <Truncate fullValue={ file.name }>
                         <Text variant="small" color="primary">
                             { file.name }
@@ -184,18 +206,27 @@ function SelectedFileView({ file, clearLabel, disabled, onClear }: {
     );
 }
 
-function BrowsePrompt({ label, browseLabel, disabled, onBrowse }: {
+function BrowsePrompt({ size, label, browseLabel, disabled, onBrowse }: {
+    readonly size: FileDropSize;
     readonly label: string;
     readonly browseLabel: string;
     readonly disabled: boolean;
     readonly onBrowse: () => void;
 }) {
+    const text = (
+        <Text variant="small" color="muted">
+            { label }
+        </Text>
+    );
+
     return (
         <>
-            <Icon name="upload" size="lg" className="text-text-muted"/>
-            <Text variant="small" color="muted">
-                { label }
-            </Text>
+            <Icon name="upload" size={ size === "sm" ? "md" : "lg" } className="text-text-muted"/>
+            { size === "sm" ? (
+                <Truncate fullValue={ label } className="min-w-0 flex-1">
+                    { text }
+                </Truncate>
+            ) : text }
             <Button
                 tone="neutral"
                 size="sm"

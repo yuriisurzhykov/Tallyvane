@@ -69,14 +69,12 @@ survives that nested crossing rather than trusting the fix by inspection.
 
 ### Single source of truth for the selected file, and its real limitation
 
-The selected `File` lives in this component's own internal state, reported
-upward through `onFileChange` — there is no `value`/`defaultValue` pair the
-way `Input`/`Checkbox`/etc. have. This is not an oversight: a browser will
-not let JavaScript set a file input's value to an arbitrary `File` (a
-security restriction, not a Base UI or React limitation), so a genuinely
-controlled file input is not implementable at all. One real, documented
-consequence: a drag-and-dropped file is reflected in this component's own
-state and reported via `onFileChange`, but the underlying native
+By default the selected `File` lives in this component's own state and is
+reported through `onFileChange`; a parent may hold it instead through
+`file`. Either way the control is over what is shown, not over the native
+input: a browser will not let JavaScript put an arbitrary `File` into it.
+One real, documented consequence: a drag-and-dropped file is shown and
+reported via `onFileChange`, but the underlying native
 `<input>`'s own `.files` is only ever populated by the Browse path — a
 caller integrating with a native `<form>` submission (rather than reading
 `onFileChange` and building a `FormData` by hand) would not see a
@@ -84,10 +82,7 @@ drag-and-dropped file in that form's own submitted data. No known call
 site needs native form submission for this yet (per this batch's brief,
 the actual upload is a higher tier's job); flagged under "Judgment calls"
 in this batch's authoring report as a real limitation to revisit if one
-does. Likewise, there is no way to clear the selection from outside this
-component today — a caller that needs to reset it after a successful
-upload elsewhere can remount via `key`, the standard React idiom for
-exactly this.
+does.
 
 ### What is deliberately not here
 
@@ -99,6 +94,19 @@ a drop, and this component does not add its own validation on top — a
 caller wanting to reject a dropped file of the wrong type does so in its
 own `onFileChange`, at the tier that actually knows what "wrong type"
 means for that call site.
+
+## 2026-12-03: compact size and a controlled file
+
+A chat composer needs a one-row drop strip and has to clear the chosen file
+itself. `size="sm"` is a 56px row (`--control-height-lg`) with the same
+dashed border and drag states, `rounded-control-large`, and a prompt
+truncated to one line; `md` stays the default. `file` makes the shown file
+the parent's: picks, drops and clears are only reported through
+`onFileChange`, which is now optional. When `file` becomes `null` the native
+input is reset, so the same file can be chosen again. Remounting through
+`key` was rejected as the way to clear, because it drops focus and leaves
+the parent with a second copy of the selection; a separate compact component
+was rejected because only the layout differs.
 
 ## SOLID
 
