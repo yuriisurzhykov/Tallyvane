@@ -248,6 +248,13 @@ export const colorContract = defineContract({
     'statusDanger',  'statusDangerSubtle',  'statusDangerText',
     'statusAttention', 'statusAttentionSubtle', 'statusAttentionText',
     'statusInfo',    'statusInfoSubtle',    'statusInfoText',
+    // виды фраз в резюме: фон и текст
+    'categoryPlace', 'categoryPlaceText',
+    'categoryProject', 'categoryProjectText',
+    'categoryTech', 'categoryTechText',
+    'categoryResult', 'categoryResultText',
+    'categoryMentor', 'categoryMentorText',
+    'categoryDocs', 'categoryDocsText',
   ],
 });
 ```

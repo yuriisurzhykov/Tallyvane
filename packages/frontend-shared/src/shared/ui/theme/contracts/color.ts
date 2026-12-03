@@ -63,5 +63,18 @@ export const colorContract = defineContract({
         "statusDormant",
         "statusDormantSubtle",
         "statusDormantText",
+
+        "categoryPlace",
+        "categoryPlaceText",
+        "categoryProject",
+        "categoryProjectText",
+        "categoryTech",
+        "categoryTechText",
+        "categoryResult",
+        "categoryResultText",
+        "categoryMentor",
+        "categoryMentorText",
+        "categoryDocs",
+        "categoryDocsText",
     ],
 });

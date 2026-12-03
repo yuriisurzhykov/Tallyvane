@@ -151,6 +151,7 @@ never mutates.
 | `Tile`    | The square or round box in front of a row: icon, initials or picture.                            | Base UI | server |
 | `Avatar`  | One of only two round things in the system.                                                      | Base UI | server |
 | `Dot`     | The other round thing. Status dot; takes a `tone`.                                               | —       | server |
+| `Highlight`| A phrase marked in running text by its kind; a button when it can be pressed.                    | —       | server |
 | `TypingDots`| Three blinking dots while the assistant is writing.                                              | —       | server |
 | `Waveform`| Loudness bars for a voice recording. Draws the levels it is given.                               | —       | server |
 | `Logo`    | Single instance, per §13.4 — never copied into a feature.                                        | —       | server |

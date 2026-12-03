@@ -133,6 +133,25 @@ export const color = definePrimitives({
     },
 
     /**
+     * The kinds of phrase marked in a résumé. Pairs taken from the approved design; they tell kinds apart and
+     * carry no status.
+     */
+    category: {
+        placeTint: "hsl(223 19% 93%)",
+        placeInk: "hsl(224 19% 30%)",
+        projectTint: "hsl(210 75% 94%)",
+        projectInk: "hsl(209 71% 32%)",
+        techTint: "hsl(260 69% 95%)",
+        techInk: "hsl(260 52% 41%)",
+        resultTint: "hsl(132 37% 92%)",
+        resultInk: "hsl(134 52% 24%)",
+        mentorTint: "hsl(333 71% 95%)",
+        mentorInk: "hsl(329 62% 36%)",
+        docsTint: "hsl(27 84% 93%)",
+        docsInk: "hsl(25 89% 29%)",
+    },
+
+    /**
      * Overlays are a scale of intensity, not of colour. One step number means
      * the same visual strength over any base; the theme chooses the base, never
      * the strength. That is why a hover state can be the same step in both

@@ -85,6 +85,18 @@
     --color-status-dormant: var(--ds-color-status-dormant);
     --color-status-dormant-subtle: var(--ds-color-status-dormant-subtle);
     --color-status-dormant-text: var(--ds-color-status-dormant-text);
+    --color-category-place: var(--ds-color-category-place);
+    --color-category-place-text: var(--ds-color-category-place-text);
+    --color-category-project: var(--ds-color-category-project);
+    --color-category-project-text: var(--ds-color-category-project-text);
+    --color-category-tech: var(--ds-color-category-tech);
+    --color-category-tech-text: var(--ds-color-category-tech-text);
+    --color-category-result: var(--ds-color-category-result);
+    --color-category-result-text: var(--ds-color-category-result-text);
+    --color-category-mentor: var(--ds-color-category-mentor);
+    --color-category-mentor-text: var(--ds-color-category-mentor-text);
+    --color-category-docs: var(--ds-color-category-docs);
+    --color-category-docs-text: var(--ds-color-category-docs-text);
 
     /* --------------------------------------------------------------------
      * SPACING

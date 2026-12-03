@@ -45,7 +45,19 @@ export const resolved = {
             "statusDangerText": "hsl(0 82% 92%)",
             "statusAttentionText": "hsl(37 70% 82%)",
             "statusInfoText": "hsl(205 26% 82%)",
-            "statusDormantText": "hsl(262 40% 84%)"
+            "statusDormantText": "hsl(262 40% 84%)",
+            "categoryPlace": "hsl(224 19% 30%)",
+            "categoryPlaceText": "hsl(223 19% 93%)",
+            "categoryProject": "hsl(209 71% 32%)",
+            "categoryProjectText": "hsl(210 75% 94%)",
+            "categoryTech": "hsl(260 52% 41%)",
+            "categoryTechText": "hsl(260 69% 95%)",
+            "categoryResult": "hsl(134 52% 24%)",
+            "categoryResultText": "hsl(132 37% 92%)",
+            "categoryMentor": "hsl(329 62% 36%)",
+            "categoryMentorText": "hsl(333 71% 95%)",
+            "categoryDocs": "hsl(25 89% 29%)",
+            "categoryDocsText": "hsl(27 84% 93%)"
         },
         "component": {
             "statusBadge": {
@@ -209,7 +221,19 @@ export const resolved = {
             "statusDangerText": "hsl(0 62% 22%)",
             "statusAttentionText": "hsl(37 85% 20%)",
             "statusInfoText": "hsl(205 34% 22%)",
-            "statusDormantText": "hsl(262 42% 32%)"
+            "statusDormantText": "hsl(262 42% 32%)",
+            "categoryPlace": "hsl(223 19% 93%)",
+            "categoryPlaceText": "hsl(224 19% 30%)",
+            "categoryProject": "hsl(210 75% 94%)",
+            "categoryProjectText": "hsl(209 71% 32%)",
+            "categoryTech": "hsl(260 69% 95%)",
+            "categoryTechText": "hsl(260 52% 41%)",
+            "categoryResult": "hsl(132 37% 92%)",
+            "categoryResultText": "hsl(134 52% 24%)",
+            "categoryMentor": "hsl(333 71% 95%)",
+            "categoryMentorText": "hsl(329 62% 36%)",
+            "categoryDocs": "hsl(27 84% 93%)",
+            "categoryDocsText": "hsl(25 89% 29%)"
         },
         "component": {
             "statusBadge": {

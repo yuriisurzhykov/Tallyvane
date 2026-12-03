@@ -82,4 +82,17 @@ export const darkTheme = defineTheme(colorContract, mergeTokenTree(sharedColorRo
     statusAttentionText: "{color.amber.200}",
     statusInfoText: "{color.blue.200}",
     statusDormantText: "{color.violet.200}",
+
+    categoryPlace: "{color.category.placeInk}",
+    categoryPlaceText: "{color.category.placeTint}",
+    categoryProject: "{color.category.projectInk}",
+    categoryProjectText: "{color.category.projectTint}",
+    categoryTech: "{color.category.techInk}",
+    categoryTechText: "{color.category.techTint}",
+    categoryResult: "{color.category.resultInk}",
+    categoryResultText: "{color.category.resultTint}",
+    categoryMentor: "{color.category.mentorInk}",
+    categoryMentorText: "{color.category.mentorTint}",
+    categoryDocs: "{color.category.docsInk}",
+    categoryDocsText: "{color.category.docsTint}",
 }));
