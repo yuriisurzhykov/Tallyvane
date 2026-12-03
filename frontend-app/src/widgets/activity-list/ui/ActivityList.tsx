@@ -5,10 +5,11 @@ import { Badge } from "frontend-shared/ui/badge";
 import { Button } from "frontend-shared/ui/button";
 import { Callout } from "frontend-shared/ui/callout";
 import { EmptyState } from "frontend-shared/ui/empty-state";
+import { List } from "frontend-shared/ui/list";
+import { ListItem } from "frontend-shared/ui/list-item";
 import { Row } from "frontend-shared/ui/row";
 import { Skeleton } from "frontend-shared/ui/skeleton";
 import { Stack } from "frontend-shared/ui/stack";
-import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import { useSecurityActivity, type EntryWords, type SecurityEntry } from "@/entities/security-entry";
 import { useStrings } from "@/shared/i18n";
@@ -68,9 +69,11 @@ export function ActivityList() {
     function renderLog({ log, more }: Extract<typeof state, { status: "ready" }>) {
         return (
             <Stack gap="stack">
-                {log.map((entry, position) => (
-                    <EntryRow key={position} entry={entry} words={words} />
-                ))}
+                <List variant="separate" gap="stack">
+                    {log.map((entry, position) => (
+                        <EntryRow key={position} entry={entry} words={words} />
+                    ))}
+                </List>
                 {more === "failed" ? (
                     <Callout tone="attention">{t("moreFailed")}</Callout>
                 ) : null}
@@ -96,15 +99,17 @@ function EntryRow({ entry, words }: EntryRowProps) {
     const device = entry.device(words);
 
     return (
-        <Surface variant="elevated" className="p-stack">
-            <Stack gap="stack-tight">
-                <Row gap="inline" className="flex-wrap items-center">
-                    <Text variant="bodyStrong">{entry.title(words)}</Text>
-                    {badge === undefined ? null : <Badge tone={entry.tone()}>{badge}</Badge>}
-                </Row>
-                <Text variant="small" color="secondary">{entry.occurredOn(LOCALE)}</Text>
-                {device === undefined ? null : <Text variant="small" color="muted">{device}</Text>}
-            </Stack>
-        </Surface>
+        <ListItem
+            content={
+                <Stack gap="stack-tight">
+                    <Row gap="inline" className="flex-wrap items-center">
+                        <Text variant="bodyStrong">{entry.title(words)}</Text>
+                        {badge === undefined ? null : <Badge tone={entry.tone()}>{badge}</Badge>}
+                    </Row>
+                    <Text variant="small" color="secondary">{entry.occurredOn(LOCALE)}</Text>
+                    {device === undefined ? null : <Text variant="small" color="muted">{device}</Text>}
+                </Stack>
+            }
+        />
     );
 }

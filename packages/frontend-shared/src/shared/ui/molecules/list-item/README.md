@@ -31,3 +31,11 @@ variants. `meta` and `leading` sit inside the main area and must not contain con
 
 Single responsibility: the layout of one row and which part of it is pressable. Open/closed: slots and `render` extend
 it without edits. Dependency inversion: it knows no router and no domain type; the caller passes the element.
+
+## Caller-laid content
+
+2026-12-03. A device row has a name that turns into a field, a badge beside it and two lines in different colours. The
+title is wrapped in a `span`, which cannot hold those blocks. `content` replaces `title`, `subtitle`, `meta` and
+`leading` with a plain `div` the caller lays out, and top-aligns `actions` beside it. The prop types make `content` and
+`render` exclusive, so those controls never end up inside a link or button. Letting `title` drop its wrapper was
+rejected: it would still carry one text style and one subtitle colour, and could be combined with `render`.

@@ -5,10 +5,11 @@ import { AsyncState } from "frontend-shared/ui/async-state";
 import { Badge } from "frontend-shared/ui/badge";
 import { Button } from "frontend-shared/ui/button";
 import { Callout } from "frontend-shared/ui/callout";
+import { List } from "frontend-shared/ui/list";
+import { ListItem } from "frontend-shared/ui/list-item";
 import { Row } from "frontend-shared/ui/row";
 import { Skeleton } from "frontend-shared/ui/skeleton";
 import { Stack } from "frontend-shared/ui/stack";
-import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import { useDevices, type Device, type DeviceWords } from "@/entities/device";
 import { DeviceNameEdit } from "@/features/rename-device";
@@ -70,16 +71,18 @@ export function DeviceList() {
                         </Row>
                     </Callout>
                 ) : null}
-                {ready.devices.map((device) => (
-                    <DeviceRow
-                        key={device.key()}
-                        device={device}
-                        words={words}
-                        now={now}
-                        onChanged={changed}
-                        onFailed={() => { setFailed(true); }}
-                    />
-                ))}
+                <List variant="separate" gap="stack">
+                    {ready.devices.map((device) => (
+                        <DeviceRow
+                            key={device.key()}
+                            device={device}
+                            words={words}
+                            now={now}
+                            onChanged={changed}
+                            onFailed={() => { setFailed(true); }}
+                        />
+                    ))}
+                </List>
                 {others > 0 ? (
                     <Row gap="inline">
                         <SignOutOtherDevicesButton others={others} onSignedOut={changed} onFailed={() => { setFailed(true); }} />
@@ -107,18 +110,20 @@ function DeviceRow({ device, words, now, onChanged, onFailed }: DeviceRowProps) 
         : t("activeAgo", { when: device.lastActiveAgo(now, LOCALE) });
 
     return (
-        <Surface variant="elevated" className="flex flex-wrap items-start justify-between gap-stack p-stack">
-            <Stack gap="stack-tight" className="min-w-0 flex-1">
-                <Row gap="inline" className="flex-wrap items-center">
-                    <DeviceNameEdit device={device} fallbackLabel={description} onChanged={onChanged} />
-                    {device.isCurrent() ? <Badge tone="info">{t("thisDevice")}</Badge> : null}
-                </Row>
-                {named ? <Text variant="small" color="secondary">{description}</Text> : null}
-                <Text variant="small" color="muted" title={t("lastActiveOn", { time: device.lastActiveOn(LOCALE) })}>
-                    {t("signedInOn", { date: device.signedInOn(LOCALE) })} · {activity}
-                </Text>
-            </Stack>
-            <SignOutDeviceButton device={device} onSignedOut={onChanged} onFailed={onFailed} />
-        </Surface>
+        <ListItem
+            content={
+                <Stack gap="stack-tight">
+                    <Row gap="inline" className="flex-wrap items-center">
+                        <DeviceNameEdit device={device} fallbackLabel={description} onChanged={onChanged} />
+                        {device.isCurrent() ? <Badge tone="info">{t("thisDevice")}</Badge> : null}
+                    </Row>
+                    {named ? <Text variant="small" color="secondary">{description}</Text> : null}
+                    <Text variant="small" color="muted" title={t("lastActiveOn", { time: device.lastActiveOn(LOCALE) })}>
+                        {t("signedInOn", { date: device.signedInOn(LOCALE) })} · {activity}
+                    </Text>
+                </Stack>
+            }
+            actions={<SignOutDeviceButton device={device} onSignedOut={onChanged} onFailed={onFailed} />}
+        />
     );
 }

@@ -90,6 +90,23 @@ describe("ListItem", () => {
         expect(text?.parentElement).toHaveClass("py-inline-tight");
     });
 
+    it("puts caller content straight into a plain block, with the actions level with its top", () => {
+        render(
+            <ListItem
+                content={ <div data-testid="body"><button type="button">Rename</button></div> }
+                actions={ <button type="button">Sign out</button> }
+            />,
+        );
+
+        const main = screen.getByTestId("body").parentElement;
+        expect(main?.tagName).toBe("DIV");
+        expect(main).toHaveClass("flex-1", "min-w-0", "py-stack");
+        expect(main?.closest("span, button, a")).toBeNull();
+        expect(main).not.toContainElement(screen.getByRole("button", { name: "Sign out" }));
+        expect(main?.parentElement).toHaveClass("items-start", "flex-wrap");
+        expect(screen.getByRole("button", { name: "Sign out" }).parentElement).toHaveClass("py-stack");
+    });
+
     it("stacks the main area as a tile", () => {
         render(<ListItem title="Letter" orientation="tile" render={ <button type="button"/> } className="w-full"/>);
 
