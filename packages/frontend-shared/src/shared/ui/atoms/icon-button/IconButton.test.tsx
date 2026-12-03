@@ -5,6 +5,7 @@ import { IconButton, type IconButtonSize, type IconButtonTone } from "./IconButt
 const TONE_CLASS: Record<IconButtonTone, string> = {
     primary: "bg-interactive-primary",
     neutral: "border-border-default",
+    soft: "bg-surface-inset",
     ghost: "hover:bg-surface-row-hover",
     danger: "bg-status-danger",
 };
@@ -118,5 +119,17 @@ describe("IconButton", () => {
         );
 
         expect(screen.getByTestId("icon")).toBeInTheDocument();
+    });
+
+    it("is a square with the control corner by default and a circle when round", () => {
+        render(
+            <>
+                <IconButton label="Close" tone="soft"><svg aria-hidden="true" /></IconButton>
+                <IconButton label="Why" tone="soft" shape="round"><svg aria-hidden="true" /></IconButton>
+            </>,
+        );
+
+        expect(screen.getByRole("button", { name: "Close" })).toHaveClass("rounded-control");
+        expect(screen.getByRole("button", { name: "Why" })).toHaveClass("rounded-pill");
     });
 });

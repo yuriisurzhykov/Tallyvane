@@ -47,3 +47,6 @@ export const AsLink: Story<IconButtonProps> = {
     args: { tone: "ghost", label: "View job posting", render: <a href="/jobs/123" />, children: <PlaceholderIcon /> },
     tags: ["no-visible-text"],
 };
+
+export const Soft: Story<IconButtonProps> = { args: { tone: "soft", label: "Close", children: <PlaceholderIcon /> }, tags: ["no-visible-text"] };
+export const Round: Story<IconButtonProps> = { args: { tone: "soft", shape: "round", size: "sm", label: "Why", children: <PlaceholderIcon /> }, tags: ["no-visible-text"] };

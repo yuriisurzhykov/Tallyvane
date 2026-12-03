@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 
-export type IconButtonTone = "primary" | "neutral" | "ghost" | "danger";
+export type IconButtonTone = "primary" | "neutral" | "soft" | "ghost" | "danger";
 export type IconButtonSize = "sm" | "md" | "lg";
+export type IconButtonShape = "square" | "round";
 
 /**
  * Square box, one size role driving both axes at once — the one respect in
@@ -27,6 +28,8 @@ const SIZE_CLASS: Record<IconButtonSize, string> = {
  * `contracts/color.ts`), so it sits correctly on either tone's transparent
  * base without a dedicated "hover" role for each.
  *
+ * `soft` is the quiet grey fill the design uses most: bounded without a line.
+ *
  * `danger` uses the solid `statusDanger` fill with `textOnSolid` on top —
  * the same "deep fill, light text" shape `primary` uses — rather than the
  * `-subtle`/`-text` pair `Badge` uses, precisely so it reads as a real,
@@ -35,6 +38,7 @@ const SIZE_CLASS: Record<IconButtonSize, string> = {
 const TONE_CLASS: Record<IconButtonTone, string> = {
     primary: "bg-interactive-primary text-text-on-accent hover:bg-interactive-primary-hover active:bg-interactive-primary-pressed",
     neutral: "border border-border-default text-text-primary hover:bg-surface-row-hover",
+    soft: "bg-surface-inset text-text-primary hover:bg-surface-selected",
     ghost: "text-text-primary hover:bg-surface-row-hover",
     danger: "bg-status-danger text-text-on-solid",
 };
@@ -46,6 +50,8 @@ export interface IconButtonOwnProps {
     readonly tone: IconButtonTone;
     /** @default "md" */
     readonly size?: IconButtonSize;
+    /** @default "square" */
+    readonly shape?: IconButtonShape;
     /**
      * The icon content. A generic slot, not typed against `Icon`'s own
      * (still-undecided) API — whatever renders here is responsible for its
@@ -58,9 +64,10 @@ export interface IconButtonOwnProps {
 
 export type IconButtonProps = useRender.ComponentProps<"button"> & IconButtonOwnProps;
 
-/** Icon-only action. Square at every size, and always named via `aria-label` — there is no icon-only button with no name. */
-export function IconButton({ label, tone, size = "md", render, className, ...props }: IconButtonProps) {
-    const classNames = `inline-flex items-center justify-center rounded-control outline-none transition-hover focus-visible:focus-ring ${ SIZE_CLASS[size] } ${ TONE_CLASS[tone] }`;
+/** Icon-only action. As wide as it is tall at every size, and always named via `aria-label` — there is no icon-only button with no name. */
+export function IconButton({ label, tone, size = "md", shape = "square", render, className, ...props }: IconButtonProps) {
+    const radius = shape === "round" ? "rounded-pill" : size === "lg" ? "rounded-control-large" : "rounded-control";
+    const classNames = `inline-flex shrink-0 items-center justify-center outline-none transition-hover focus-visible:focus-ring ${ radius } ${ SIZE_CLASS[size] } ${ TONE_CLASS[tone] }`;
 
     return useRender({
         defaultTagName: "button",
