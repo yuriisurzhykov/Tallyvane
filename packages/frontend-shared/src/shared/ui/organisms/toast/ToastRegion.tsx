@@ -156,7 +156,7 @@ const TONE_ACCENT_CLASS: Record<ToastTone, string> = {
 };
 
 const ROOT_CLASS =
-    "pointer-events-auto flex w-max items-start gap-inline-tight rounded-card border border-l-4 bg-surface-elevated p-stack text-body text-text-primary shadow-elevation2 outline-none transition-popover data-[starting-style]:translate-y-1 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0";
+    "pointer-events-auto flex w-max items-start gap-inline-tight rounded-card border border-l-4 bg-surface-elevated p-stack text-body text-text-primary shadow-elevation2 outline-none transition-popover data-[starting-style]:translate-y-(--spacing-inline-tight) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0";
 
 function ToastItem<Data extends object>({ toast }: { readonly toast: BaseToast.Root.ToastObject<Data> }) {
     const tone = (toast.type as ToastTone | undefined) ?? "neutral";
@@ -164,17 +164,7 @@ function ToastItem<Data extends object>({ toast }: { readonly toast: BaseToast.R
     return (
         <BaseToast.Root toast={toast} className={[ROOT_CLASS, TONE_ACCENT_CLASS[tone]].join(" ")}>
             <Dot tone={tone} label={tone} className="mt-inline-tight" />
-            {/*
-             * `Title`/`Description`/`Action` take no content props of their
-             * own — each reads straight from the `toast` on the surrounding
-             * `Root` (verified by reading `ToastAction.js`: it resolves its
-             * own `children` and `onClick` from `toast.actionProps`
-             * internally). Passing `{...toast.actionProps}` here too was
-             * this component's own first draft, and it double-fired `onClick`
-             * — the same handler wired in twice by two independent prop
-             * merges (Base UI's own, plus this one) — caught by a real
-             * Chromium click producing two toasts from one, not assumed.
-             */}
+            {/* Title, Description and Action read their content from the toast; spreading actionProps here fires onClick twice. */}
             <div className="flex flex-1 flex-col gap-inline-tight">
                 {toast.title ? <BaseToast.Title className="text-body-strong text-text-primary" /> : null}
                 {toast.description ? <BaseToast.Description className="text-small text-text-secondary" /> : null}
@@ -193,27 +183,7 @@ function ToastItem<Data extends object>({ toast }: { readonly toast: BaseToast.R
     );
 }
 
-/**
- * `z-toast` — "above the modal on purpose: a toast confirming what just
- * happened inside a dialog is worthless if the dialog hides it"
- * (`semantic/z-index.ts`) — lives here on the Viewport, which is the fixed,
- * positioned element (verified by rendering; the same "the class has to
- * sit on whatever actually carries `position`" finding `Popover.tsx`'s own
- * `PopoverPopup` documents). `pointer-events-none` on the Viewport, undone
- * per-toast on `Toast.Root` (`ROOT_CLASS`'s own `pointer-events-auto`),
- * keeps the empty space around a corner-anchored stack from blocking clicks
- * on whatever the page renders underneath it.
- */
-/**
- * `style`, not a `right-0 bottom-0` class pair: those read from Tailwind's
- * bare `--spacing` multiplier, which the adapter deliberately clears —
- * `0` compiles to nothing at all under it, the same finding
- * `Drawer.tsx`'s own `FULL_VIEWPORT_STYLE` documents (confirmed live there
- * by rendering, not re-verified independently here since it is the same
- * underlying adapter behaviour). Corner-pinning is geometry, not a spacing
- * decision, so an inline style is the honest fix rather than a token this
- * value has no real semantic content to name.
- */
+/** Bottom-right corner, inline: `right-0` needs the `--spacing` multiplier the adapter clears. */
 const CORNER_STYLE = { position: "fixed", right: 0, bottom: 0 } as const;
 
 function ToastViewportInternal() {
