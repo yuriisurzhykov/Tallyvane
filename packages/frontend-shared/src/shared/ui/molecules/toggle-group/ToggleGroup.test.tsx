@@ -67,6 +67,37 @@ describe("ToggleGroup", () => {
         expect(screen.getByRole("group")).toHaveAttribute("data-orientation", "vertical");
     });
 
+    it("lays the toggles out in three equal columns when layout is columns", () => {
+        render(
+            <ToggleGroup layout="columns">
+                <Toggle value="table">Table</Toggle>
+                <Toggle value="board">Board</Toggle>
+            </ToggleGroup>,
+        );
+
+        const grid = screen.getByRole("button", { name: "Table" }).parentElement;
+        expect(grid).toHaveClass("grid", "gap-inline-tight");
+        expect(grid).toHaveStyle({ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" });
+        expect(screen.getByRole("group")).toHaveClass("w-full");
+        expect(screen.getByRole("group")).not.toHaveClass("inline-flex");
+    });
+
+    it.each([
+        { multiple: false, pressed: ["false", "true"] },
+        { multiple: true, pressed: ["true", "true"] },
+    ])("keeps selection working in columns when multiple is $multiple", ({ multiple, pressed }) => {
+        render(
+            <ToggleGroup layout="columns" multiple={multiple} defaultValue={["table"]}>
+                <Toggle value="table">Table</Toggle>
+                <Toggle value="board">Board</Toggle>
+            </ToggleGroup>,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Board" }));
+
+        expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed"))).toEqual(pressed);
+    });
+
     it("merges a caller-provided className with its own classes", () => {
         render(
             <ToggleGroup className="mt-stack" defaultValue={[]}>

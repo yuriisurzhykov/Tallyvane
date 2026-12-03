@@ -56,3 +56,17 @@ export const Vertical: Story<ToggleGroupProps> = {
         ),
     },
 };
+
+
+const PICKS = (
+    <>
+        <Toggle size="lg" value="remote">Remote</Toggle>
+        <Toggle size="lg" value="hybrid">Hybrid</Toggle>
+        <Toggle size="lg" value="office">Office</Toggle>
+    </>
+);
+
+export const Columns: Story<ToggleGroupProps> = { args: { layout: "columns", defaultValue: ["remote"], children: PICKS } };
+export const ColumnsMultiple: Story<ToggleGroupProps> = {
+    args: { layout: "columns", multiple: true, defaultValue: ["remote", "hybrid"], children: PICKS },
+};

@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
 import type { ToggleGroupProps as BaseToggleGroupProps } from "@base-ui/react/toggle-group";
+import { Grid } from "../../atoms/grid";
+
+export type ToggleGroupLayout = "inline" | "columns";
 
 export interface ToggleGroupOwnProps {
     /** The `Toggle`s this group coordinates. */
     readonly children: ReactNode;
+    /** `columns` fills the width with three equal columns. @default "inline" */
+    readonly layout?: ToggleGroupLayout;
     readonly className?: string;
 }
 
@@ -19,20 +24,29 @@ export interface ToggleGroupOwnProps {
 export type ToggleGroupProps<Value extends string = string> = ToggleGroupOwnProps &
     Omit<BaseToggleGroupProps<Value>, "children" | "className">;
 
-const CLASS_NAME = "inline-flex gap-inline-tight data-[orientation=vertical]:flex-col";
+const LAYOUT_CLASS: Record<ToggleGroupLayout, string> = {
+    inline: "inline-flex gap-inline-tight data-[orientation=vertical]:flex-col",
+    columns: "w-full",
+};
 
 /**
  * Tier 0 — thin styling wrapper over Base UI's `ToggleGroup` (ADR-031):
  * exclusive-vs-multi selection, roving focus and arrow-key navigation all
  * come from `@base-ui/react/toggle-group`. This component only lays the
- * row (or column) out and supplies the gap token; the `Toggle`s inside are
+ * row, column or three-column grid out and supplies the gap token; the `Toggle`s inside are
  * provided by the caller as children and pick up their own pressed
  * styling from the group's shared context automatically.
  */
-export function ToggleGroup<Value extends string = string>({ children, className, ...rest }: ToggleGroupProps<Value>) {
+export function ToggleGroup<Value extends string = string>({ children, layout = "inline", className, ...rest }: ToggleGroupProps<Value>) {
     return (
-        <BaseToggleGroup className={[CLASS_NAME, className].filter(Boolean).join(" ")} {...rest}>
-            {children}
+        <BaseToggleGroup className={[LAYOUT_CLASS[layout], className].filter(Boolean).join(" ")} {...rest}>
+            {layout === "columns" ? (
+                <Grid columns={3} gap="inline-tight">
+                    {children}
+                </Grid>
+            ) : (
+                children
+            )}
         </BaseToggleGroup>
     );
 }

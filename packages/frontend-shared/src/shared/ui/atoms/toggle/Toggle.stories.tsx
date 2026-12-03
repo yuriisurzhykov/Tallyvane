@@ -10,6 +10,9 @@ interface Story {
     readonly args: {
         readonly defaultPressed?: boolean;
         readonly disabled?: boolean;
+        readonly size?: "md" | "lg";
+        readonly dotTone?: "success" | "attention";
+        readonly tone?: "success" | "attention";
         readonly children: string;
     };
 }
@@ -23,3 +26,9 @@ export default meta;
 export const Unpressed: Story = { args: { children: "Table view" } };
 export const Pressed: Story = { args: { defaultPressed: true, children: "Table view" } };
 export const Disabled: Story = { args: { disabled: true, children: "Table view" } };
+
+export const Large: Story = { args: { size: "lg", children: "Remote" } };
+export const LargeSelected: Story = { args: { size: "lg", defaultPressed: true, children: "Remote" } };
+export const LeadingDot: Story = { args: { dotTone: "success", children: "Open to offers" } };
+export const Tinted: Story = { args: { tone: "attention", defaultPressed: true, children: "Maybe" } };
+export const LargeTintedWithDot: Story = { args: { size: "lg", dotTone: "success", tone: "success", defaultPressed: true, children: "Yes" } };
