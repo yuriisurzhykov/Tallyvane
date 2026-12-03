@@ -51,7 +51,16 @@ the lint exemption; that hole is closed.
 Single responsibility: the slide-in mechanics and its tokens, nothing about
 what fills it — every feature slice supplies its own form as `children`.
 Open/closed: a new "creation" flow is a new composition of `Drawer.Popup`
-plus that feature's own fields, never a new prop on this component.
+plus that feature's own fields; the component's props describe the panel
+itself, never what fills it.
 Dependency inversion: focus trap, scroll lock, dismissal and swipe-to-close
-are all Base UI's; this file owns only tokens and the one default override
-above.
+are all Base UI's; this file owns only layout, tokens and the one default
+override above.
+
+## 2026-12-03. Half width and a fixed header
+
+`Drawer.Popup` takes `width="half"` (half the viewport instead of the component token) and a `header` slot, usually
+`Drawer.Header`, which composes the existing `Title` and `Close` with a line below. With a header, the popup stops
+scrolling and only the area under the header does. With either prop the body sits in a column no wider than
+`--layout-column-max-width`, aligned to the start; without both, the markup and look are as before. A sticky header
+inside the old scrolling popup was rejected, because it needs negative margins to cancel the popup's padding.

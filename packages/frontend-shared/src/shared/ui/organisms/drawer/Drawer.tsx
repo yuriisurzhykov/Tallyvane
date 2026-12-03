@@ -35,8 +35,23 @@ function DrawerRoot<Payload = unknown>({ swipeDirection = "right", ...props }: D
  */
 const FULL_VIEWPORT_STYLE = { position: "fixed", inset: 0 } as const;
 
+const POPUP_CLASS =
+    "flex h-full max-w-full flex-col border-l border-border-subtle bg-surface-elevated text-body text-text-primary shadow-elevation3 outline-none transition-drawer data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full";
+
+/** The popup scrolls as a whole, unless a header has to stay put; then only the area under it scrolls. */
+const SCROLLING_CLASS = "gap-stack overflow-y-auto p-stack";
+
+/** Keeps lines of text readable in a panel wider than the reading column. */
+const COLUMN_CLASS = "flex w-full max-w-(--layout-column-max-width) flex-col gap-stack";
+
+export type DrawerWidth = "default" | "half";
+
 export interface DrawerPopupOwnProps {
     readonly children: ReactNode;
+    /** `half` is half the viewport. @default "default" */
+    readonly width?: DrawerWidth;
+    /** Stays in place while the children scroll under it; usually a `Drawer.Header`. */
+    readonly header?: ReactNode;
     readonly className?: string;
 }
 
@@ -49,7 +64,11 @@ export type DrawerPopupProps = DrawerPopupOwnProps & Omit<BaseDrawer.Popup.Props
  * exactly what makes this the load-bearing one — focus trap and page-scroll
  * lock both come from that default, not from anything written here.
  */
-function DrawerPopup({ className, children, ...rest }: DrawerPopupProps) {
+function DrawerPopup({ width = "default", header, className, children, ...rest }: DrawerPopupProps) {
+    const hasHeader = header !== undefined;
+    const isHalf = width === "half";
+    const column = <div className={COLUMN_CLASS}>{children}</div>;
+
     return (
         <BaseDrawer.Portal>
             <BaseDrawer.Backdrop
@@ -58,16 +77,22 @@ function DrawerPopup({ className, children, ...rest }: DrawerPopupProps) {
             />
             <BaseDrawer.Viewport style={FULL_VIEWPORT_STYLE} className="z-modal flex items-stretch justify-end">
                 <BaseDrawer.Popup
-                    className={[
-                        "flex h-full max-w-full flex-col gap-stack overflow-y-auto border-l border-border-subtle bg-surface-elevated p-stack text-body text-text-primary shadow-elevation3 outline-none transition-drawer data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
-                        className,
-                    ]
+                    className={[POPUP_CLASS, hasHeader ? "" : SCROLLING_CLASS, isHalf ? "w-1/2" : "", className]
                         .filter(Boolean)
                         .join(" ")}
-                    style={{ width: "var(--ds-component-drawer-width)" }}
+                    {...(isHalf ? {} : { style: { width: "var(--ds-component-drawer-width)" } })}
                     {...rest}
                 >
-                    {children}
+                    {hasHeader ? (
+                        <>
+                            {header}
+                            <div className="min-h-0 flex-1 overflow-y-auto p-stack">{column}</div>
+                        </>
+                    ) : isHalf ? (
+                        column
+                    ) : (
+                        children
+                    )}
                 </BaseDrawer.Popup>
             </BaseDrawer.Viewport>
         </BaseDrawer.Portal>
@@ -125,6 +150,26 @@ function DrawerClose({ label, className }: DrawerCloseProps) {
     );
 }
 
+export interface DrawerHeaderProps {
+    /** The title. */
+    readonly children: ReactNode;
+    /** The accessible name of the close button. */
+    readonly closeLabel: string;
+    readonly className?: string;
+}
+
+/** The title at the start, the close button at the end and a line below. Pass it to `Drawer.Popup`'s `header`. */
+function DrawerHeader({ children, closeLabel, className }: DrawerHeaderProps) {
+    return (
+        <div className={["shrink-0 border-b border-border-subtle p-stack", className].filter(Boolean).join(" ")}>
+            <div className="flex min-h-(--control-height-lg) items-center justify-between gap-stack">
+                <DrawerTitle className="min-w-0">{children}</DrawerTitle>
+                <DrawerClose label={closeLabel} />
+            </div>
+        </div>
+    );
+}
+
 /**
  * Tier 0 — the creation surface. By default (`ARCHITECTURE.md` §12.9,
  * ADR-102) a "new item" flow in the product is this component holding a
@@ -139,6 +184,7 @@ export const Drawer = {
     Root: DrawerRoot,
     Trigger: DrawerTrigger,
     Popup: DrawerPopup,
+    Header: DrawerHeader,
     Title: DrawerTitle,
     Description: DrawerDescription,
     Close: DrawerClose,

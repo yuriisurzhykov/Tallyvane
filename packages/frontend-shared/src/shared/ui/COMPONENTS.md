@@ -223,7 +223,7 @@ methodology rule.
 |-------------------------|--------------------------------------------------------------------------------------------------------------|---------|--------|
 | `Popover`               | Anchored panel with collision handling.                                                                      | Base UI | client |
 | `Tooltip`               | Hint for sighted users; never the only carrier of information.                                               | Base UI | client |
-| `Drawer`                | **The creation surface.** The default for a "new item" flow (ADR-102).                                       | Base UI | client |
+| `Drawer`                | **The creation surface.** The default for a "new item" flow (ADR-102); default or half width.                | Base UI | client |
 | `Dialog`                | **A modal window**, used only where the owner approved one (ADR-102). Controlled; the caller decides how it closes.                                                | Base UI | client |
 | `ContextMenu`           | Right-click actions on table rows, opened at the pointer rather than a trigger edge.                         | Base UI | client |
 | `PreviewCard`           | Hover preview for a linked job or contact.                                                                   | Base UI | client |

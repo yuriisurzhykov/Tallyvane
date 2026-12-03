@@ -50,6 +50,31 @@ export const WithClose: Story = {
     ),
 };
 
+export const Half: Story = {
+    render: () => (
+        <Drawer.Root defaultOpen>
+            <Drawer.Trigger render={<Button tone="primary">Read posting</Button>} />
+            <Drawer.Popup width="half">
+                <Drawer.Title>Posting</Drawer.Title>
+                <p>The panel takes half the viewport; this text stays within the reading column.</p>
+            </Drawer.Popup>
+        </Drawer.Root>
+    ),
+};
+
+export const WithHeader: Story = {
+    render: () => (
+        <Drawer.Root defaultOpen>
+            <Drawer.Trigger render={<Button tone="primary">Read posting</Button>} />
+            <Drawer.Popup width="half" header={<Drawer.Header closeLabel="Close drawer">Posting</Drawer.Header>}>
+                {Array.from({ length: 40 }, (_, index) => (
+                    <p key={index}>Scroll the body; the header stays in place.</p>
+                ))}
+            </Drawer.Popup>
+        </Drawer.Root>
+    ),
+};
+
 export const OpenByDefault: Story = {
     render: () => (
         <Drawer.Root defaultOpen>

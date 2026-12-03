@@ -116,3 +116,77 @@ describe("Drawer", () => {
         });
     });
 });
+
+describe("Drawer width", () => {
+    function renderOpen(width?: "default" | "half") {
+        render(
+            <Drawer.Root defaultOpen>
+                <Drawer.Popup {...(width ? { width } : {})}>
+                    <p>Body</p>
+                </Drawer.Popup>
+            </Drawer.Root>,
+        );
+        return screen.getByRole("dialog");
+    }
+
+    it("keeps the token width and unwrapped children by default", () => {
+        const dialog = renderOpen();
+
+        expect(dialog.style.width).toBe("var(--ds-component-drawer-width)");
+        expect(dialog).not.toHaveClass("w-1/2");
+        expect(dialog).toHaveClass("overflow-y-auto", "p-stack", "gap-stack");
+        expect(screen.getByText("Body").parentElement).toBe(dialog);
+    });
+
+    it("takes half the viewport from the right, with the text held to the reading column", () => {
+        const dialog = renderOpen("half");
+
+        expect(dialog).toHaveClass("w-1/2");
+        expect(dialog.style.width).toBe("");
+        expect(dialog).toHaveAttribute("data-swipe-direction", "right");
+        expect(screen.getByText("Body").parentElement).toHaveClass("max-w-(--layout-column-max-width)");
+    });
+});
+
+describe("Drawer header", () => {
+    function renderWithHeader() {
+        render(
+            <Drawer.Root defaultOpen>
+                <Drawer.Popup header={<Drawer.Header closeLabel="Close drawer">Add job</Drawer.Header>}>
+                    <p>Body</p>
+                </Drawer.Popup>
+            </Drawer.Root>,
+        );
+        return screen.getByRole("dialog");
+    }
+
+    it("names the dialog by its title and puts the close button after it", () => {
+        const dialog = renderWithHeader();
+        const title = screen.getByRole("heading", { name: "Add job" });
+        const close = screen.getByRole("button", { name: "Close drawer" });
+
+        expect(dialog).toHaveAccessibleName("Add job");
+        expect(title.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    });
+
+    it("scrolls only the body, leaving the header outside the scrolling area", () => {
+        const dialog = renderWithHeader();
+        const scroller = screen.getByText("Body").closest(".overflow-y-auto");
+
+        expect(dialog).not.toHaveClass("overflow-y-auto");
+        expect(scroller).not.toBeNull();
+        expect(scroller).not.toBe(dialog);
+        expect(scroller).not.toContainElement(screen.getByRole("heading", { name: "Add job" }));
+        expect(screen.getByText("Body").parentElement).toHaveClass("max-w-(--layout-column-max-width)");
+    });
+
+    it("closes from the header button", async () => {
+        renderWithHeader();
+
+        fireEvent.click(screen.getByRole("button", { name: "Close drawer" }));
+
+        await waitFor(() => {
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+    });
+});
