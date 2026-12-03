@@ -1,11 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, type ReactNode } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Icon } from "../../atoms/icon";
-import { IconButton } from "../../atoms/icon-button";
+import { IconButton, type IconButtonSize } from "../../atoms/icon-button";
 import { Separator } from "../../atoms/separator";
 import { Text } from "../../atoms/text";
+import { CONTROL_ICON_CLASS } from "../../../lib/control-icon-class";
+import { InputFrame } from "../input-group";
 
 export type ComboboxSize = "sm" | "md" | "lg";
 
@@ -90,11 +92,16 @@ function Label({ htmlFor, children, className }: ComboboxLabelProps) {
 /* InputGroup + Input + Trigger + Clear                                     */
 /* ------------------------------------------------------------------------ */
 
-const HEIGHT_CLASS: Record<ComboboxSize, string> = {
-    sm: "h-(--control-height-sm)",
-    md: "h-(--control-height-md)",
-    lg: "h-(--control-height-lg)",
-};
+/** A button inside the frame is a step smaller than the field, as in `SearchField`. */
+const BUTTON_SIZE: Record<ComboboxSize, IconButtonSize> = { sm: "xs", md: "sm", lg: "md" };
+
+/** Set only inside `Combobox.InputGroup`; elsewhere (`MultiSelect`'s chips box) the parts have no frame to fit. */
+const FrameSizeContext = createContext<ComboboxSize | null>(null);
+
+function useButtonSize(): IconButtonSize {
+    const size = useContext(FrameSizeContext);
+    return size === null ? "sm" : BUTTON_SIZE[size];
+}
 
 export interface ComboboxInputGroupOwnProps {
     readonly children: ReactNode;
@@ -108,32 +115,23 @@ export type ComboboxInputGroupProps =
     & Omit<BaseCombobox.InputGroup.Props, "className" | "children">;
 
 /**
- * The bordered "box" — the same visible-styling job `Input.tsx` does for a
- * plain text field, given to this compound field's own container instead of
- * to `Input` alone, so `Input`/`Trigger`/`Clear` can sit inside it as a
- * plain flex row with no border of their own. A flex row was chosen over
- * Base UI's own reference composition (which absolutely positions
- * `Clear`/`Trigger` over the input, reserving trailing padding by hand) —
- * that shape exists upstream because their input sits inside a taller,
- * label-including relative container; a bordered flex row achieves the
- * identical flush-right icon layout with no padding-reservation arithmetic
- * to keep in sync with `size`, which `PasswordField.tsx`'s own
- * `toggleInsetFor` helper needs precisely because it cannot restructure
- * `Input`'s existing box the way this component can restructure its own.
+ * The frame is the package's `InputFrame`; what stands before and after `Input` goes into its two slots. Base UI's own
+ * group stays around it, unstyled, because the popup anchors to that group and so lines up with the whole field.
  */
 function InputGroup({ children, size = "md", className, ...rest }: ComboboxInputGroupProps) {
+    const parts = Children.toArray(children);
+    const inputIndex = parts.findIndex((part) => isValidElement(part) && part.type === Input);
+    // Without a direct `Input` child the slots cannot be told apart, so everything sits in the frame as it is.
+    const before = inputIndex > 0 ? parts.slice(0, inputIndex) : null;
+    const after = inputIndex >= 0 && inputIndex < parts.length - 1 ? parts.slice(inputIndex + 1) : null;
+
     return (
-        <BaseCombobox.InputGroup
-            className={ [
-                "flex w-full items-center gap-inline-tight rounded-control border border-border-default bg-surface-elevated pl-inline transition-hover focus-within:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
-                HEIGHT_CLASS[size],
-                className,
-            ]
-                .filter(Boolean)
-                .join(" ") }
-            { ...rest }
-        >
-            { children }
+        <BaseCombobox.InputGroup className={ ["w-full", className].filter(Boolean).join(" ") } { ...rest }>
+            <FrameSizeContext.Provider value={ size }>
+                <InputFrame size={ size } leading={ before } trailing={ after }>
+                    { inputIndex >= 0 ? parts[inputIndex] : children }
+                </InputFrame>
+            </FrameSizeContext.Provider>
         </BaseCombobox.InputGroup>
     );
 }
@@ -144,12 +142,18 @@ export interface ComboboxInputOwnProps {
 
 export type ComboboxInputProps = ComboboxInputOwnProps & Omit<BaseCombobox.Input.Props, "className">;
 
+const INPUT_CLASS =
+    "min-w-0 flex-1 bg-transparent text-body text-text-primary outline-none placeholder:text-text-muted data-[disabled]:cursor-not-allowed";
+
+/** The same side padding a lone `Input` has at each size; the frame itself adds none around the control. */
+const INPUT_PADDING: Record<ComboboxSize, string> = { sm: "px-inline", md: "px-inline", lg: "px-stack" };
+
 function Input({ className, ...rest }: ComboboxInputProps) {
+    const size = useContext(FrameSizeContext);
+
     return (
         <BaseCombobox.Input
-            className={ ["min-w-0 flex-1 bg-transparent text-body text-text-primary outline-none placeholder:text-text-muted", className]
-                .filter(Boolean)
-                .join(" ") }
+            className={ [INPUT_CLASS, size === null ? null : INPUT_PADDING[size], className].filter(Boolean).join(" ") }
             { ...rest }
         />
     );
@@ -163,10 +167,11 @@ export interface ComboboxIconButtonOwnProps {
 }
 
 function Trigger({ label, children, className }: ComboboxIconButtonOwnProps) {
+    const size = useButtonSize();
     return (
         <BaseCombobox.Trigger
             render={
-                <IconButton label={ label } tone="ghost" size="sm" className={ className }>
+                <IconButton label={ label } tone="ghost" size={ size } className={ className }>
                     { children ?? <Icon name="chevronDown"/> }
                 </IconButton>
             }
@@ -175,10 +180,11 @@ function Trigger({ label, children, className }: ComboboxIconButtonOwnProps) {
 }
 
 function Clear({ label, children, className }: ComboboxIconButtonOwnProps) {
+    const size = useButtonSize();
     return (
         <BaseCombobox.Clear
             render={
-                <IconButton label={ label } tone="ghost" size="sm" className={ className }>
+                <IconButton label={ label } tone="ghost" size={ size } className={ className }>
                     { children ?? <Icon name="close"/> }
                 </IconButton>
             }
@@ -300,7 +306,7 @@ const ITEM_CLASS =
 function Item({ children, className, ...rest }: ComboboxItemProps) {
     return (
         <BaseCombobox.Item className={ [ITEM_CLASS, className].filter(Boolean).join(" ") } { ...rest }>
-            <span className="flex w-4 shrink-0 items-center justify-center">
+            <span className={ `flex shrink-0 items-center justify-center ${ CONTROL_ICON_CLASS }` }>
                 <BaseCombobox.ItemIndicator>
                     <Icon name="check"/>
                 </BaseCombobox.ItemIndicator>
@@ -375,8 +381,8 @@ function Empty({ children, className }: ComboboxEmptyProps) {
  * restriction above, and a smaller compound surface —
  * `Root`/`Label`/`InputGroup`/`Input`/`Trigger`/`Clear`/`Popup`/`List`/
  * `Item`/`Group`/`GroupLabel`/`Separator`/`Empty` — composing this package's
- * own `IconButton` and `Text` (Tier 0 composing Tier 0, `COMPONENTS.md` §2)
- * for the two icon-only buttons and the label respectively.
+ * own `InputFrame`, `IconButton` and `Text` for the field's frame, the two
+ * icon-only buttons and the label.
  */
 export const Combobox = {
     Root,

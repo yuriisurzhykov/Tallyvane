@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Field } from "@base-ui/react/field";
+import { Form } from "@base-ui/react/form";
 import { Combobox } from "./Combobox";
 
 const COMPANIES = ["Acme Corp", "Globex", "Initech", "Umbrella Corp"];
@@ -209,10 +211,58 @@ describe("Combobox", () => {
         });
     });
 
-    it("carries the focus-visible ring utility on the input group, required of every interactive component in this system", () => {
+    it("carries the focus-visible ring utility on the frame, required of every interactive component in this system", () => {
         render(<BasicCombobox/>);
-        const group = getInput().closest('[class*="focus-within:focus-ring"]');
-        expect(group).not.toBeNull();
+        const frame = getInput().closest('[class*="has-[input:focus-visible]:focus-ring"]');
+        expect(frame).not.toBeNull();
+    });
+
+    it("keeps input and buttons in one frame, inside the group the popup anchors to", () => {
+        render(<BasicCombobox defaultValue="Globex"/>);
+
+        const frame = getInput().parentElement;
+        const group = screen.getByRole("group");
+        expect(frame).toHaveClass("border", "bg-surface-elevated");
+        expect(frame).toContainElement(screen.getByRole("button", { name: "Clear company" }));
+        expect(frame).toContainElement(screen.getByRole("button", { name: "Show all companies" }));
+        expect(frame?.parentElement).toBe(group);
+        expect(group).not.toHaveClass("border");
+    });
+
+    it("keeps the same input element when Clear appears", () => {
+        render(<BasicCombobox/>);
+        const input = getInput();
+
+        typeInto(input, "Glo");
+        fireEvent.click(screen.getByRole("option", { name: "Globex" }));
+
+        expect(screen.getByRole("button", { name: "Clear company" })).toBeInTheDocument();
+        expect(getInput()).toBe(input);
+    });
+
+    it("puts the selected value into a form once, under the field's name", async () => {
+        const items = [{ value: "globex", label: "Globex" }];
+        const validate = vi.fn(() => null);
+        const entries = vi.fn();
+        render(
+            <Form onSubmit={ (event) => { event.preventDefault(); entries([...new FormData(event.currentTarget).entries()]); } }>
+                <Field.Root name="company" validate={ validate }>
+                    <Field.Label>Company</Field.Label>
+                    <Combobox.Root items={ items } defaultValue={ items[0] ?? null }>
+                        <Combobox.InputGroup>
+                            <Combobox.Input/>
+                            <Combobox.Trigger label="Show all"/>
+                        </Combobox.InputGroup>
+                    </Combobox.Root>
+                </Field.Root>
+                <button type="submit">Save</button>
+            </Form>,
+        );
+
+        await act(() => { fireEvent.click(screen.getByRole("button", { name: "Save" })); return Promise.resolve(); });
+
+        expect(entries).toHaveBeenCalledWith([["company", "globex"]]);
+        expect(validate).toHaveBeenLastCalledWith(items[0], expect.anything());
     });
 
     it("renders a semantic group with its label", async () => {

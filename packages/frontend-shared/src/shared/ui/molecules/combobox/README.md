@@ -127,3 +127,15 @@ search actually runs (that belongs to whichever `entities/*` slice supplies
 open/close, filtering, highlight, positioning — is Base UI's; this file
 supplies only tokens, the `multiple` restriction, and the smaller compound
 surface on top of it.
+
+## One frame
+
+2026-12-03. `Combobox.InputGroup` drew its own border, fill, focus and disabled treatment, a second definition of
+the field frame that had no invalid state. It now draws `InputFrame` from `input-group`, replacing the frame
+described under "`InputGroup` is a flex row" above. What stands before and after `Input` goes into the frame's two
+slots; without a direct `Input` child everything sits in the frame as it is. `BaseCombobox.InputGroup` stays around
+the frame, unstyled and carrying the caller's `className`, because the popup anchors to it and so matches the whole
+field. Rendering `InputGroup` through `Combobox.Input` was rejected: it nests a second `Field.Control`, which inside
+`Field.Root` puts the typed text into the form beside the selected value and validates the wrong one. Inside the
+frame `Trigger` and `Clear` are one step smaller than the field, as in `SearchField`; outside it (`MultiSelect`)
+they keep the small size. The item indicator column takes the control icon size.
