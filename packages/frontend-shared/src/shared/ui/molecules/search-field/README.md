@@ -62,3 +62,10 @@ Single responsibility: debounce timing and the clear affordance, nothing
 about what the query does once it fires. Interface segregation: a consumer
 only depends on `value`/`onChange`/`onSearch`, never on how the debounce
 timer or the native-setter clear workaround are implemented internally.
+
+## Built on InputGroup
+
+2026-12-03. The magnifier and the clear button were positioned over the input, with the input padded to match, and
+the button was hand-written because `IconButton` started at 32px. The field is now `InputGroup` (the frame holds
+both neighbours, no padding arithmetic) and the button is `IconButton`, one step smaller than the field. The
+paragraphs above about a hand-rolled button describe the earlier version.

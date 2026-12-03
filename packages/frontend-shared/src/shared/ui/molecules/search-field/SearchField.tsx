@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ChangeEventHandler } from "react";
 import { Icon } from "../../atoms/icon";
-import { Input, type InputProps } from "../../atoms/input";
-import { mergeStyle } from "../../../lib";
+import type { InputProps } from "../../atoms/input";
+import { IconButton, type IconButtonSize } from "../../atoms/icon-button";
+import { InputGroup } from "../input-group";
 
 export interface SearchFieldOwnProps {
     readonly value: string;
@@ -41,24 +42,12 @@ export interface SearchFieldOwnProps {
  */
 export type SearchFieldProps = SearchFieldOwnProps & Omit<InputProps, "type" | "value" | "onChange" | "defaultValue">;
 
-/**
- * Glyph plus twice `--spacing-inline` (edge padding and the gap before
- * typed text) — a calc over tokens, not a pre-summed 2rem.
- */
-const ICON_INSET = "calc(var(--control-icon) + 2 * var(--spacing-inline))";
+/** The clear button sits inside the frame, so it is always a step smaller than the field. */
+const CLEAR_SIZE: Record<NonNullable<InputProps["size"]>, IconButtonSize> = { sm: "xs", md: "sm", lg: "md" };
 
 /**
- * Tier 0 — text input with a clear affordance and debounce, per
- * `COMPONENTS.md`. Composes `Input` only (unlike `PasswordField`, this one
- * does not reach for `IconButton`: `IconButton` is a square,
- * `control`-height-sized, real button — the right visual weight for a
- * toggle sitting beside a field, but heavier than the minimal, borderless
- * clear glyph a search box's own affordance is everywhere else. Hand-rolled
- * here with the same rigor the volume/frequency threshold in this repo's
- * component-authoring skill calls for at this scale: a real `<button
- * type="button">`, a real accessible name, and a WCAG 2.2 24×24 CSS px hit
- * target (`p-inline-tight` around a 16px glyph) — not a shortcut past the
- * accessibility work.
+ * A search box with a clear button and a debounced report of the query: `InputGroup` with a magnifier before the
+ * text and, while there is text, `IconButton` after it.
  *
  * Fully controlled, deliberately with no uncontrolled `defaultValue` mode:
  * every known consumer in `COMPONENTS.md` (`SearchableList`,
@@ -75,7 +64,6 @@ export function SearchField({
     clearLabel,
     size = "md",
     className,
-    style,
     ...rest
 }: SearchFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -115,28 +103,23 @@ export function SearchField({
     }
 
     return (
-        <div className={["relative", className].filter(Boolean).join(" ")}>
-            <Icon name="search" className="pointer-events-none absolute top-1/2 left-inline -translate-y-1/2 text-text-muted" />
-            <Input
-                {...rest}
-                ref={inputRef}
-                size={size}
-                type="text"
-                role="searchbox"
-                value={value}
-                onChange={onChange}
-                style={mergeStyle(style, { paddingInlineStart: ICON_INSET, ...(value ? { paddingInlineEnd: ICON_INSET } : {}) })}
-            />
-            {value ? (
-                <button
-                    type="button"
-                    aria-label={clearLabel}
-                    onClick={handleClear}
-                    className="absolute top-1/2 right-inline -translate-y-1/2 rounded-control p-inline-tight text-text-muted transition-hover hover:bg-surface-row-hover hover:text-text-primary focus-visible:focus-ring"
-                >
-                    <Icon name="close" />
-                </button>
-            ) : null}
-        </div>
+        <InputGroup
+            {...rest}
+            {...(className ? { className } : {})}
+            ref={inputRef}
+            size={size}
+            type="text"
+            role="searchbox"
+            value={value}
+            onChange={onChange}
+            leading={<Icon name="search" />}
+            trailing={
+                value ? (
+                    <IconButton label={clearLabel} tone="ghost" size={CLEAR_SIZE[size]} onClick={handleClear}>
+                        <Icon name="close" />
+                    </IconButton>
+                ) : null
+            }
+        />
     );
 }
