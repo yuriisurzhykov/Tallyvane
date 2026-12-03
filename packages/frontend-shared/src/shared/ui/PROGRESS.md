@@ -80,3 +80,17 @@ for, and `AuthLayout` covers `CenteredLayout` for sign-in.
   `bot` / `me` where it says assistant / person.
 - `Dock` draws what it is given above its buttons; opening and closing that area is left to the caller.
 - `ProductShell` widths 1176 and 1392 include the side padding.
+
+## Smaller points noted in review
+
+Not decided and not confirmed by a run.
+
+- `Tile` size `sm` (32px) is not in the gap document.
+- `Panel` with `header={null}` and no title renders an empty section.
+- The toast entrance offset is 4px; 8px is the other candidate.
+- `FileDrop` and other molecules that use hooks have no `"use client"`.
+- The inline `Field` label is a quarter of the width.
+- `AuthLayout` takes its card width from the drawer token and has no `main` landmark.
+- A `Dock` with content above its buttons may cover the end of the page.
+- The focus ring of the scrolling `Drawer` body may fall off screen at the edges.
+- `Drawer` and `Dialog` each hold a copy of `FULL_VIEWPORT_STYLE`.
