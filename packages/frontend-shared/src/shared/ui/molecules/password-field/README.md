@@ -43,3 +43,9 @@ nothing about validation or what the password is for. Composition over
 reimplementation: reuses two existing Tier 0 primitives instead of a third,
 independent text-box implementation that would need its own separate
 disabled/invalid/focus treatment to stay consistent with the other two.
+
+## Built on InputGroup
+
+2026-12-03. The toggle was positioned over the input, with the input padded to match its width. The field is now
+`InputGroup`, whose frame holds the toggle, so no padding is computed. The toggle is one size smaller than the field
+because it sits inside the frame. The paragraphs above about the overlay describe the earlier version.

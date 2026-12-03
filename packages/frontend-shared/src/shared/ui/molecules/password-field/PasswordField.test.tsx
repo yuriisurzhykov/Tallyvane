@@ -65,11 +65,11 @@ describe("PasswordField", () => {
         expect(screen.getByLabelText("Password")).toBeDisabled();
     });
 
-    it("matches the toggle's size to the input's own size", () => {
+    it("keeps the toggle a step smaller than the field it sits in", () => {
         render(<PasswordField aria-label="Password" size="lg" {...TOGGLE_LABELS} />);
 
         expect(screen.getByLabelText("Password")).toHaveClass("h-(--control-height-lg)");
-        expect(screen.getByRole("button", { name: "Show password" })).toHaveClass("h-(--control-height-lg)");
+        expect(screen.getByRole("button", { name: "Show password" })).toHaveClass("h-(--control-height-md)");
     });
 
     it("applies a caller-supplied className to the outer wrapper, for layout only", () => {
