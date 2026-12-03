@@ -1,2 +1,2 @@
 export { List } from "./List";
-export type { ListProps, ListVariant } from "./List";
+export type { ListGap, ListProps, ListVariant } from "./List";

@@ -32,3 +32,9 @@ arrangement adds one entry to each. `className` changes layout of the `ul` only,
 Single responsibility: arranging a run of rows in a list. Open/closed: a new arrangement is a new entry in the variant
 records and no branch in the render. Liskov: any node is accepted as a child, so a caller can swap what a row is without
 changing the list.
+
+## Row spacing
+
+2026-12-03. The app's device and activity cards sit a `stack` apart, wider than a separate list's default. `gap` sets
+that per list. Overriding with an `important` class from the screen was rejected: `className` is for placing the list,
+and the override would depend on stylesheet order.

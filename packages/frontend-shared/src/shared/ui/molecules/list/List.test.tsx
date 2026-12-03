@@ -81,4 +81,16 @@ describe("List", () => {
         expect(screen.getByRole("list", { name: "Layout" })).toHaveClass("max-w-full");
         expect(screen.getByRole("listitem")).not.toHaveClass("max-w-full");
     });
+
+    it("lets the caller set the space between separate rows", () => {
+        render(
+            <List variant="separate" gap="stack" label="Devices">
+                <span>one</span>
+            </List>,
+        );
+
+        const list = screen.getByRole("list", { name: "Devices" });
+        expect(list).toHaveClass("gap-stack");
+        expect(list).not.toHaveClass("gap-stack-tight");
+    });
 });
