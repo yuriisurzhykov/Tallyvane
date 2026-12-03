@@ -114,6 +114,7 @@
 
     --radius-chip: var(--ds-semantic-radius-chip);
     --radius-control: var(--ds-semantic-radius-control);
+    --radius-control-large: var(--ds-semantic-radius-control-large);
     --radius-card: var(--ds-semantic-radius-card);
     --radius-surface: var(--ds-semantic-radius-surface);
     --radius-pill: var(--ds-semantic-radius-pill);
