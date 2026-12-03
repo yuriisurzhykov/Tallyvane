@@ -26,7 +26,7 @@ const MARKER_CLASS: Record<TrackState, string> = {
 
 const LABEL_CLASS: Record<TrackState, string> = {
     done: "text-small text-text-secondary",
-    now: "text-small text-status-attention-text font-semibold",
+    now: "text-small text-status-attention-text",
     ahead: "text-small text-text-secondary",
     end: "text-small text-text-secondary",
 };
