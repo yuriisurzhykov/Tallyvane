@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Field } from "@base-ui/react/field";
+import { Form } from "@base-ui/react/form";
 import { Autocomplete } from "./Autocomplete";
 
 const CITIES = ["Berlin", "Boston", "Bogotá", "Chicago", "Denver"];
@@ -231,10 +233,81 @@ describe("Autocomplete", () => {
         });
     });
 
-    it("carries the focus-visible ring utility on the input group, required of every interactive component in this system", () => {
-        render(<BasicAutocomplete/>);
-        const group = getInput().closest('[class*="focus-within:focus-ring"]');
-        expect(group).not.toBeNull();
+    it("carries the focus ring on the one frame around the input and its buttons", () => {
+        render(<BasicAutocomplete defaultValue="Denver"/>);
+        const frame = getInput().parentElement;
+
+        expect(frame).toHaveClass("has-[input:focus-visible]:focus-ring", "border");
+        expect(frame).toContainElement(screen.getByRole("button", { name: "Clear city" }));
+        expect(frame).toContainElement(screen.getByRole("button", { name: "Show all cities" }));
+        // Base UI's group is only the popup's anchor around that frame, not a second frame.
+        const group = screen.getByRole("group");
+        expect(frame?.parentElement).toBe(group);
+        expect(group).not.toHaveClass("border");
+    });
+
+    it("registers one value with Form and Field.Root, validated once per commit", async () => {
+        const validate = vi.fn(() => null);
+        const onFormSubmit = vi.fn();
+        render(
+            <Form onFormSubmit={ onFormSubmit } data-testid="form">
+                <Field.Root name="city" validationMode="onBlur" validate={ validate }>
+                    <Field.Label>City</Field.Label>
+                    <Autocomplete.Root items={ CITIES }>
+                        <Autocomplete.InputGroup>
+                            <Autocomplete.Input/>
+                        </Autocomplete.InputGroup>
+                    </Autocomplete.Root>
+                </Field.Root>
+                <button type="submit">Save</button>
+            </Form>,
+        );
+        const input = getInput();
+
+        await act(() => {
+            input.focus();
+            typeInto(input, "Oslo");
+            return Promise.resolve();
+        });
+        await act(() => { input.blur(); return Promise.resolve(); });
+        expect(validate).toHaveBeenCalledTimes(1);
+
+        await act(() => { fireEvent.click(screen.getByRole("button", { name: "Save" })); return Promise.resolve(); });
+
+        expect(onFormSubmit).toHaveBeenCalledWith({ city: "Oslo" }, expect.anything());
+        expect([...new FormData(screen.getByTestId<HTMLFormElement>("form")).entries()]).toEqual([["city", "Oslo"]]);
+    });
+
+    it("puts what sits before Input in the same frame and keeps the caller's ref and className on the input", () => {
+        const ref = createRef<HTMLInputElement>();
+        render(
+            <Autocomplete.Root items={ CITIES }>
+                <Autocomplete.InputGroup>
+                    <span>Near</span>
+                    <Autocomplete.Input ref={ ref } aria-label="City" className="min-w-0"/>
+                </Autocomplete.InputGroup>
+            </Autocomplete.Root>,
+        );
+        const input = getInput();
+
+        expect(ref.current).toBe(input);
+        expect(input).toHaveClass("min-w-0");
+        expect(input.parentElement?.firstElementChild).toHaveTextContent("Near");
+        expect(input.parentElement?.lastElementChild).toBe(input);
+    });
+
+    it("disables the input from Root, which the frame reads to dim itself", () => {
+        render(
+            <Autocomplete.Root items={ CITIES } disabled>
+                <Autocomplete.InputGroup>
+                    <Autocomplete.Input aria-label="City"/>
+                    <Autocomplete.Trigger label="Show all cities"/>
+                </Autocomplete.InputGroup>
+            </Autocomplete.Root>,
+        );
+
+        expect(getInput()).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Show all cities" })).toHaveAttribute("data-disabled");
     });
 
     it("renders a semantic group with its label", async () => {
@@ -281,6 +354,6 @@ describe("Autocomplete", () => {
             </Autocomplete.Root>,
         );
 
-        expect(screen.getByRole("combobox").closest(`[class*="h-(--control-height-${ size })"]`)).not.toBeNull();
+        expect(screen.getByRole("combobox").parentElement).toHaveClass(`h-(--control-height-${ size })`);
     });
 });

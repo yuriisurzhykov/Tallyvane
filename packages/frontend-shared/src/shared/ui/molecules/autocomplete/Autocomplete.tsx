@@ -1,11 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { Icon } from "../../atoms/icon";
 import { IconButton } from "../../atoms/icon-button";
 import { Separator } from "../../atoms/separator";
 import { Text } from "../../atoms/text";
+import { InputFrame } from "../input-group";
 
 export type AutocompleteSize = "sm" | "md" | "lg";
 
@@ -59,12 +60,6 @@ function Label({ htmlFor, children, className }: AutocompleteLabelProps) {
 /* InputGroup + Input + Trigger + Clear                                     */
 /* ------------------------------------------------------------------------ */
 
-const HEIGHT_CLASS: Record<AutocompleteSize, string> = {
-    sm: "h-(--control-height-sm)",
-    md: "h-(--control-height-md)",
-    lg: "h-(--control-height-lg)",
-};
-
 export interface AutocompleteInputGroupOwnProps {
     readonly children: ReactNode;
     /** @default "md" */
@@ -77,28 +72,21 @@ export type AutocompleteInputGroupProps =
     & Omit<BaseAutocomplete.InputGroup.Props, "className" | "children">;
 
 /**
- * The same bordered "box" `Combobox.tsx`'s own `InputGroup` ships, for the
- * same reason: a flex row (`Input` as `flex-1 min-w-0`, `Clear`/`Trigger` as
- * fixed-size flex siblings) reaches the identical flush-right icon layout
- * Base UI's own reference composition gets from hand-reserved absolute
- * positioning, with no padding-reservation arithmetic to keep in sync with
- * `size`. Duplicated rather than imported from `../combobox` — see this
- * component's own README for why duplication, not a shared module, is this
- * batch's consistent choice across all three list-of-values components.
+ * The shared `InputFrame` inside Base UI's group, which stays unframed: it is what `Popup` anchors to, and it is as
+ * wide as the frame. Whatever sits before and after a direct `Input` child goes into the frame's slots; without one,
+ * all children share the frame.
  */
 function InputGroup({ children, size = "md", className, ...rest }: AutocompleteInputGroupProps) {
+    const parts = Children.toArray(children);
+    const inputAt = parts.findIndex((part) => isValidElement(part) && part.type === Input);
+    const leading = inputAt > 0 ? parts.slice(0, inputAt) : null;
+    const trailing = inputAt >= 0 && inputAt < parts.length - 1 ? parts.slice(inputAt + 1) : null;
+
     return (
-        <BaseAutocomplete.InputGroup
-            className={ [
-                "flex w-full items-center gap-inline-tight rounded-control border border-border-default bg-surface-elevated pl-inline transition-hover focus-within:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
-                HEIGHT_CLASS[size],
-                className,
-            ]
-                .filter(Boolean)
-                .join(" ") }
-            { ...rest }
-        >
-            { children }
+        <BaseAutocomplete.InputGroup className={ ["w-full", className].filter(Boolean).join(" ") } { ...rest }>
+            <InputFrame size={ size } leading={ leading } trailing={ trailing }>
+                { inputAt >= 0 ? parts[inputAt] : children }
+            </InputFrame>
         </BaseAutocomplete.InputGroup>
     );
 }
@@ -109,10 +97,11 @@ export interface AutocompleteInputOwnProps {
 
 export type AutocompleteInputProps = AutocompleteInputOwnProps & Omit<BaseAutocomplete.Input.Props, "className">;
 
+/** Base UI's input stays the rendered element: it carries the field wiring. */
 function Input({ className, ...rest }: AutocompleteInputProps) {
     return (
         <BaseAutocomplete.Input
-            className={ ["min-w-0 flex-1 bg-transparent text-body text-text-primary outline-none placeholder:text-text-muted", className]
+            className={ ["min-w-0 flex-1 bg-transparent px-inline text-body text-text-primary outline-none placeholder:text-text-muted", className]
                 .filter(Boolean)
                 .join(" ") }
             { ...rest }

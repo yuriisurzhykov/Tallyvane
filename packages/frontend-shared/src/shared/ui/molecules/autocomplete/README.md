@@ -124,3 +124,13 @@ query). Dependency inversion: the entire state machine — open/close,
 filtering, optional inline autocompletion via `mode`, highlight, positioning
 — is Base UI's; this file supplies only tokens and the smaller compound
 surface on top of it.
+
+## Frame shared with InputGroup
+
+2026-12-03. `Autocomplete.InputGroup` drew its own line, fill, focus and disabled state, and had no invalid state.
+The frame is now `InputFrame` from `molecules/input-group`, with Base UI's own input still the rendered element.
+`Autocomplete.InputGroup` puts what sits before and after a direct `Input` child into the `leading` and `trailing`
+slots; when `Input` is wrapped in something else, all children share the frame without the slot spacing. Base UI's
+group stays as an unframed wrapper because the popup anchors to it, which keeps the popup aligned with the whole
+frame. Rendering `InputGroup` through `Autocomplete.Input` was rejected: it nests a second field control inside Base
+UI's input.
