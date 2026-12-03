@@ -6,7 +6,7 @@ reached for occasionally.
 
 ## What needed doing
 
-ARCHITECTURE.md §12.9 bans modal windows outright and states the product's
+ARCHITECTURE.md §12.9 makes editing in place the default and states the product's
 one write behaviour in a single sentence: "Автосохранение через 400 мс после
 последнего нажатия клавиши, оптимистично, с откатом при ошибке" (autosave
 400ms after the last keystroke, optimistic, rolling back on failure). Every

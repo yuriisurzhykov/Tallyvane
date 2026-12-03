@@ -19,7 +19,7 @@ type Step = "resting" | "asking" | "signing-out";
 
 /**
  * Signs out everywhere but here. It ends sessions the person cannot see being ended, so the button asks
- * once, in place: the product has no modal windows (ARCHITECTURE §12.9), and the question stays where the finger was.
+ * once, in place, with no modal window (ADR-091): the question stays where the finger was.
  */
 export function SignOutOtherDevicesButton({ others, onSignedOut, onFailed }: SignOutOtherDevicesButtonProps) {
     const t = useStrings("devices");

@@ -73,9 +73,9 @@ fact and `shared` is not allowed to know one. The mapping from status to tone
 lives in `entities/application`. The same split applies to every badge, dot,
 icon and label that looks domain-shaped.
 
-**No modal windows** (§12.9). Editing happens in place; creation happens in a
-drawer. This removes an entire component from the inventory and promotes
-`Drawer` and `InlineEdit` to load-bearing.
+**Modal windows only where the owner approved one** (§12.9, ADR-102). By
+default editing happens in place and creation happens in a drawer, which makes
+`Drawer` and `InlineEdit` load-bearing.
 
 **Autosave at 400 ms, optimistic, rolling back on failure** (§12.9). Not a
 behaviour bolted onto forms later — it is the default write path, which means
@@ -201,8 +201,8 @@ methodology rule.
 |-------------------------|--------------------------------------------------------------------------------------------------------------|---------|--------|
 | `Popover`               | Anchored panel with collision handling.                                                                      | Base UI | client |
 | `Tooltip`               | Hint for sighted users; never the only carrier of information.                                               | Base UI | client |
-| `Drawer`                | **The creation surface.** With modals banned, everything that would have been "new item" dialog is a drawer. | Base UI | client |
-| `Dialog`                | **A blocking interruption**, never a creation flow: the one exception to "modals are banned", for the session-ended prompt (ADR-089). Controlled, no close button. | Base UI | client |
+| `Drawer`                | **The creation surface.** The default for a "new item" flow (ADR-102).                                       | Base UI | client |
+| `Dialog`                | **A modal window**, used only where the owner approved one (ADR-102). Controlled; the caller decides how it closes.                                                | Base UI | client |
 | `ContextMenu`           | Right-click actions on table rows, opened at the pointer rather than a trigger edge.                         | Base UI | client |
 | `PreviewCard`           | Hover preview for a linked job or contact.                                                                   | Base UI | client |
 | `Toast` / `ToastRegion` | The failure channel for optimistic writes, and the host of undo.                                             | Base UI | client |
@@ -425,7 +425,7 @@ each of these will otherwise be proposed roughly once a quarter.
 
 | Not building                             | Why                                                                                                                                                                                |
 |------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Modal` / `Dialog` for content           | §12.9 bans modal windows outright. Editing is in place, creation is a drawer. `AlertDialog` stays unused unless an irreversible destructive action appears that undo cannot cover. |
+| A modal window nobody approved           | §12.9 and ADR-102: the owner approves a modal window case by case. Otherwise editing is in place, creation is a drawer.                                                            |
 | Numbered `Pagination`                    | The API is cursor-paginated and cannot report a page count. `LoadMore` instead.                                                                                                    |
 | A generic `Box` with style props         | It is a hole in the token discipline shaped like convenience. `Stack`, `Row` and `Grid` cover the real cases and only accept scale values.                                         |
 | A second colour vocabulary on components | No `color` prop that takes a palette step. Components take a `tone`, which resolves to roles.                                                                                      |

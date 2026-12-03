@@ -1,8 +1,7 @@
 # drawer
 
-**The creation surface.** With modal windows banned outright
-(`ARCHITECTURE.md` §12.9 — editing happens in place, creation happens here),
-every "new item" flow in this product — capture a job by hand, log an
+**The creation surface.** By default (`ARCHITECTURE.md` §12.9, ADR-102 —
+editing happens in place, creation happens here), a "new item" flow in this product — capture a job by hand, log an
 interview, record a communication — ends at this one component holding a
 form. Tier 0: it knows it is a slide-in surface and nothing about what a
 job application is.

@@ -36,7 +36,7 @@ export interface ActivationPanelProps<Consequences extends Harmless> {
 }
 
 /**
- * Opens under a version in the list, in place (the product has no modal windows, ADR-091). It shows what putting
+ * Opens under a version in the list, in place (no modal window, ADR-099). It shows what putting
  * the version in force would do, asks why, and does it. When the server wants a recent proof of who the person
  * is, the confirmation of `auth-kit` rises over the page by itself and the request is repeated after it.
  */

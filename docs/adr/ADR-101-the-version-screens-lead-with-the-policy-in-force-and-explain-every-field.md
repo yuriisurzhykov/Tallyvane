@@ -6,6 +6,10 @@ Accepted. Chosen by the owner on 2026-10-15 while redesigning the screens of sli
 diagrams in `docs/frontend/04-admin-version-screens.md`). Refines ADR-099 (what the screens do is unchanged) and keeps ADR-091
 (no modal windows). The look follows the design canvas "Tallyvane auth screens".
 
+The general rule "no modal windows" that this record relies on is replaced by
+[ADR-102](ADR-102-modal-windows-where-the-owner-approves-them.md). What this record decides about its own
+screens stands.
+
 ## Context
 
 The screens of 7c did what ADR-099 decided, and the owner found them hard to use. A version was one long sentence; the version

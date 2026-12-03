@@ -7,6 +7,10 @@ Accepted. Chosen by the owner on 2026-10-03 while planning the second PR of slic
 `/settings/devices` reached from the account menu (fork 1); the list is read on the client (2); a name is saved
 on commit, not on a timer (3); "sign out everywhere else" asks in place (4); `frontend-app` gets a test runner (5).
 
+The general rule "no modal windows" that this record relies on is replaced by
+[ADR-102](ADR-102-modal-windows-where-the-owner-approves-them.md). What this record decides about its own
+screens stands.
+
 ## Context
 
 ADR-090 gave the backend its four calls (`GET /devices`, `DELETE /device/{id}`, `PUT /device-names/{id}`,

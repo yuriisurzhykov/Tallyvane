@@ -18,7 +18,7 @@ export interface DisableTotpProps {
 type Step = "resting" | "asking" | "working" | "failed";
 
 /**
- * Turns TOTP off, and with it the recovery codes. It asks once, in place (the product has no modal windows,
+ * Turns TOTP off, and with it the recovery codes. It asks once, in place (no modal window,
  * ADR-091), in front of the confirmation the server may ask for, not instead of it. A person who declines
  * that confirmation goes back to rest without an error: they said no, nothing broke.
  */

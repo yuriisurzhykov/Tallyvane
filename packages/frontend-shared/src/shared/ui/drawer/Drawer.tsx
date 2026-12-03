@@ -15,8 +15,8 @@ export type DrawerRootProps<Payload = unknown> = BaseDrawer.Root.Props<Payload>;
 /**
  * The one place this module overrides a Base UI default: `swipeDirection`
  * defaults to `'down'` (a bottom sheet) upstream, but every drawer in this
- * product is the side creation panel (`COMPONENTS.md`: "with modals banned,
- * everything that would have been 'new item' dialog is a drawer"), so
+ * product is the side creation panel (`COMPONENTS.md`, "the creation
+ * surface"), so
  * `'right'` is this component's own default — still Base UI's real prop,
  * still overridable, just not left at an upstream default that would slide
  * the wrong way for every call site here.
@@ -138,8 +138,8 @@ function DrawerClose({ label, className }: DrawerCloseProps) {
 }
 
 /**
- * Tier 0 — the creation surface. With modals banned (`ARCHITECTURE.md`
- * §12.9), every "new item" flow in the product is this component holding a
+ * Tier 0 — the creation surface. By default (`ARCHITECTURE.md` §12.9,
+ * ADR-102) a "new item" flow in the product is this component holding a
  * form. Behaviour — portal, focus trap while open, page-scroll lock,
  * dismiss-on-outside-click, Escape-to-close, focus return to the trigger on
  * close, and swipe-to-dismiss — is entirely Base UI's own
