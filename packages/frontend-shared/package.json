@@ -42,6 +42,7 @@
     "./ui/choice-card": "./src/shared/ui/molecules/choice-card/index.ts",
     "./ui/dock": "./src/shared/ui/molecules/dock/index.ts",
     "./ui/auth-layout": "./src/shared/ui/templates/auth-layout/index.ts",
+    "./ui/typing-dots": "./src/shared/ui/atoms/typing-dots/index.ts",
     "./ui/button": "./src/shared/ui/atoms/button/index.ts",
     "./ui/link": "./src/shared/ui/atoms/link/index.ts",
     "./ui/skip-link": "./src/shared/ui/atoms/skip-link/index.ts",
