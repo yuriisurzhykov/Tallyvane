@@ -180,6 +180,14 @@ describe("Drawer header", () => {
         expect(screen.getByText("Body").parentElement).toHaveClass("max-w-(--layout-column-max-width)");
     });
 
+    it("lets the keyboard reach the scrolling body, which may hold nothing focusable", () => {
+        renderWithHeader();
+        const scroller = screen.getByText("Body").closest(".overflow-y-auto");
+
+        expect(scroller).toHaveAttribute("tabindex", "0");
+        expect(scroller).toHaveClass("focus-visible:focus-ring");
+    });
+
     it("closes from the header button", async () => {
         renderWithHeader();
 

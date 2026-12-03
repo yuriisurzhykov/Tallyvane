@@ -64,3 +64,7 @@ override above.
 scrolling and only the area under the header does. With either prop the body sits in a column no wider than
 `--layout-column-max-width`, aligned to the start; without both, the markup and look are as before. A sticky header
 inside the old scrolling popup was rejected, because it needs negative margins to cancel the popup's padding.
+
+2026-12-03. axe reported `scrollable-region-focusable` on the `WithHeader` story: the scrolling area under the header
+holds only text there, so the keyboard could not reach it. It now has `tabIndex={0}` and the shared focus ring. It is
+a tab stop even when the content is short; measuring the overflow was rejected as extra state for one stop.
