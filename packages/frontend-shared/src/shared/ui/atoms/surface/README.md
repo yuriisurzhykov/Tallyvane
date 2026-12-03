@@ -40,3 +40,8 @@ a plain `<Surface>` is already a valid call. There's no dependency to invert
 here the way there is for `Separator` or `ScrollArea`: the abstraction this
 component protects call sites from is the token *names* themselves, not a
 behavioral engine that could be swapped out later.
+
+## Large radius
+
+2026-12-03. The approved design rounds the panel a screen is built around with 24px, and cards inside it with 16px.
+`radius="large"` is that second step, taken from the existing `surface` radius role.

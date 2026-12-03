@@ -38,4 +38,16 @@ describe("Surface", () => {
 
         expect(screen.getByText("Card")).toHaveClass("bg-surface-primary", "col-span-2");
     });
+
+    it("rounds as a card by default and more for a large panel", () => {
+        render(
+            <>
+                <Surface>Card</Surface>
+                <Surface radius="large">Panel</Surface>
+            </>,
+        );
+
+        expect(screen.getByText("Card")).toHaveClass("rounded-card");
+        expect(screen.getByText("Panel")).toHaveClass("rounded-surface");
+    });
 });
