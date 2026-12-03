@@ -78,3 +78,10 @@ Dependency inversion: `imageLoadingStatus`, the `onload`/`onerror` probing,
 and the show/hide branching between `Image` and `Fallback` are all Base
 UI's; this file owns only tokens and the compound surface Base UI already
 ships.
+
+## The box is Tile
+
+2026-12-03. `Tile` (`../tile/README.md`) now owns the box that this component drew itself, so a face, an icon tile and
+initials line up. `Avatar` stays what it was for: a circle with a picture and a fallback. Sizes are `Tile`'s four
+(`lg` is 48px, `xl` is 56px) and a `tone` colours the fallback. The sizing discussion above describes the earlier
+version, which read the control heights directly.

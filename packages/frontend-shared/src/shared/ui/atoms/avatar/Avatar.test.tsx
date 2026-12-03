@@ -102,14 +102,19 @@ describe("Avatar", () => {
         expect(screen.getByText("AB").parentElement).toHaveClass("h-(--control-height-md)");
     });
 
-    it.each(["sm", "md", "lg"] as const)('applies the "%s" control-height class to Root', (size) => {
+    it.each([
+        ["sm", "--control-height-sm"],
+        ["md", "--control-height-md"],
+        ["lg", "--ds-component-tile-size-lg"],
+        ["xl", "--control-height-lg"],
+    ] as const)('gives the "%s" Root Tile\'s box', (size, token) => {
         render(
             <Avatar.Root size={ size }>
                 <Avatar.Fallback>AB</Avatar.Fallback>
             </Avatar.Root>,
         );
 
-        expect(screen.getByText("AB").parentElement).toHaveClass(`h-(--control-height-${ size })`, `w-(--control-height-${ size })`);
+        expect(screen.getByText("AB").parentElement).toHaveClass(`h-(${ token })`, `w-(${ token })`);
     });
 
     it("applies the pill radius to Root, the same rounding Dot uses for the other round thing", () => {

@@ -1,47 +1,26 @@
 import type { ReactNode } from "react";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
+import { Tile, type TileSize, type TileTone } from "../tile";
 
-export type AvatarSize = "sm" | "md" | "lg";
-
-/**
- * `h-(--control-height-*)`, exactly `IconButton.tsx`'s own `SIZE_CLASS` —
- * reused deliberately rather than introducing a dedicated avatar scale.
- * This is a different question from `Icon`'s own still-open size scale
- * (`COMPONENTS.md` §13's proposed 16/20/24 for the glyph *inside* a
- * control): an avatar is sized like the square/round controls it sits next
- * to in a toolbar or a row, not like the icon glyph a caller might place
- * inside its `Fallback`. See this component's README for the full
- * reasoning and the alternative that was rejected.
- */
-const SIZE_CLASS: Record<AvatarSize, string> = {
-    sm: "h-(--control-height-sm) w-(--control-height-sm)",
-    md: "h-(--control-height-md) w-(--control-height-md)",
-    lg: "h-(--control-height-lg) w-(--control-height-lg)",
-};
+export type AvatarSize = TileSize;
 
 export interface AvatarRootOwnProps {
     /** @default "md" */
     readonly size?: AvatarSize;
+    /** The colour behind the fallback. @default "neutral" */
+    readonly tone?: TileTone;
     readonly children: ReactNode;
     readonly className?: string;
 }
 
 export type AvatarRootProps = AvatarRootOwnProps & Omit<BaseAvatar.Root.Props, "children" | "className">;
 
-/**
- * `rounded-pill` — the same radius role `Dot.tsx` uses for "the other round
- * thing" — is the one shape decision this component makes on its own.
- * `bg-surface-inset` gives `Fallback` a neutral backdrop before an image
- * loads or when none is provided; `overflow-hidden` is what actually keeps
- * `Image` inside the circle once it renders.
- */
-const ROOT_CLASS = "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pill bg-surface-inset";
-
-function Root({ size = "md", children, className, ...rest }: AvatarRootProps) {
+/** The box is `Tile`'s, as a circle; Base UI's root supplies the image-loading state inside it. */
+function Root({ size = "md", tone = "neutral", children, className, ...rest }: AvatarRootProps) {
     return (
-        <BaseAvatar.Root className={ [ROOT_CLASS, SIZE_CLASS[size], className].filter(Boolean).join(" ") } { ...rest }>
+        <Tile size={ size } tone={ tone } shape="circle" { ...(className ? { className } : {}) } render={ <BaseAvatar.Root { ...rest }/> }>
             { children }
-        </BaseAvatar.Root>
+        </Tile>
     );
 }
 
@@ -70,7 +49,8 @@ export interface AvatarFallbackOwnProps {
 
 export type AvatarFallbackProps = AvatarFallbackOwnProps & Omit<BaseAvatar.Fallback.Props, "children" | "className">;
 
-const FALLBACK_CLASS = "flex h-full w-full items-center justify-center text-body-strong text-text-secondary select-none";
+// Type and colour come from the `Tile` around it.
+const FALLBACK_CLASS = "flex h-full w-full items-center justify-center";
 
 function Fallback({ children, className, ...rest }: AvatarFallbackProps) {
     return (
