@@ -55,20 +55,25 @@ export interface IconButtonOwnProps {
     /** @default "square" */
     readonly shape?: IconButtonShape;
     /**
-     * The icon content. A generic slot, not typed against `Icon`'s own
-     * (still-undecided) API — whatever renders here is responsible for its
-     * own decorative-vs-meaningful accessibility treatment; `aria-label`
-     * below already carries the button's name regardless of what `children`
-     * does or does not announce on its own.
+     * The icon, normally an `Icon`. A generic slot: `aria-label` already carries the button's name, so what is
+     * rendered here should stay decorative.
      */
     readonly children: ReactNode;
 }
 
 export type IconButtonProps = useRender.ComponentProps<"button"> & IconButtonOwnProps;
 
+/** The corner of a square button grows with the button; a round one ignores this. */
+const SQUARE_RADIUS: Record<IconButtonSize, string> = {
+    xs: "rounded-chip",
+    sm: "rounded-control",
+    md: "rounded-control",
+    lg: "rounded-control-large",
+};
+
 /** Icon-only action. As wide as it is tall at every size, and always named via `aria-label` — there is no icon-only button with no name. */
 export function IconButton({ label, tone, size = "md", shape = "square", render, className, ...props }: IconButtonProps) {
-    const radius = shape === "round" ? "rounded-pill" : size === "lg" ? "rounded-control-large" : size === "xs" ? "rounded-chip" : "rounded-control";
+    const radius = shape === "round" ? "rounded-pill" : SQUARE_RADIUS[size];
     const classNames = `inline-flex shrink-0 items-center justify-center outline-none transition-hover focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 ${ radius } ${ SIZE_CLASS[size] } ${ TONE_CLASS[tone] }`;
 
     return useRender({

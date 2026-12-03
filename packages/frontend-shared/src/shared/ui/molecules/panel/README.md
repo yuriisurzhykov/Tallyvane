@@ -1,10 +1,8 @@
 # panel
 
-`Surface` with header, body and optional footer slots — Tier 0. Composes
-`Surface` directly, per `COMPONENTS.md` §2's "a Tier 0 primitive may compose
-another Tier 0 primitive" rule: `Surface` carries no domain knowledge and
-imposes no competing visual decision, so reusing it here is DRY, not a tier
-violation.
+`Surface` with header, body and optional footer slots. A molecule that composes
+the `Surface` and `Separator` atoms: neither carries domain knowledge or imposes
+a competing visual decision, so reusing them here is DRY, not a level violation.
 
 ## What needed doing
 

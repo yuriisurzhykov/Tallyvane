@@ -42,23 +42,9 @@ const PADDING_CLASS: Record<PanelPadding, string> = {
 };
 
 /**
- * Tier 0 composing Tier 0 (`COMPONENTS.md` §2): `Surface` already owns
- * background, border and radius for all three of its variants, and this
- * component's only job on top is three structural slots and the dividers
- * between whichever of them are actually present — it imposes no
- * competing visual decision of its own, which is exactly the test §2 sets
- * for one Tier-0 primitive composing another.
- *
- * `header`/`footer` are plain `ReactNode` props, not compound
- * `Panel.Header`/`Panel.Footer` parts. `SKILL.md` §3.2 reserves a
- * Context-backed compound API for a component "genuinely drowning in
- * configuration," with real structural variability for its parts to
- * coordinate on — three stable, non-interacting slots in a fixed visual
- * order is precisely the "two or three stable props... wrapping that in a
- * compound API is pure ceremony" case that same section calls out.
- * `Button`'s own `leadingIcon`/`trailingIcon` sitting beside a required
- * `children` is the direct sibling precedent for "optional named slot next
- * to required content" already established in this package.
+ * A molecule: `Surface` owns background, border and radius, and this component adds three structural slots and the
+ * dividers between the ones present. `header` and `footer` are plain props, not compound parts, because the three
+ * slots are stable and always render in the same order (`component-authoring` §3.2).
  */
 export function Panel({
     variant = "primary",
