@@ -74,3 +74,9 @@ export const AsAnchor: Story<ButtonProps> = {
         children: "View jobs",
     },
 };
+
+export const Pill: Story<ButtonProps> = { args: { tone: "neutral", shape: "pill", children: "I have no such experience" } };
+export const Block: Story<ButtonProps> = { args: { tone: "primary", size: "lg", block: true, children: "Continue" } };
+export const Dashed: Story<ButtonProps> = { args: { tone: "neutral", appearance: "dashed", size: "lg", block: true, children: "Add name and contacts" } };
+export const DangerOutline: Story<ButtonProps> = { args: { tone: "danger", appearance: "outline", children: "Turn off the code" } };
+export const Progress: Story<ButtonProps> = { args: { tone: "primary", size: "lg", progress: 60, children: "Building the resume" } };

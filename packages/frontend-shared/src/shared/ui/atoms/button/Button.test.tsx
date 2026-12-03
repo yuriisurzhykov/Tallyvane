@@ -109,4 +109,45 @@ describe("Button", () => {
         expect(button).toHaveClass("bg-interactive-primary");
         expect(button).toHaveClass("mt-stack");
     });
+
+    it("rounds a large button more than a small one, and fully as a pill", () => {
+        render(
+            <>
+                <Button tone="primary" size="lg">Tall</Button>
+                <Button tone="primary" size="sm">Short</Button>
+                <Button tone="neutral" shape="pill">Round</Button>
+            </>,
+        );
+
+        expect(screen.getByRole("button", { name: "Tall" })).toHaveClass("rounded-control-large");
+        expect(screen.getByRole("button", { name: "Short" })).toHaveClass("rounded-control");
+        expect(screen.getByRole("button", { name: "Round" })).toHaveClass("rounded-pill");
+    });
+
+    it("fills its container when block", () => {
+        render(<Button tone="primary" block>Save</Button>);
+        expect(screen.getByRole("button", { name: "Save" })).toHaveClass("w-full");
+    });
+
+    it("draws a dashed neutral button and an outlined danger one", () => {
+        render(
+            <>
+                <Button tone="neutral" appearance="dashed">Add</Button>
+                <Button tone="danger" appearance="outline">Turn off</Button>
+            </>,
+        );
+
+        expect(screen.getByRole("button", { name: "Add" })).toHaveClass("border-dashed");
+        expect(screen.getByRole("button", { name: "Turn off" })).toHaveClass("text-status-danger-text");
+        expect(screen.getByRole("button", { name: "Turn off" })).not.toHaveClass("bg-status-danger");
+    });
+
+    it("is busy and disabled while it shows progress, and clamps the bar to 0..100", () => {
+        render(<Button tone="primary" progress={140}>Building</Button>);
+
+        const button = screen.getByRole("button", { name: "Building" });
+        expect(button).toBeDisabled();
+        expect(button).toHaveAttribute("aria-busy", "true");
+        expect(button.querySelector("[data-progress]")).toHaveStyle({ width: "100%" });
+    });
 });

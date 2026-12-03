@@ -58,3 +58,14 @@ concrete one here: keyboard activation, disabled semantics, and the
 `render`-prop polymorphism contract all come from Base UI's real `Button`;
 this file only supplies the visual layer on top, so a future upstream fix to
 either concern needs no change here.
+
+## Shape, block, appearance and progress
+
+2026-12-03. The approved design needs five buttons that looked like five components: the full-width 56px action, a
+pill, a dashed "add" button, an outlined destructive one, and a button that fills a bar while the résumé is built.
+All are this component with a prop. `appearance` is typed per tone, so a dashed primary button does not compile.
+Large buttons round with `controlLarge`, the others with `control`.
+
+`progress` draws a thin bar along the bottom edge instead of filling the button, because a fill under the label
+would change the label's contrast as it moves. The bar is `aria-hidden`: a `progressbar` inside a button is not
+exposed to assistive technology, so the label has to say what is happening, and `aria-busy` marks the state.
