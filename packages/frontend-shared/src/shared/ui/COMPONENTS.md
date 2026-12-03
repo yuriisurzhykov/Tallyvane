@@ -148,6 +148,7 @@ never mutates.
 | Component | Purpose                                                                                          | Base    | Env    |
 |-----------|--------------------------------------------------------------------------------------------------|---------|--------|
 | `Icon`    | Wraps the chosen icon set behind one component so the set can be swapped. Decorative by default. | —       | server |
+| `Tile`    | The square or round box in front of a row: icon, initials or picture.                            | Base UI | server |
 | `Avatar`  | One of only two round things in the system.                                                      | Base UI | server |
 | `Dot`     | The other round thing. Status dot; takes a `tone`.                                               | —       | server |
 | `Logo`    | Single instance, per §13.4 — never copied into a feature.                                        | —       | server |

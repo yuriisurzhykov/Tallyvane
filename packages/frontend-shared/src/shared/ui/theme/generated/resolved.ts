@@ -76,6 +76,9 @@ export const resolved = {
             },
             "qrCode": {
                 "size": "18rem"
+            },
+            "tile": {
+                "sizeLg": "3rem"
             }
         },
         "composite": {
@@ -237,6 +240,9 @@ export const resolved = {
             },
             "qrCode": {
                 "size": "18rem"
+            },
+            "tile": {
+                "sizeLg": "3rem"
             }
         },
         "composite": {

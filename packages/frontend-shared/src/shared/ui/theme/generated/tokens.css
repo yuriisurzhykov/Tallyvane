@@ -308,6 +308,7 @@
     --ds-component-drawer-width: 40rem;
     --ds-component-file-drop-filename-max-width: 16rem;
     --ds-component-qr-code-size: 18rem;
+    --ds-component-tile-size-lg: 3rem;
     color-scheme: dark;
 }
 
