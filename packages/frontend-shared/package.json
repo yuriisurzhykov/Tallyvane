@@ -44,6 +44,7 @@
     "./ui/auth-layout": "./src/shared/ui/templates/auth-layout/index.ts",
     "./ui/typing-dots": "./src/shared/ui/atoms/typing-dots/index.ts",
     "./ui/message-bubble": "./src/shared/ui/molecules/message-bubble/index.ts",
+    "./ui/message-log": "./src/shared/ui/organisms/message-log/index.ts",
     "./ui/button": "./src/shared/ui/atoms/button/index.ts",
     "./ui/link": "./src/shared/ui/atoms/link/index.ts",
     "./ui/skip-link": "./src/shared/ui/atoms/skip-link/index.ts",
