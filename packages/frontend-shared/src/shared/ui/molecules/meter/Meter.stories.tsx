@@ -40,3 +40,30 @@ export const HighInRange: Story<MeterProps> = {
         max: 90000
     }
 };
+export const Segments: Story<MeterProps> = {
+    args: {
+        label: "Résumé against job requirements",
+        valueText: "4 of 5 requirements addressed",
+        segments: [
+            { tone: "success" },
+            { tone: "success" },
+            { tone: "attention" },
+            { tone: "info" },
+            { tone: "neutral" }
+        ]
+    }
+};
+export const SegmentsHiddenLabel: Story<MeterProps> = {
+    args: {
+        label: "Résumé against job requirements",
+        valueText: "4 of 5 requirements addressed",
+        hideLabel: true,
+        segments: [
+            { tone: "success" },
+            { tone: "success" },
+            { tone: "attention" },
+            { tone: "info" },
+            { tone: "neutral" }
+        ]
+    }
+};

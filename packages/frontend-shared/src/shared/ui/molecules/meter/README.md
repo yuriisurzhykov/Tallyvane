@@ -46,15 +46,12 @@ what was asked.
 
 ## Judgment calls made while building this component
 
-- **Visually identical to `Progress`, deliberately, for now.** Nothing in
-  the confirmed decisions asks the two to look different, and inventing a
-  visual distinction with no stated reason would be guessing at a
-  requirement rather than following one. If a real call site later needs
-  Meter to read differently from Progress at a glance, that is a `tone` or
-  a new visual decision for that call site to ask for explicitly.
-- **No `tone`/`size` variant, no sub-range banding.** Both are the same
+- **The continuous bar stays visually identical to `Progress`, deliberately.**
+  The segmented look added on 2026-12-03 (below) is the only place Meter
+  reads differently, and it is an explicit confirmed design, not a guess.
+- **No `size` variant, no sub-range banding.** Both are the same
   "confirmed decision fixed the surface explicitly" case `Progress`'s
-  README documents.
+  README documents. `tone` exists only per segment (see below).
 - **Track thickness as a borrowed spacing-scale class, not a new component
   token.** Same reasoning as `Progress`'s own README: no new
   `theme/components/` file for a value this batch never asked either
@@ -69,3 +66,35 @@ caller reading `Meter`'s and `Progress`'s props side by side should not be
 able to tell, from the API alone, that one models completion and the other
 does not — the ARIA role is where that distinction actually lives, which is
 exactly where native HTML also puts it.
+
+## 2026-12-03. Segmented mode
+
+The approved design shows a segmented bar: equal segments in a row, each
+coloured by its state, for example how a résumé covers a job's
+requirements. `Meter` now takes either `value` (continuous, unchanged) or
+`segments` (a row of `{ tone }` entries, where `tone` is `DotTone` from
+`atoms/dot`). Each segment is a `flex-1` bar of `h-inline` and `rounded-chip`
+with `gap-inline-tight` between them; `neutral` is the empty look
+(`bg-surface-inset`). Non-neutral colours use the same text-role pairing as
+`Dot`, copied into this file because `Dot`'s map is not exported and this
+change could not touch `atoms/dot`.
+
+In segments mode the Base UI root's value is the count of non-neutral
+segments, with min 0 and max the total, so assistive tech hears "2 of 4".
+An optional `valueText` becomes `aria-valuetext` through Base UI's
+`getAriaValueText`, in both modes. The visible `Meter.Value` stays Base
+UI's own percentage, derived from the same numbers, and stays hidden from
+assistive tech. `hideLabel` moves the label into `VisuallyHidden`; it
+remains the accessible name through `aria-labelledby`.
+
+The types are a union rather than optional fields. `value` and `min`/`max`
+are `never` in segments mode, and `segments` is `never` in value mode, so
+callers cannot pass both. Existing call sites are unchanged.
+
+Rejected alternative: reusing `Dot` for each segment with width and radius
+overrides in `className`. Both would set size and radius classes on one
+element, and Tailwind's generated order would decide which one wins, so the
+override was not dependable.
+
+In segments mode no percentage is printed, and without a `valueText` assistive tech hears the count, such as "2 / 4":
+Base UI's default would read the count as a percentage.
