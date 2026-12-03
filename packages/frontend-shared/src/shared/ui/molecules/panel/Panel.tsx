@@ -1,6 +1,11 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Surface, type SurfaceVariant } from "../../atoms/surface";
 import { Separator } from "../../atoms/separator";
+import { Heading, type HeadingLevel } from "../../atoms/heading";
+
+/** `lg` is the panel a screen is built around: more room and the large corner. */
+export type PanelPadding = "md" | "lg";
+export type PanelAlign = "start" | "center";
 
 export interface PanelProps {
     /**
@@ -11,17 +16,30 @@ export interface PanelProps {
      * @default "primary"
      */
     readonly variant?: SurfaceVariant;
-    /** Rendered above a divider, before `children`. Omit for a panel with no header. */
+    /** @default "md" */
+    readonly padding?: PanelPadding;
+    /** @default "start" */
+    readonly align?: PanelAlign;
+    /** Draws a line between header, body and footer. Without it they are spaced apart instead. @default true */
+    readonly divided?: boolean;
+    /** The panel's heading, drawn first in the header area. */
+    readonly title?: string;
+    /** @default 2 */
+    readonly titleLevel?: HeadingLevel;
+    /** Rendered before `children`. Omit for a panel with no header. */
     readonly header?: ReactNode;
     /** The body. Every panel has one — a panel with nothing to show is an `EmptyState`, not an empty `Panel`. */
     readonly children: ReactNode;
-    /** Rendered below a divider, after `children`. Omit for a panel with no footer. */
+    /** Rendered after `children`. Omit for a panel with no footer. */
     readonly footer?: ReactNode;
     /** Layout and position only — see `COMPONENTS.md` §11. Forwarded to `Surface`, never used for colour. */
     readonly className?: string;
 }
 
-const SECTION_CLASS = "p-stack";
+const PADDING_CLASS: Record<PanelPadding, string> = {
+    md: "p-stack",
+    lg: "p-section-gap",
+};
 
 /**
  * Tier 0 composing Tier 0 (`COMPONENTS.md` §2): `Surface` already owns
@@ -42,22 +60,43 @@ const SECTION_CLASS = "p-stack";
  * `children` is the direct sibling precedent for "optional named slot next
  * to required content" already established in this package.
  */
-export function Panel({ variant = "primary", header, children, footer, className }: PanelProps) {
+export function Panel({
+    variant = "primary",
+    padding = "md",
+    align = "start",
+    divided = true,
+    title,
+    titleLevel = 2,
+    header,
+    children,
+    footer,
+    className,
+}: PanelProps) {
+    const head =
+        title === undefined && header === undefined ? undefined : (
+            <>
+                { title === undefined ? null : <Heading level={ titleLevel } variant="title2">{ title }</Heading> }
+                { header }
+            </>
+        );
+    const sections = [head, children, footer].filter((section) => section !== undefined);
+    const classNames = [align === "center" ? "text-center" : undefined, className].filter(Boolean).join(" ");
+
     return (
-        <Surface variant={ variant } { ...(className ? { className } : {}) }>
-            { header !== undefined ? (
-                <>
-                    <div className={ SECTION_CLASS }>{ header }</div>
-                    <Separator/>
-                </>
-            ) : null }
-            <div className={ SECTION_CLASS }>{ children }</div>
-            { footer !== undefined ? (
-                <>
-                    <Separator/>
-                    <div className={ SECTION_CLASS }>{ footer }</div>
-                </>
-            ) : null }
+        <Surface variant={ variant } radius={ padding === "lg" ? "large" : "card" } { ...(classNames ? { className: classNames } : {}) }>
+            { divided ? (
+                sections.map((section, index) => (
+                    // Sections have a fixed order, so the position identifies each one.
+                    <Fragment key={ index }>
+                        { index === 0 ? null : <Separator/> }
+                        <div className={ PADDING_CLASS[padding] }>{ section }</div>
+                    </Fragment>
+                ))
+            ) : (
+                <div className={ `flex flex-col gap-group-gap ${ PADDING_CLASS[padding] }` }>
+                    { sections.map((section, index) => <div key={ index }>{ section }</div>) }
+                </div>
+            ) }
         </Surface>
     );
 }

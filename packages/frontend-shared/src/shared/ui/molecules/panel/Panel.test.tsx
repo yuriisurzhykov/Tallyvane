@@ -68,4 +68,25 @@ describe("Panel", () => {
         expect(surface).toHaveClass("bg-surface-primary");
         expect(surface).toHaveClass("col-span-2");
     });
+
+    it("heads itself with a title at the asked level", () => {
+        render(<Panel title="Your goal" titleLevel={3}>Body</Panel>);
+
+        expect(screen.getByRole("heading", { level: 3, name: "Your goal" })).toBeInTheDocument();
+    });
+
+    it("drops the lines and spaces its sections instead when not divided", () => {
+        render(<Panel divided={false} title="Step" footer="Next">Body</Panel>);
+
+        expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+        expect(screen.getByText("Body").parentElement).toHaveClass("flex", "gap-group-gap", "p-stack");
+    });
+
+    it("takes more room and the large corner at the large padding, and centres when asked", () => {
+        render(<Panel padding="lg" align="center">Body</Panel>);
+
+        const section = screen.getByText("Body");
+        expect(section).toHaveClass("p-section-gap");
+        expect(section.parentElement).toHaveClass("rounded-surface", "text-center");
+    });
 });

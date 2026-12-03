@@ -61,3 +61,9 @@ inversion in the same sense `Menu.tsx`'s `ItemSeparator` already
 establishes: this component depends on `Surface`'s and `Separator`'s public
 contracts (a `variant` in, a themed box out; nothing in, a themed hairline
 out), never on how either achieves its own tokens.
+
+## Padding, alignment, title and no dividers
+
+2026-12-03. The approved design's main surface is a panel with generous room, a centred heading and no lines in it.
+That is this component configured, not a second one: `padding="lg"` (which also takes the large corner),
+`align="center"`, `divided={false}` and `title`. Dividers stay the default, so existing screens do not change.

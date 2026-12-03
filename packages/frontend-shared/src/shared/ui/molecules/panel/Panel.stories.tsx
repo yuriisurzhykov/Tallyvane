@@ -64,3 +64,14 @@ export const Inset: Story<PanelProps> = {
         children: <Text variant="body">An inset panel.</Text>,
     },
 };
+
+export const Step: Story<PanelProps> = {
+    args: {
+        variant: "elevated",
+        padding: "lg",
+        align: "center",
+        divided: false,
+        title: "Your goal",
+        children: <Text variant="body">One calm step at a time.</Text>,
+    },
+};
