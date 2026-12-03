@@ -102,6 +102,8 @@
      * -------------------------------------------------------------------- */
     --spacing-*: initial;
 
+    /* Zero belongs to no scale: without it `min-w-0`, `inset-0` or `bottom-0` generate nothing. */
+    --spacing-0: 0px;
     --spacing-inline-tight: var(--ds-semantic-spacing-inline-tight);
     --spacing-inline: var(--ds-semantic-spacing-inline);
     --spacing-stack-tight: var(--ds-semantic-spacing-stack-tight);
