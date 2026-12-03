@@ -48,7 +48,7 @@ function DisplayDemo() {
                 setValue(next);
                 return Promise.resolve();
             }}
-            renderValue={(v) => <Text variant="body">{v}</Text>}
+            renderValue={(v) => <Text variant="body" render={<span />}>{v}</Text>}
             renderEditor={({ value: editorValue, onChange }) => (
                 <Input
                     value={editorValue}
@@ -83,7 +83,7 @@ function EditingDemo() {
                     setValue(next);
                     return Promise.resolve();
                 }}
-                renderValue={(v) => <Text variant="body">{v}</Text>}
+                renderValue={(v) => <Text variant="body" render={<span />}>{v}</Text>}
                 renderEditor={({ value: editorValue, onChange }) => (
                     <Input
                         value={editorValue}
@@ -114,7 +114,7 @@ function SaveSucceedsDemo() {
                 await new Promise((resolve) => setTimeout(resolve, 600));
                 setValue(next);
             }}
-            renderValue={(v) => <Text variant="body">{v}</Text>}
+            renderValue={(v) => <Text variant="body" render={<span />}>{v}</Text>}
             renderEditor={({ value: editorValue, onChange }) => (
                 <Input
                     value={editorValue}
@@ -163,7 +163,7 @@ function SaveFailsAndRetriesDemo() {
                     action: { label: "Retry", onAction: retry },
                 });
             }}
-            renderValue={(v) => <Text variant="body">{v}</Text>}
+            renderValue={(v) => <Text variant="body" render={<span />}>{v}</Text>}
             renderEditor={({ value: editorValue, onChange }) => (
                 <Input
                     value={editorValue}

@@ -24,7 +24,7 @@ export interface InlineEditProps<T> {
      * toast action cannot reconstruct it on its own.
      */
     readonly onError?: (error: unknown, retry: () => void) => void;
-    /** The read-only presentation of `value`, shown until the field is clicked into editing. */
+    /** The read-only presentation of `value`, shown until the field is clicked into editing. It renders inside a `<button>`, so it must be phrasing content only (spans, not divs or paragraphs). */
     readonly renderValue: (value: T) => ReactNode;
     /**
      * The editing UI for `value` — genuinely generic on purpose: the known
