@@ -47,3 +47,10 @@ Single responsibility: visible input styling, nothing about validation
 logic or what the text means. Dependency inversion: focus handling and the
 underlying `Field.Control` wiring are Base UI's; this file only supplies the
 tokens that make the control visible and legible.
+
+## Surface fill and the tall field
+
+2026-12-03. The approved design draws a field as a surface with a line, not as a recess, and its main field is 56px
+tall with a 16px corner. `Input` now fills with `surface-elevated`, and `size="lg"` takes the `controlLarge` corner.
+`TextArea`, `Select`, `Combobox`, `Autocomplete`, `NumberField` and `MultiSelect` took the same fill, so a form does
+not mix two kinds of field. The default size stays `md`: the admin forms are dense, and a screen asks for `lg`.

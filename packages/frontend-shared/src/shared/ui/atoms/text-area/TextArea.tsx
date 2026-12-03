@@ -22,7 +22,7 @@ const MIN_HEIGHT =
     "calc(3 * var(--ds-text-body-line) + 2 * var(--ds-semantic-spacing-inline-tight) + 2 * var(--ds-border-hairline))";
 
 const CLASS_NAME =
-    "w-full field-sizing-content resize-y rounded-control border border-border-default bg-surface-inset px-inline py-inline-tight text-body text-text-primary placeholder:text-text-muted transition-hover focus-visible:focus-ring aria-invalid:border-status-danger disabled:cursor-not-allowed disabled:opacity-60";
+    "w-full field-sizing-content resize-y rounded-control border border-border-default bg-surface-elevated px-inline py-inline-tight text-body text-text-primary placeholder:text-text-muted transition-hover focus-visible:focus-ring aria-invalid:border-status-danger disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * Tier 0 — auto-growing multi-line, per `COMPONENTS.md`. No Base UI (the

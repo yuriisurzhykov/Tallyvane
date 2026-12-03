@@ -52,6 +52,6 @@ describe("TextArea", () => {
     it("appends a caller-supplied className", () => {
         render(<TextArea aria-label="Cover letter" className="mt-stack" />);
         expect(screen.getByRole("textbox")).toHaveClass("mt-stack");
-        expect(screen.getByRole("textbox")).toHaveClass("bg-surface-inset");
+        expect(screen.getByRole("textbox")).toHaveClass("bg-surface-elevated");
     });
 });

@@ -20,13 +20,13 @@ export interface InputOwnProps {
 export type InputProps = InputOwnProps & Omit<BaseInputProps, "className" | "size">;
 
 const SIZE_CLASS: Record<InputSize, string> = {
-    sm: "h-(--control-height-sm)",
-    md: "h-(--control-height-md)",
-    lg: "h-(--control-height-lg)",
+    sm: "h-(--control-height-sm) rounded-control px-inline",
+    md: "h-(--control-height-md) rounded-control px-inline",
+    lg: "h-(--control-height-lg) rounded-control-large px-stack",
 };
 
 const BASE_CLASS_NAME =
-    "w-full rounded-control border border-border-default bg-surface-inset px-inline text-body text-text-primary placeholder:text-text-muted transition-hover focus-visible:focus-ring aria-invalid:border-status-danger data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
+    "w-full border border-border-default bg-surface-elevated text-body text-text-primary placeholder:text-text-muted transition-hover focus-visible:focus-ring aria-invalid:border-status-danger data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
 
 /**
  * Tier 0 — single-line text, per `COMPONENTS.md`. A thin styling wrapper

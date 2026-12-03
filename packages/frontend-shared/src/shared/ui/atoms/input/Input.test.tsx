@@ -46,7 +46,7 @@ describe("Input", () => {
     it("appends a caller-supplied className", () => {
         render(<Input aria-label="Email" className="mt-stack" />);
         expect(screen.getByRole("textbox")).toHaveClass("mt-stack");
-        expect(screen.getByRole("textbox")).toHaveClass("bg-surface-inset");
+        expect(screen.getByRole("textbox")).toHaveClass("bg-surface-elevated");
     });
 
     it("forwards standard input attributes", () => {
@@ -54,5 +54,17 @@ describe("Input", () => {
         const input = screen.getByRole("textbox");
         expect(input).toHaveAttribute("type", "email");
         expect(input).toHaveAttribute("placeholder", "you@example.com");
+    });
+
+    it("sits on the surface fill, and rounds more at the large size", () => {
+        render(
+            <>
+                <Input aria-label="Short"/>
+                <Input aria-label="Tall" size="lg"/>
+            </>,
+        );
+
+        expect(screen.getByRole("textbox", { name: "Short" })).toHaveClass("bg-surface-elevated", "rounded-control");
+        expect(screen.getByRole("textbox", { name: "Tall" })).toHaveClass("rounded-control-large");
     });
 });

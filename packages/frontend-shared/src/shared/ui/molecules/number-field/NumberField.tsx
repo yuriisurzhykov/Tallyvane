@@ -126,7 +126,7 @@ function Input({ className, ...rest }: NumberFieldInputProps) {
     return (
         <BaseNumberField.Input
             className={ [
-                "min-w-0 flex-1 rounded-control border border-border-default bg-surface-inset px-inline text-numeric text-text-primary transition-hover focus-visible:focus-ring data-[invalid]:border-status-danger data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+                "min-w-0 flex-1 rounded-control border border-border-default bg-surface-elevated px-inline text-numeric text-text-primary transition-hover focus-visible:focus-ring data-[invalid]:border-status-danger data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
                 HEIGHT_CLASS[size],
                 className,
             ]

@@ -56,7 +56,7 @@ function Trigger({ children, size = "md", className, ...rest }: SelectTriggerPro
     return (
         <BaseSelect.Trigger
             className={ [
-                "inline-flex w-full items-center justify-between gap-inline-tight rounded-control border border-border-default bg-surface-inset px-inline text-body text-text-primary transition-hover focus-visible:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+                "inline-flex w-full items-center justify-between gap-inline-tight rounded-control border border-border-default bg-surface-elevated px-inline text-body text-text-primary transition-hover focus-visible:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
                 HEIGHT_CLASS[size],
                 className,
             ]

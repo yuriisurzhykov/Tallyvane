@@ -125,7 +125,7 @@ function InputGroup({ children, size = "md", className, ...rest }: ComboboxInput
     return (
         <BaseCombobox.InputGroup
             className={ [
-                "flex w-full items-center gap-inline-tight rounded-control border border-border-default bg-surface-inset pl-inline transition-hover focus-within:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+                "flex w-full items-center gap-inline-tight rounded-control border border-border-default bg-surface-elevated pl-inline transition-hover focus-within:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
                 HEIGHT_CLASS[size],
                 className,
             ]
