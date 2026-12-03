@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProblemError, useApi } from "frontend-shared/api";
-import { AppShell } from "frontend-shared/ui/app-shell";
 import { Button } from "frontend-shared/ui/button";
 import { Callout } from "frontend-shared/ui/callout";
 import { Stack } from "frontend-shared/ui/stack";
-import { Text } from "frontend-shared/ui/text";
 import { ModelProviders, type ModelProvider, type ModelProviderSent, type ModelsScreen } from "@/entities/model-provider";
 import { useStrings } from "@/shared/i18n";
-import { adminNavItems } from "@/app/navigation";
+import { adminNavGroups } from "@/app/navigation";
+import { AdminShell } from "@/widgets/admin-shell";
 import { ProviderForm } from "@/widgets/provider-form";
 import { CostTable } from "./CostTable";
 import { ProviderCards } from "./ProviderCards";
@@ -22,7 +21,6 @@ type Editing = { readonly id: string; readonly provider?: ModelProvider } | unde
  */
 export function AdminModelsView() {
     const t = useStrings("models");
-    const nav = useStrings("nav");
     const api = useApi();
     const providers = useMemo(() => new ModelProviders(api), [api]);
     const [screen, setScreen] = useState<ModelsScreen | undefined>(undefined);
@@ -53,14 +51,13 @@ export function AdminModelsView() {
     };
 
     return (
-        <AppShell
-            navItems={adminNavItems("/models")}
+        <AdminShell
+            groups={adminNavGroups("/models")}
             title={t("title")}
-            skipLinkLabel={nav("skipToContent")}
-            actions={<Button tone="primary" size="sm" onClick={() => { setEditing({ id: crypto.randomUUID() }); }}>{t("add")}</Button>}
+            lead={t("lead")}
+            action={<Button tone="primary" size="sm" onClick={() => { setEditing({ id: crypto.randomUUID() }); }}>{t("add")}</Button>}
         >
             <Stack gap="section-gap" className="max-w-(--layout-column-wide-max-width)">
-                <Text variant="body" color="secondary">{t("lead")}</Text>
                 {problem !== undefined ? <Callout tone="danger">{problem}</Callout> : null}
                 {editing !== undefined ? (
                     <ProviderForm
@@ -79,6 +76,6 @@ export function AdminModelsView() {
                 />
                 <CostTable costs={screen?.costs ?? []} />
             </Stack>
-        </AppShell>
+        </AdminShell>
     );
 }
