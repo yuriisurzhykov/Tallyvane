@@ -26,6 +26,10 @@ export const layoutRole = defineTheme(layoutContract, {
 
     dialogMaxWidth: "{layout.480}",
 
+    productMaxWidth: "{layout.1176}",
+
+    productWideMaxWidth: "{layout.1392}",
+
     sidebarExpanded: "{layout.240}",
     sidebarCollapsed: "{layout.64}",
 });

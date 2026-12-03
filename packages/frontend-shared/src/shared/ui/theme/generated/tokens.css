@@ -168,7 +168,9 @@
     --ds-layout-640: 40rem;
     --ds-layout-720: 45rem;
     --ds-layout-960: 60rem;
+    --ds-layout-1176: 73.5rem;
     --ds-layout-1280: 80rem;
+    --ds-layout-1392: 87rem;
     --ds-layout-1600: 100rem;
     --ds-z-0: 0;
     --ds-z-10: 10;
@@ -201,6 +203,8 @@
     --ds-semantic-layout-column-max-width: 45rem;
     --ds-semantic-layout-column-wide-max-width: 60rem;
     --ds-semantic-layout-dialog-max-width: 30rem;
+    --ds-semantic-layout-product-max-width: 73.5rem;
+    --ds-semantic-layout-product-wide-max-width: 87rem;
     --ds-semantic-layout-sidebar-expanded: 15rem;
     --ds-semantic-layout-sidebar-collapsed: 4rem;
     --ds-semantic-control-height-sm: 2rem;

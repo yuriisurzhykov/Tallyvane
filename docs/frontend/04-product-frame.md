@@ -7,7 +7,7 @@ the wordmark above, the "what's new?" field pinned below. It is not a console, s
 
 | Piece | Where | What it is |
 |---|---|---|
-| `ProductShell` | `frontend-shared/ui/product-shell` | Header (way back, wordmark, actions), one centred column, optional sticky dock. Widths are layout roles `--layout-column-max-width` (45rem) and `--layout-column-wide-max-width` (60rem). |
+| `ProductShell` | `frontend-shared/ui/product-shell` | Header (way back, wordmark, actions), one column, optionally centred in the height, optional sticky or floating dock. Widths are layout roles `--layout-column-max-width` (45rem), `--layout-column-wide-max-width` (60rem), `--layout-product-max-width` (73.5rem) and `--layout-product-wide-max-width` (87rem). |
 | `Track` | `frontend-shared/ui/track` | The route as stations on a line: `done`, `now`, `ahead`, `end`. Shape and size carry the state, not only colour. |
 | `Composer` | `frontend-shared/ui/composer` | The pill pinned below. Enter sends, Shift+Enter starts a line. The only pill in the system. |
 | `Heading`, `Icon` | `frontend-shared/ui/heading`, `.../icon` | A real heading at a stated level; the icon set behind one component. |
