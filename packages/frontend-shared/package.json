@@ -39,6 +39,7 @@
     "./ui/list-item": "./src/shared/ui/molecules/list-item/index.ts",
     "./ui/list": "./src/shared/ui/molecules/list/index.ts",
     "./ui/async-state": "./src/shared/ui/molecules/async-state/index.ts",
+    "./ui/choice-card": "./src/shared/ui/molecules/choice-card/index.ts",
     "./ui/button": "./src/shared/ui/atoms/button/index.ts",
     "./ui/link": "./src/shared/ui/atoms/link/index.ts",
     "./ui/skip-link": "./src/shared/ui/atoms/skip-link/index.ts",
