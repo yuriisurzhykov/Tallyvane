@@ -75,3 +75,16 @@ status backgrounds are written here as `alpha({color.x}, 14%)` expressions,
 which resolve automatically, but in Figma they carry baked-in alpha and must be
 updated by hand if the base colour changes. This is the one place the two
 representations diverge structurally.
+
+## Geometry from the approved design
+
+2026-12-03. The design canvas draws one tall button and field (56px, corner 16) next to small 40px controls, and
+panels with a 24px corner. The theme now matches: the radius steps are 8, 12, 16 and 24, `controlLarge` is a new
+role for the tall controls, and `heightLg` moved from 48 to 56. The canvas also uses 6, 10, 14 and 32; they were
+folded into the four steps instead of becoming steps of their own.
+
+The type scale did not move. The canvas sets body text at 16px, and below 18px the APCA suite holds body text to
+Lc 90 instead of Lc 75 (`packages/test-kit/src/utils/apca.ts`), which the canvas's muted grey does not reach. That is
+a separate decision about colour and size together.
+
+The theme is shared, so the admin and public applications changed with it.

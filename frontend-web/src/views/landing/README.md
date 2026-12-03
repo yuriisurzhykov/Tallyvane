@@ -36,7 +36,7 @@ those would link to exists yet.
 The headline uses the `hero` text variant (fluid 36→56px), added to
 `frontend-shared` during the same exploration after `display` (36px
 fixed, the console ceiling) read as flat on a real marketing hero. See
-`shared/ui/text/README.md`'s dated entry.
+`shared/ui/atoms/text/README.md`'s dated entry.
 
 Strings go through `useStrings` (`common` + `landing` namespaces). The
 lookup factory is in `frontend-shared`; the English dictionary is in
@@ -71,7 +71,7 @@ is already `flex flex-col`; `min-h-dvh` on the page column and `flex-1` on
 a fixed overlay. The FAQ snap was not a landing bug. Accordion's height
 classes never reached `frontend-web`'s stylesheet (`@source` was missing,
 unlike Storybook), and `h-0` is not a class this theme has — see
-`packages/frontend-shared/src/shared/ui/accordion/README.md`'s same-day
+`packages/frontend-shared/src/shared/ui/molecules/accordion/README.md`'s same-day
 entry. Answer padding moved onto the inner `Text` so the panel can
 collapse to height 0.
 

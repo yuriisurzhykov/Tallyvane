@@ -19,9 +19,12 @@ export const layout = definePrimitives({
     256: "16rem",
     288: "18rem",
     448: "28rem",
+    480: "30rem",
     640: "40rem",
     720: "45rem",
     960: "60rem",
+    1176: "73.5rem",
     1280: "80rem",
+    1392: "87rem",
     1600: "100rem",
 });

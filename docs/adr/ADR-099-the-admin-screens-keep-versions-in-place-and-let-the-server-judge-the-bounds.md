@@ -8,6 +8,10 @@ board "S9 · admin policies" of the design canvas "Tallyvane auth screens". Buil
 administrators' site), ADR-097 (the administrators' door), ADR-100 (the sign-in flow is a package) and ADR-091 (no modal
 windows). The look of the screens was redesigned afterwards by ADR-101, which leaves what they do as decided here.
 
+The general rule "no modal windows" that this record relies on is replaced by
+[ADR-102](ADR-102-modal-windows-where-the-owner-approves-them.md). What this record decides about its own
+screens stands.
+
 ## Context
 
 Slice 7b gave an administrator an API to keep versions of a sign-in policy and of session lifetimes and to put one in force.

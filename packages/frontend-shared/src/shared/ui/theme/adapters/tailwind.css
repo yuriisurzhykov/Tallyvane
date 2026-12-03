@@ -82,6 +82,21 @@
     --color-status-info: var(--ds-color-status-info);
     --color-status-info-subtle: var(--ds-color-status-info-subtle);
     --color-status-info-text: var(--ds-color-status-info-text);
+    --color-status-dormant: var(--ds-color-status-dormant);
+    --color-status-dormant-subtle: var(--ds-color-status-dormant-subtle);
+    --color-status-dormant-text: var(--ds-color-status-dormant-text);
+    --color-category-place: var(--ds-color-category-place);
+    --color-category-place-text: var(--ds-color-category-place-text);
+    --color-category-project: var(--ds-color-category-project);
+    --color-category-project-text: var(--ds-color-category-project-text);
+    --color-category-tech: var(--ds-color-category-tech);
+    --color-category-tech-text: var(--ds-color-category-tech-text);
+    --color-category-result: var(--ds-color-category-result);
+    --color-category-result-text: var(--ds-color-category-result-text);
+    --color-category-mentor: var(--ds-color-category-mentor);
+    --color-category-mentor-text: var(--ds-color-category-mentor-text);
+    --color-category-docs: var(--ds-color-category-docs);
+    --color-category-docs-text: var(--ds-color-category-docs-text);
 
     /* --------------------------------------------------------------------
      * SPACING
@@ -99,6 +114,8 @@
      * -------------------------------------------------------------------- */
     --spacing-*: initial;
 
+    /* Zero belongs to no scale: without it `min-w-0`, `inset-0` or `bottom-0` generate nothing. */
+    --spacing-0: 0px;
     --spacing-inline-tight: var(--ds-semantic-spacing-inline-tight);
     --spacing-inline: var(--ds-semantic-spacing-inline);
     --spacing-stack-tight: var(--ds-semantic-spacing-stack-tight);
@@ -114,6 +131,7 @@
 
     --radius-chip: var(--ds-semantic-radius-chip);
     --radius-control: var(--ds-semantic-radius-control);
+    --radius-control-large: var(--ds-semantic-radius-control-large);
     --radius-card: var(--ds-semantic-radius-card);
     --radius-surface: var(--ds-semantic-radius-surface);
     --radius-pill: var(--ds-semantic-radius-pill);
@@ -154,6 +172,27 @@
     --ease-*: initial;
     --animate-*: initial;
 
+    --animate-rise: rise var(--ds-transition-popover-duration) var(--ds-transition-popover-easing) both;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            translate: 0 var(--ds-semantic-spacing-inline);
+        }
+    }
+
+    --animate-blink: blink 1s ease-in-out infinite;
+
+    @keyframes blink {
+        0%,
+        100% {
+            opacity: 0.25;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
     /* --------------------------------------------------------------------
      * LAYOUT
      *
@@ -174,6 +213,9 @@
     --layout-brief-max-width: var(--ds-semantic-layout-brief-max-width);
     --layout-column-max-width: var(--ds-semantic-layout-column-max-width);
     --layout-column-wide-max-width: var(--ds-semantic-layout-column-wide-max-width);
+    --layout-dialog-max-width: var(--ds-semantic-layout-dialog-max-width);
+    --layout-product-max-width: var(--ds-semantic-layout-product-max-width);
+    --layout-product-wide-max-width: var(--ds-semantic-layout-product-wide-max-width);
     --layout-sidebar-expanded: var(--ds-semantic-layout-sidebar-expanded);
     --layout-sidebar-collapsed: var(--ds-semantic-layout-sidebar-collapsed);
 

@@ -248,6 +248,13 @@ export const colorContract = defineContract({
     'statusDanger',  'statusDangerSubtle',  'statusDangerText',
     'statusAttention', 'statusAttentionSubtle', 'statusAttentionText',
     'statusInfo',    'statusInfoSubtle',    'statusInfoText',
+    // виды фраз в резюме: фон и текст
+    'categoryPlace', 'categoryPlaceText',
+    'categoryProject', 'categoryProjectText',
+    'categoryTech', 'categoryTechText',
+    'categoryResult', 'categoryResultText',
+    'categoryMentor', 'categoryMentorText',
+    'categoryDocs', 'categoryDocsText',
   ],
 });
 ```
@@ -351,6 +358,7 @@ export const sharedColorRoles = {
 export const radiusRole = defineTheme(radiusContract, {
   chip:    '{radius.sm}',
   control: '{radius.md}',
+  controlLarge: '{radius.lg}', // высокие кнопка и поле
   card:    '{radius.lg}',
   panel:   '{radius.xl}',
   pill:    '{radius.full}',
@@ -371,7 +379,7 @@ export const spacingRole = defineTheme(spacingContract, {
 export const controlRole = defineTheme(controlContract, {
   heightSm: '{dimension.8}',  // 32
   heightMd: '{dimension.10}', // 40
-  heightLg: '{dimension.12}', // 48
+  heightLg: '{dimension.14}', // 56 — главная кнопка и поле дизайна
   icon:     '{dimension.4}',  // 16 — глиф внутри триггера
   box:      '{dimension.5}',  // 20 — чекбокс / радио / бегунок / точка рейтинга
 });
@@ -392,7 +400,7 @@ export const controlRole = defineTheme(controlContract, {
 export const statusBadgeTokens = defineComponentTokens('statusBadge', {
   paddingX:   '{dimension.2}',
   paddingY:   '{dimension.1}',
-  // Капсула, а не шаг `chip`: шесть пикселей скругления на бейдже высотой
+  // Капсула, а не шаг `chip`: восемь пикселей скругления на бейдже высотой
   // около двадцати четырёх читаются как скруглённый прямоугольник, то есть
   // как маленькая кнопка, — а статус не нажимают.
   radius:     '{semantic.radius.pill}',

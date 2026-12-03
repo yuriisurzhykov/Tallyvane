@@ -17,7 +17,7 @@ import { controlContract } from "../contracts";
 export const controlRole = defineTheme(controlContract, {
     heightSm: "{dimension.8}",
     heightMd: "{dimension.10}",
-    heightLg: "{dimension.12}",
+    heightLg: "{dimension.14}",
     /** 16px at the default root — the established in-control glyph size. */
     icon: "{dimension.4}",
     /** 20px — checkbox / radio ring / slider thumb / rating-scale dot. */

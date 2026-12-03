@@ -36,6 +36,8 @@ export const sharedColorRoles = {
     statusAttentionSubtle: "alpha({color.amber.500}, 14%)",
     statusInfo: "{color.blue.600}",
     statusInfoSubtle: "alpha({color.blue.500}, 14%)",
+    statusDormant: "{color.violet.700}",
+    statusDormantSubtle: "alpha({color.violet.500}, 14%)",
 
     /** Text printed on a solid status fill. White, now that the fills are deep enough to carry it. */
     textOnSolid: "{color.neutral.0}",

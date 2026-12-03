@@ -54,4 +54,18 @@ export const lightTheme = defineTheme(colorContract, mergeTokenTree(sharedColorR
     statusDangerText: "{color.red.900}",
     statusAttentionText: "{color.amber.900}",
     statusInfoText: "{color.blue.800}",
+    statusDormantText: "{color.violet.800}",
+
+    categoryPlace: "{color.category.placeTint}",
+    categoryPlaceText: "{color.category.placeInk}",
+    categoryProject: "{color.category.projectTint}",
+    categoryProjectText: "{color.category.projectInk}",
+    categoryTech: "{color.category.techTint}",
+    categoryTechText: "{color.category.techInk}",
+    categoryResult: "{color.category.resultTint}",
+    categoryResultText: "{color.category.resultInk}",
+    categoryMentor: "{color.category.mentorTint}",
+    categoryMentorText: "{color.category.mentorInk}",
+    categoryDocs: "{color.category.docsTint}",
+    categoryDocsText: "{color.category.docsInk}",
 }));

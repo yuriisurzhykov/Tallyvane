@@ -11,10 +11,10 @@ import { definePrimitives } from "design-token-engine";
  * not a fixed corner softness.
  */
 export const radius = definePrimitives({
-    sm: "0.375rem",
-    md: "0.625rem",
-    lg: "0.875rem",
-    xl: "1.25rem",
+    sm: "0.5rem",
+    md: "0.75rem",
+    lg: "1rem",
+    xl: "1.5rem",
     // px, alone in this file: `full` is not a size but the idiom for "as round
     // as this box allows", and scaling it with the reader's font size would be
     // meaningless.

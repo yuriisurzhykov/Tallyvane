@@ -13,6 +13,7 @@ import { radiusContract } from "../contracts/radius";
 export const radiusRole = defineTheme(radiusContract, {
     chip: "{radius.sm}",
     control: "{radius.md}",
+    controlLarge: "{radius.lg}",
     card: "{radius.lg}",
     surface: "{radius.xl}",
     pill: "{radius.full}",

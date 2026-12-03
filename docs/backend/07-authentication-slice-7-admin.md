@@ -355,7 +355,7 @@ A `422` is the usual problem body with `errors[{field, code}]` and a `detail` of
 - **The consequences load with the panel** instead of behind a separate button: a version cannot be put in force without its consequences in front of the person. The request is the `GET /policy-previews` (or `/lifetime-previews`) of diagram 4, by the number of a kept version.
 - **A rollback is an activation** of an earlier version: the same panel and request, a different title and button label. A version newer than the one in force is "Put in force"; an older one is "Roll back to this".
 - **A new version always starts from a copy of an existing one**, edited as a set of steps. The button in the top bar starts from the version in force. There is no empty form and no free-text (JSON) editing.
-- **No modal windows.** Creation happens in a drawer, activation in place under the row.
+- **No modal windows on these screens.** Creation happens in a drawer, activation in place under the row. (The product-wide rule is [ADR-102](../adr/ADR-102-modal-windows-where-the-owner-approves-them.md).)
 - **The menu** gets "Sign-in policies" and "Session lifetimes" next to Pages, Media and Strings. `/` still redirects to `/pages`, which is also where a finished sign-in lands.
 - **Authors are shown as "You", a short form of the account id, or "Migration".** The contract carries `made_by` as an account id and no names.
 - **Loading, failure and empty states** are shown the way the Devices and Activity pages of the console show them.
@@ -632,7 +632,7 @@ Managing people and giving the administrator right from the interface; a policy 
 
 ### 8.7 What changed while implementing
 
-- **The activation is a panel under the row, not a dialog**, and "New version" is a drawer. The plan said "dialog"; the product has no modal windows (ADR-091), and the design canvas that the screens follow shows the same content as a card. Diagram 4 and the classes say so.
+- **The activation is a panel under the row, not a dialog**, and "New version" is a drawer. The plan said "dialog"; no modal window was approved for it (the product-wide rule is now ADR-102), and the design canvas that the screens follow shows the same content as a card. Diagram 4 and the classes say so.
 - **`Rejection` is generic and the wording is per entity.** Instead of one `Rejection` that knows every field, `shared/rejection` holds the faults the server named (`about` a field, `except` some, `describe`), and `PolicyFaults` and `LifetimeFaults` turn a fault into a sentence. `ProblemError` gained `faults()` and `detail()` for it.
 - **`Consequences` became `isHarmless()` and `describe(words)`**, shared by both entities in shape (an interface of the activation feature), not in code.
 - **The administrators' site reaches the API through its own internal name.** The backend picks the door (app or admin) from the request `Host` alone (ADR-097), and a server-side `fetch` of Node drops a `Host` that it is told to set. The gate of the admin site would therefore have been answered as the public door and sent to `/login` in a loop. `ops/nginx` has a second internal name, `nginx-admin`, that sets `Host: admin.<domain>`; `frontend-admin` calls the API through it (`TALLYVANE_API_INTERNAL_URL=http://nginx-admin`), and its health check is `/login`, which needs no session.

@@ -2,7 +2,7 @@ import { basename } from "node:path";
 import { getLayers, getSegments } from "@feature-sliced/filesystem";
 import type { File, Folder, PartialDiagnostic, Rule } from "@steiger/toolkit";
 
-const README_FILE_NAME = "README.md";
+const REQUIRED_FILES = ["README.md", "index.ts"] as const;
 
 /**
  * `File`/`Folder` from `@feature-sliced/filesystem` expose only `path` and
@@ -13,23 +13,20 @@ const README_FILE_NAME = "README.md";
  * `theme` as missing one) before reaching for `path.basename`, which is
  * separator-agnostic by construction rather than a second hardcoded guess.
  */
-function hasReadme(folder: Folder): boolean {
-    return folder.children.some((child: File | Folder) => child.type === "file" && basename(child.path) === README_FILE_NAME);
+function hasFile(folder: Folder, name: string): boolean {
+    return folder.children.some((child: File | Folder) => child.type === "file" && basename(child.path) === name);
 }
 
+/** The atomic-design levels, plus the one folder under `shared/ui` that is not a component. */
+const LEVELS = new Set(["atoms", "molecules", "organisms", "templates"]);
+const NOT_COMPONENTS = new Set(["theme"]);
+
 /**
- * Every component directory under `shared/ui/` needs a live, colocated
- * `README.md` — `development-methodology.mdc` §3 (sharpened 2026-08-19) and
- * `component-authoring/SKILL.md` §7. Modeled directly on
- * `@feature-sliced/steiger-plugin`'s own `fsd/public-api` rule: same
- * `getLayers` → `getSegments` → walk `ui`'s immediate children traversal,
- * checking for a different filename.
- *
- * Scoped to `shared/ui/` only, not every segment (`api`, `lib`, `i18n`,
- * `config`, `blocks`) — those are still `export {}` stubs with no real
- * content yet, and the same two rules `steiger.config.ts` already disables
- * for that reason (`fsd/insignificant-slice`, `fsd/no-public-api-sidestep`)
- * apply to the same underlying fact.
+ * `shared/ui` holds atomic-design level folders (and `theme`), and every component directory inside a level has a
+ * public API (`index.ts`, which `fsd/public-api` no longer reaches at this depth) and a live, colocated `README.md`
+ * (`development-methodology.mdc` §3, `component-authoring/SKILL.md` §7). Modeled on
+ * `@feature-sliced/steiger-plugin`'s own `fsd/public-api` rule. Which level may import which is
+ * `.dependency-cruiser.cjs`'s job.
  */
 const componentReadme = {
     name: "local/component-readme" as const,
@@ -44,12 +41,23 @@ const componentReadme = {
         if (ui?.type !== "folder") return { diagnostics };
 
         for (const child of ui.children) {
-            if (child.type !== "folder") continue;
-            if (!hasReadme(child)) {
+            if (child.type !== "folder" || NOT_COMPONENTS.has(basename(child.path))) continue;
+            if (!LEVELS.has(basename(child.path))) {
                 diagnostics.push({
-                    message: `${child.path} is missing a README.md — every shared/ui component needs a live, colocated README (development-methodology.mdc §3).`,
+                    message: `${child.path} is not an atomic-design level — a component belongs in atoms/, molecules/, organisms/ or templates/.`,
                     location: { path: child.path },
                 });
+                continue;
+            }
+            for (const component of child.children) {
+                if (component.type !== "folder") continue;
+                for (const name of REQUIRED_FILES) {
+                    if (hasFile(component, name)) continue;
+                    diagnostics.push({
+                        message: `${component.path} is missing ${name} — every shared/ui component has a public API and a live, colocated README (development-methodology.mdc §3).`,
+                        location: { path: component.path },
+                    });
+                }
             }
         }
 

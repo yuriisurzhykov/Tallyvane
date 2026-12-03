@@ -3,10 +3,21 @@
 What exists, what will exist, and — the part that actually decides arguments —
 **which rung of the ladder a thing belongs on and why.**
 
-This is a plan, not a report. Almost nothing here is built yet; the design
-system beneath it is (`theme/`). The inventory is written now, before the first
-screen, because the alternative is discovering the ladder retroactively from
-whatever got written first.
+The shared tiers (0 to 2) are largely built; rows that are not yet built stay
+here as plan. Each built component's own `README.md` is the report about it.
+
+Inside `shared/ui` the folders are the atomic-design levels, and a level never
+imports one above it (`.dependency-cruiser.cjs`):
+
+| Folder        | What goes there                                                |
+|---------------|----------------------------------------------------------------|
+| `atoms/`      | One element with one job.                                      |
+| `molecules/`  | A small group of atoms acting as one control or block.         |
+| `organisms/`  | A self-contained part of a screen with behaviour of its own.   |
+| `templates/`  | Where things sit on a page; content arrives through slots.     |
+
+The folder is not part of the public name: every component is imported as
+`frontend-shared/ui/<name>`, so moving one between levels changes no caller.
 
 ## Contents
 
@@ -41,9 +52,9 @@ The useful part is the promotion rule, and it is not about size:
 
 | Tier             | Knows                                                                    | Lives in                   |
 |------------------|--------------------------------------------------------------------------|----------------------------|
-| **0. Primitive** | Design tokens. Nothing else.                                             | `shared/ui/<name>/`        |
-| **1. Compound**  | Other Tier-0 components. Still no domain noun.                           | `shared/ui/<name>/`        |
-| **2. Layout**    | Where things sit on a screen. Not what they are.                         | `shared/ui/layout/`        |
+| **0. Primitive** | Design tokens. Nothing else.                                             | `shared/ui/atoms/`         |
+| **1. Compound**  | Other Tier-0 components. Still no domain noun.                           | `molecules/`, `organisms/` |
+| **2. Layout**    | Where things sit on a screen. Not what they are.                         | `shared/ui/templates/`     |
 | **3. Entity**    | Exactly **one** domain noun, and how to display it. Reads, never writes. | `entities/<noun>/ui/`      |
 | **4. Feature**   | Exactly **one** verb. It **mutates** something.                          | `features/<verb-noun>/ui/` |
 | **5. Widget**    | Several entities and features, composed into a working area.             | `widgets/<name>/`          |
@@ -73,9 +84,9 @@ fact and `shared` is not allowed to know one. The mapping from status to tone
 lives in `entities/application`. The same split applies to every badge, dot,
 icon and label that looks domain-shaped.
 
-**No modal windows** (§12.9). Editing happens in place; creation happens in a
-drawer. This removes an entire component from the inventory and promotes
-`Drawer` and `InlineEdit` to load-bearing.
+**Modal windows only where the owner approved one** (§12.9, ADR-102). By
+default editing happens in place and creation happens in a drawer, which makes
+`Drawer` and `InlineEdit` load-bearing.
 
 **Autosave at 400 ms, optimistic, rolling back on failure** (§12.9). Not a
 behaviour bolted onto forms later — it is the default write path, which means
@@ -137,8 +148,12 @@ never mutates.
 | Component | Purpose                                                                                          | Base    | Env    |
 |-----------|--------------------------------------------------------------------------------------------------|---------|--------|
 | `Icon`    | Wraps the chosen icon set behind one component so the set can be swapped. Decorative by default. | —       | server |
+| `Tile`    | The square or round box in front of a row: icon, initials or picture.                            | Base UI | server |
 | `Avatar`  | One of only two round things in the system.                                                      | Base UI | server |
 | `Dot`     | The other round thing. Status dot; takes a `tone`.                                               | —       | server |
+| `Highlight`| A phrase marked in running text by its kind; a button when it can be pressed.                    | —       | server |
+| `TypingDots`| Three blinking dots while the assistant is writing.                                              | —       | server |
+| `Waveform`| Loudness bars for a voice recording. Draws the levels it is given.                               | —       | server |
 | `Logo`    | Single instance, per §13.4 — never copied into a feature.                                        | —       | server |
 
 ### Actions
@@ -149,18 +164,19 @@ never mutates.
 | `IconButton`             | Icon-only; an accessible label is a required prop, not an optional one. Tones `primary`/`neutral`/`ghost`/`danger` mirror `Button`'s; sizes `sm`/`md`/`lg` render as an equal-width/height square via the `control` height role.                                                                                  | —       | server |
 | `Link`                   | Inline navigation text, and the `render` target when `Button` must be an anchor. One visual form (accent text + underline).                                                                                                                                                                                       | —       | server |
 | `SkipLink`               | Visually hidden (`sr-only`) until focused (`focus:not-sr-only`), then jumps to the caller-given landmark id. Fixed, `z-toast`, no variants.                                                                                                                                                                       | —       | server |
-| `Toggle` / `ToggleGroup` | Two-state and exclusive-choice buttons, pressed/value state fully delegated to Base UI (`data-pressed` styling).                                                                                                                                                                                                  | Base UI | client |
+| `Toggle` / `ToggleGroup` | Two-state and exclusive-choice buttons on Base UI; inline or three columns, a tall pick size, a dot and a tone.                                                                                                                                                                                                   | Base UI | client |
 | `Menu`                   | Dropdown with roving focus, typeahead, and a shortcut column.                                                                                                                                                                                                                                                     | Base UI | client |
 
 ### Inputs
 
 | Component                     | Purpose                                                                                                                                                                                                                                                      | Base    | Env    |
 |-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|--------|
-| `Field`                       | Label, description, error, and the aria wiring between them, from `@base-ui/react/field`. Every control below is used inside one.                                                                                                                            | Base UI | server |
+| `Field`                       | Label (above, beside or hidden), description, error and their aria wiring, from `@base-ui/react/field`. Every control below is used inside one.                                                                                                              | Base UI | server |
 | `Fieldset`                    | Grouped controls with a legend, from `@base-ui/react/fieldset`; the legend labels the group via `aria-labelledby`, not a native `<legend>` — a deliberate upstream choice, not a gap.                                                                        | Base UI | server |
 | `Form`                        | Consolidated submission and server-error mapping.                                                                                                                                                                                                            | Base UI | client |
 | `Input`                       | Single-line text.                                                                                                                                                                                                                                            | Base UI | server |
-| `PasswordField`               | Single-line text with a visibility toggle. Composes `Input` and `IconButton` rather than a third implementation of a text box.                                                                                                                               | Base UI | client |
+| `InputGroup`                  | An input and its neighbours (unit, glyph, button) inside one frame; `InputFrame` is the frame for another control.                                                                                                                                           | —       | server |
+| `PasswordField`               | `InputGroup` with a visibility toggle.                                                                                                                                                                                                                       | Base UI | client |
 | `TextArea`                    | Auto-growing multi-line.                                                                                                                                                                                                                                     | —       | server |
 | `NumberField`                 | Numeric with increment, decrement and scrub.                                                                                                                                                                                                                 | Base UI | client |
 | `MoneyField`                  | Cents in, cents out. **Never a float** — the API is integer cents throughout.                                                                                                                                                                                | Base UI | client |
@@ -171,10 +187,11 @@ never mutates.
 | `MultiSelect`                 | Several values as removable tags: tech tags, disqualifiers, allowed states.                                                                                                                                                                                  | Base UI | client |
 | `Checkbox` / `CheckboxGroup`  | A tickable box for an independent choice, or several sharing one set of ticked values.                                                                                                                                                                       | Base UI | client |
 | `Radio` / `RadioGroup`        | One option in a mutually exclusive set, coordinated via a shared selected value.                                                                                                                                                                             | Base UI | client |
+| `ChoiceCard`                  | One large selectable option with media, title and note, inside a `RadioGroup`.                                                                                                                                                                               | Base UI | client |
 | `Switch`                      | On/off settings, e.g. per-rule reminder enablement.                                                                                                                                                                                                          | Base UI | client |
 | `RatingScale`                 | A 1–5 scale, used by four unrelated fields: interest, fit, interview confidence, question difficulty. Generic because the scale is generic; the label is not its business. Five dots, a single pick; the selected dot and every dot before it render filled. | —       | client |
-| `SearchField`                 | Text input with clear affordance and debounce.                                                                                                                                                                                                               | Base UI | client |
-| `FileDrop`                    | Drag-and-drop file selection for résumés and media — single file; the actual upload happens at a higher tier.                                                                                                                                                | —       | client |
+| `SearchField`                 | `InputGroup` with a magnifier, a clear button and a debounced report of the query.                                                                                                                                                                           | Base UI | client |
+| `FileDrop`                    | Drag-and-drop selection of one file, in two sizes, controlled or not; the upload happens at a higher tier.                                                                                                                                                   | —       | client |
 | `Slider`                      | One value dragged or stepped from a numeric range. Single-thumb only — no dual-thumb range variant until a real call site needs one.                                                                                                                         | Base UI | client |
 | `DateField` / `DateTimeField` | Interview times, posting dates, earliest start. **See open questions** — Base UI ships no date component.                                                                                                                                                    | ?       | client |
 
@@ -183,11 +200,16 @@ never mutates.
 | Component       | Purpose                                                                                                                                                                                                         | Base    | Env    |
 |-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|--------|
 | `Surface`       | A themed background with a border, no shadow — the card in the page flow, per `composites/shadows.ts`. Three variants (`primary`/`elevated`/`inset`), `border-subtle` border, `card` radius.                    | —       | server |
-| `Panel`         | Surface with header, body and optional footer slots.                                                                                                                                                            | —       | server |
+| `Panel`         | Surface with a title, header, body and footer; padding, alignment and dividers are options.                                                                                                                     | —       | server |
+| `Dock`          | The floating bar of a screen's main actions, in one to three columns.                                                                                                                                           | —       | server |
+| `ListItem`      | The one row lists are made of: leading, title, subtitle, meta, actions, panel.                                                                                                                                  | —       | server |
+| `List`          | The container for rows: grouped, separate cards or plain.                                                                                                                                                       | —       | server |
+| `PageHeader`    | The top of a screen: back slot, eyebrow, the page's `h1`, subtitle, action slot.                                                                                                                                | —       | server |
+| `Section`       | A titled block of a page: heading, lead line, content, as a named region.                                                                                                                                       | —       | server |
 | `Separator`     | Hairline from `border-subtle`, semantic or decorative. Behaviour is Base UI's `Separator`; `decorative` is our own translation to `role="none"`, since the installed Base UI version (1.7.0) dropped that prop. | Base UI | server |
 | `ScrollArea`    | Scroll container with a styled track/thumb (`surface-inset`/`border-strong`), so an inner scroll region never looks like a browser default. Both axes plus corner; one visual treatment, no variant.            | Base UI | client |
 | `Stack` / `Row` | Vertical and horizontal flow, gaps **only** from the spacing roles (`inline-tight` … `section-gap`). `Row` centres its cross axis by default (icon+label). These exist to make the scale unavoidable.           | —       | server |
-| `Grid`          | Column layout with token gaps; `columns` count is the one inline style, since no token names an arbitrary column count.                                                                                         | —       | server |
+| `Grid`          | Column layout with token gaps; `columns` is a count or width shares, the one inline style since no token names them.                                                                                            | —       | server |
 | `AspectRatio`   | Media boxes that do not shift on load. Hand-built on the CSS `aspect-ratio` property — Base UI 1.7.0 ships no `AspectRatio` primitive.                                                                          | —       | server |
 
 ### Overlays
@@ -201,8 +223,8 @@ methodology rule.
 |-------------------------|--------------------------------------------------------------------------------------------------------------|---------|--------|
 | `Popover`               | Anchored panel with collision handling.                                                                      | Base UI | client |
 | `Tooltip`               | Hint for sighted users; never the only carrier of information.                                               | Base UI | client |
-| `Drawer`                | **The creation surface.** With modals banned, everything that would have been "new item" dialog is a drawer. | Base UI | client |
-| `Dialog`                | **A blocking interruption**, never a creation flow: the one exception to "modals are banned", for the session-ended prompt (ADR-089). Controlled, no close button. | Base UI | client |
+| `Drawer`                | **The creation surface.** The default for a "new item" flow (ADR-102); default or half width.                | Base UI | client |
+| `Dialog`                | **A modal window**, used only where the owner approved one (ADR-102). Controlled; the caller decides how it closes.                                                | Base UI | client |
 | `ContextMenu`           | Right-click actions on table rows, opened at the pointer rather than a trigger edge.                         | Base UI | client |
 | `PreviewCard`           | Hover preview for a linked job or contact.                                                                   | Base UI | client |
 | `Toast` / `ToastRegion` | The failure channel for optimistic writes, and the host of undo.                                             | Base UI | client |
@@ -219,10 +241,16 @@ methodology rule.
 
 | Component    | Purpose                                                                                                                                                                                                                          | Base    | Env    |
 |--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|--------|
+| `Chip`       | The shared labelled shape under `Badge`, `Tag` and `ChipButton`.                                                                                                                                                                 | —       | server |
+| `ChipButton` | A pressable `Chip`: change a status, a small row action.                                                                                                                                                                         | —       | server |
 | `Badge`      | `tone` plus `solid`/`subtle`. Backed by the existing `statusBadge` component tokens.                                                                                                                                             | —       | server |
 | `Tag`        | Removable chip for a tech tag or skill — `chip` radius, distinct from `Badge`'s `pill`.                                                                                                                                          | —       | server |
 | `Progress`   | Determinate bar — the weekly application goal.                                                                                                                                                                                   | Base UI | server |
-| `Meter`      | A value within a range, semantically distinct from progress.                                                                                                                                                                     | Base UI | server |
+| `MessageBubble`| One chat message, from the assistant or from the person, with an optional card.                                                                                                                                                  | Base UI | server |
+| `MessageLog`   | The scrolling column of a conversation, which follows new messages.                                                                                                                                                              | Base UI | server |
+| `Composer`     | The bar a message is made in: typing, recording or attaching a file.                                                                                                                                                             | Base UI | server |
+| `AsyncState` | Loading, error with retry, empty or content, chosen by one status.                                                                                                                                                               | Base UI | server |
+| `Meter`      | A value within a range, distinct from progress: one continuous bar or a row of segments.                                                                                                                                         | Base UI | server |
 | `Skeleton`   | Loading placeholder; must be still under reduced motion.                                                                                                                                                                         | —       | server |
 | `Spinner`    | Only for genuinely slow work — PDF render, media processing. Ordinary writes are optimistic and show nothing. Sized `sm`/`md`/`lg` from the `control` height roles; `Button`'s own inline loading state now composes this.       | —       | server |
 | `QrCode`     | A QR code drawn in the browser as one SVG from the `qrcode` matrix, always dark on light (it wears the light theme) so a dark page cannot invert it. Needs a `label`: the picture has no text.                                | —       | server |
@@ -237,15 +265,15 @@ methodology rule.
 
 | Component               | Purpose                                                                                                                                                                                                                                                                                                                                            |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DataTable`             | Dense, virtualized, keyboard-navigable compound (`Root`/`Header`/`Body`/`Row`/`Cell`) with a slot for an expanded row (`Collapsible` inside a row). Column definitions come from the caller via `DataTableColumnDef`, TanStack's own `ColumnDef` specialized to this component's fixed feature set. Backed by TanStack Table v9 and Virtual — headless, so no styling arrives with them (`ADR-031`'s own named gap). One fixed row height for now, not density-aware yet — `data-density` has nothing to switch until §5's density tokens exist. This is the single most load-bearing component in the product: the pipeline is a thousand rows at 16 ms a frame. See `shared/ui/data-table/README.md`. |
-| `Board` / `BoardColumn` | Generic column-and-card shell. The pipeline board is this with applications in it.                                                                                                                                                                                                                                                                 |
-| `Timeline`              | Vertical event list with a connector. The `timelineConnector` component tokens already exist for it.                                                                                                                                                                                                                                               |
+| `DataTable`             | Dense, virtualized, keyboard-navigable compound (`Root`/`Header`/`Body`/`Row`/`Cell`) with a slot for an expanded row (`Collapsible` inside a row). Column definitions come from the caller via `DataTableColumnDef`, TanStack's own `ColumnDef` specialized to this component's fixed feature set. Backed by TanStack Table v9 and Virtual — headless, so no styling arrives with them (`ADR-031`'s own named gap). One fixed row height for now, not density-aware yet — `data-density` has nothing to switch until §5's density tokens exist. This is the single most load-bearing component in the product: the pipeline is a thousand rows at 16 ms a frame. See `shared/ui/organisms/data-table/README.md`. |
+| `Board` / `BoardColumn` | Generic columns with a title, count and cards. The pipeline board is this with applications in it.                                                                                                                                                                                                                                                 |
+| `Timeline`              | Vertical event list with dots and a connector, on the `timelineConnector` tokens.                                                                                                                                                                                                                                                                  |
 | `KeyValueList`          | Label-and-value pairs: parsed job fields, the compensation breakdown.                                                                                                                                                                                                                                                                              |
 | `Stat`                  | One large number with a label and optional delta. Analytics, and the Today header.                                                                                                                                                                                                                                                                 |
 | `EmptyState`            | Icon, headline, explanation, one action. Every list needs one and they must not each invent it.                                                                                                                                                                                                                                                    |
 | `ErrorState`            | The same shape with a retry, for a failed query.                                                                                                                                                                                                                                                                                                   |
 | `LoadingRegion`         | Skeleton composition matching the shape of what is loading, rather than a spinner in the middle of nothing.                                                                                                                                                                                                                                        |
-| `InlineEdit`            | Built — `shared/ui/inline-edit/`. Click to edit, 400 ms debounce, optimistic write, failure surfaced through a caller-supplied `onError(error, retry)` rather than an assumed `ToastRegion`. **The default write interaction of the product**, not a special case. See its own `README.md` for the rollback-semantics decision and the debounce engine (`shared/lib/use-debounced-autosave.ts`) behind it. |
+| `InlineEdit`            | Built — `shared/ui/molecules/inline-edit/`. Click to edit, 400 ms debounce, optimistic write, failure surfaced through a caller-supplied `onError(error, retry)` rather than an assumed `ToastRegion`. **The default write interaction of the product**, not a special case. See its own `README.md` for the rollback-semantics decision and the debounce engine (`shared/lib/use-debounced-autosave.ts`) behind it. |
 | `ActionMenu`            | `Menu` plus a `KeyboardKey` column and a final row pointing at the command palette — the menu says out loud that it is a short list of the frequent, not the whole set (ADR-030).                                                                                                                                                                  |
 | `CommandPalette`        | The other surface of that same action set: `Dialog` plus `Combobox` over a command registry.                                                                                                                                                                                                                                                       |
 | `Toolbar`               | Grouped controls above a list or editor.                                                                                                                                                                                                                                                                                                           | 
@@ -264,7 +292,7 @@ methodology rule.
 
 ## 5. Tier 2 — Layouts
 
-`shared/ui/layout/`. These know where things sit, never what they are. Worth
+`shared/ui/templates/`. These know where things sit, never what they are. Worth
 naming as its own tier because three different screens turn out to be the same
 shape, and discovering that after building all three is how a codebase gets a
 `BriefLayout` that the résumé studio quietly imports.
@@ -275,6 +303,7 @@ shape, and discovering that after building all three is how a codebase gets a
 | `SidebarNav`        | `AppShell`                                  | Built 2026-08-28, text-only. Renders as a horizontal scrollable row below `lg`, a vertical column from `lg` up — the 64px icon-collapsed role stays reserved for the day `Icon`'s API is decided. |
 | `TopBar`            | `AppShell`                                  | Built 2026-08-28: title plus a generic `actions` slot. Search, theme, density and account are not built yet — real call sites will supply them through `actions`.                          |
 | `PageFrame`         | Admin version screens (ADR-101)             | Built 2026-10-15. A side-column slot plus a content column with a large `h1`, a lead line and an `actions` slot; the `#main-content` skip-link target. `AppShell` is unchanged. |
+| `AuthLayout`        | Signed-out screens of both apps             | Built 2026-12-03: brand, optional badge, one card with the page `h1`, footer links.                                                                                             |
 | `ThreeColumnLayout` | **Brief, admin page editor, résumé studio** | The same shape three times: a source column, a working column, a live preview. The brief adds the hard constraint — three columns must fit a 17–24″ display with no scrolling.              |
 | `TwoPaneLayout`     | Contacts, media library                     | List beside detail.                                                                                                                                                                         |
 | `FocusLayout`       | Today in Focus mode                         | Deliberately sparse: one decision, the system's reasoning, two actions, and one quiet line for everything else. Its emptiness is the design, so it is a layout and not a narrow `AppShell`. |
@@ -425,7 +454,7 @@ each of these will otherwise be proposed roughly once a quarter.
 
 | Not building                             | Why                                                                                                                                                                                |
 |------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Modal` / `Dialog` for content           | §12.9 bans modal windows outright. Editing is in place, creation is a drawer. `AlertDialog` stays unused unless an irreversible destructive action appears that undo cannot cover. |
+| A modal window nobody approved           | §12.9 and ADR-102: the owner approves a modal window case by case. Otherwise editing is in place, creation is a drawer.                                                            |
 | Numbered `Pagination`                    | The API is cursor-paginated and cannot report a page count. `LoadMore` instead.                                                                                                    |
 | A generic `Box` with style props         | It is a hole in the token discipline shaped like convenience. `Stack`, `Row` and `Grid` cover the real cases and only accept scale values.                                         |
 | A second colour vocabulary on components | No `color` prop that takes a palette step. Components take a `tone`, which resolves to roles.                                                                                      |
@@ -505,6 +534,9 @@ deferred:
   `aria-hidden="true"`, matching "Decorative by default" above.
 
 None of this is decided. Revisit before `Icon` is actually implemented.
+
+Since then `Icon` was implemented with a `name` union over Lucide (`atoms/icon/README.md`); the text above is
+the earlier proposal.
 
 **Charts.** Hand-built SVG, decided. Three shapes are needed — funnel, weekly
 activity, rejection breakdown — and they must take their colours from status

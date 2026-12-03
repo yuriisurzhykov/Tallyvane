@@ -5,3 +5,4 @@ export { switchTokens } from "./switch";
 export { drawerTokens } from "./drawer";
 export { fileDropTokens } from "./file-drop";
 export { qrCodeTokens } from "./qr-code";
+export { tileTokens } from "./tile";

@@ -8,6 +8,10 @@ dialog is built now, not later (3); the session is checked on the server in the 
 address to return to waits in `sessionStorage` (5). Also from the owner: the local stand is the production
 compose file with a different `.env`, and the transport must not grow into one object that knows everything.
 
+The general rule "no modal windows" that this record relies on is replaced by
+[ADR-102](ADR-102-modal-windows-where-the-owner-approves-them.md). What this record decides about its own
+screens stands.
+
 ## Context
 
 ADR-064 deferred a typed client until a frontend called the API; with `/login`, `/welcome` and the console
