@@ -6,10 +6,8 @@ import kotlin.uuid.Uuid
 
 private val REQUIREMENT: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000a1")
 
-private fun coverage(
-    level: RequirementCoverageLevel,
-    answered: Boolean,
-) = RequirementCoverage(REQUIREMENT, RequirementCoveragePriority.Required, level, emptyList(), null, answered)
+private fun coverage(level: RequirementCoverageLevel, answered: Boolean) =
+    RequirementCoverage(REQUIREMENT, RequirementCoveragePriority.Required, level, emptyList(), null, answered)
 
 class RequirementCoverageSpec :
     StringSpec(
