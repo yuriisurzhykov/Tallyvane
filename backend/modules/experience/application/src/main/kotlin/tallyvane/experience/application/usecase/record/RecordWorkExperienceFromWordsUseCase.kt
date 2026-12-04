@@ -132,7 +132,7 @@ public interface RecordWorkExperienceFromWordsUseCase : UseCase {
         // of an answer.
         private fun preparedText(detail: MissingExperienceDetailKind): String = when (detail) {
             MissingExperienceDetailKind.Company -> "Which company was this at?"
-            MissingExperienceDetailKind.Period -> "When did you start there, and when did you finish?"
+            MissingExperienceDetailKind.Period -> "Which month and year did you start there, and when did you finish?"
             MissingExperienceDetailKind.PersonalContribution -> "What did you do yourself there?"
             MissingExperienceDetailKind.MeasurableOutcome -> "What changed as a result? Give numbers if you can."
         }

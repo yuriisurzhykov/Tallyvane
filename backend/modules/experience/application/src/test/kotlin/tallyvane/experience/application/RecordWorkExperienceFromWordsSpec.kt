@@ -178,7 +178,8 @@ class RecordWorkExperienceFromWordsSpec :
 
             val question = world.record(WORDS, answeringDetail = "period").recorded().followUpQuestion
 
-            world.extractor.requests.single().topic shouldBe "When did you start there, and when did you finish?"
+            world.extractor.requests.single().topic shouldBe
+                "Which month and year did you start there, and when did you finish?"
             question?.detail shouldBe "measurable_outcome"
         }
 
