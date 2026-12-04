@@ -3,22 +3,22 @@ import { addPreferredValue } from "./addPreferredValue";
 
 describe("addPreferredValue", () => {
     it("adds the value at the end of the list", () => {
-        expect(addPreferredValue(["Москва"], "Берлин")).toEqual(["Москва", "Берлин"]);
+        expect(addPreferredValue(["Seattle"], "Portland")).toEqual(["Seattle", "Portland"]);
     });
 
     it("removes the spaces around the typed value", () => {
-        expect(addPreferredValue(["Москва"], "  Берлин  ")).toEqual(["Москва", "Берлин"]);
+        expect(addPreferredValue(["Seattle"], "  Portland  ")).toEqual(["Seattle", "Portland"]);
     });
 
     it("does not change the list when the typed value is blank", () => {
-        const values = ["Москва"];
+        const values = ["Seattle"];
 
         expect(addPreferredValue(values, "   ")).toBe(values);
     });
 
     it("does not change the list when the value is already there in another letter case", () => {
-        const values = ["Москва"];
+        const values = ["Seattle"];
 
-        expect(addPreferredValue(values, "МОСКВА")).toBe(values);
+        expect(addPreferredValue(values, "SEATTLE")).toBe(values);
     });
 });

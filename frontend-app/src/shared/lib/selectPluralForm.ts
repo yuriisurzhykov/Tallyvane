@@ -1,22 +1,13 @@
 export interface PluralForms {
-    /** 1, 21, 31 */
+    /** 1 */
     readonly one: string;
-    /** 2–4, 22–24 */
-    readonly few: string;
-    /** 0, 5–20, 25–30 */
-    readonly many: string;
+    /** 0, 2, 3 and so on */
+    readonly other: string;
 }
 
-const RUSSIAN_PLURALS = new Intl.PluralRules("ru");
+const ENGLISH_PLURALS = new Intl.PluralRules("en-US");
 
-/** The form of a Russian noun that agrees with the number. */
+/** The form of an English noun that agrees with the number. */
 export function selectPluralForm(count: number, forms: PluralForms): string {
-    switch (RUSSIAN_PLURALS.select(count)) {
-        case "one":
-            return forms.one;
-        case "few":
-            return forms.few;
-        default:
-            return forms.many;
-    }
+    return ENGLISH_PLURALS.select(count) === "one" ? forms.one : forms.other;
 }

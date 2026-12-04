@@ -15,7 +15,7 @@ export function SignInJournalHeader() {
     const { state } = useServerResource(useCallback(() => new SecurityActivitySummaryApi(api).read(), [api]));
 
     const describeSummary = ({ notableCount, days }: SecurityActivitySummary) => {
-        const dayWord = selectPluralForm(days, { one: t("dayOne"), few: t("dayFew"), many: t("dayMany") });
+        const dayWord = selectPluralForm(days, { one: t("dayOne"), other: t("dayOther") });
         return notableCount === 0 ? t("nothingUnusual", { days, dayWord }) : t("somethingUnusual", { days, dayWord });
     };
 
