@@ -35,7 +35,7 @@ export function AuthLayout({ brand, badge, title, lead, children, footerLinks = 
         footerLinks.length > 0 ? (
             <Row gap="group-gap" className="justify-center">
                 {footerLinks.map((link) => (
-                    <Link key={link.href} href={link.href}>
+                    <Link key={link.href} href={link.href} className="text-small">
                         {link.label}
                     </Link>
                 ))}
