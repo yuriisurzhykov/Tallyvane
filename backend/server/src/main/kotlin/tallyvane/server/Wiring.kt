@@ -39,10 +39,17 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val journal = JournalWiring(platform)
 
+    private val resumeContacts = ResumeContactsWiring(platform)
+
     // The keyset that seals TOTP seeds also seals provider keys, under its own associated data.
     private val models = ModelsWiring(platform, identity.admins, configuration.signIn.totpKeyset)
 
-    private val product = ProductWiring(platform, configuration.model, models.records, listOf(identity.personalValues))
+    private val product = ProductWiring(
+        platform,
+        configuration.model,
+        models.records,
+        listOf(identity.personalValues, resumeContacts.personalValues),
+    )
 
     private val jobPreferences = JobPreferencesWiring(platform)
 
@@ -65,7 +72,11 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
      * event, an account being deleted, has no way to happen yet; the deletion that adds one takes this
      * from here (ADR-090).
      */
-    public val events: EventPublisher by lazy { EventBus(sessions.subscribers + jobPreferences.subscribers) }
+    public val events: EventPublisher by lazy {
+        EventBus(
+            sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers,
+        )
+    }
 
     /**
      * Everything mounted, in the shape `platform:http` guarantees.
@@ -84,7 +95,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                     token = ServiceToken(configuration.healthToken.revealed()),
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
-                models.routes + jobPreferences.routes,
+                models.routes + jobPreferences.routes + resumeContacts.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),
             ledger = platform.persistence.ledger,

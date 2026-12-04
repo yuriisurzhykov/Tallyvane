@@ -1095,6 +1095,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resume-contact-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The contact details for the résumé header
+         * @description Only the fields the person filled in are present. Nothing is suggested from them.
+         */
+        get: operations["showResumeContactDetails"];
+        /**
+         * Replace the contact details for the résumé header
+         * @description Replaces what was kept, as a whole. A field left out is kept empty. A refusal keeps nothing and names each
+         *     field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; any field (`too_long`) when it is
+         *     longer than 200 characters.
+         */
+        put: operations["saveResumeContactDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1230,6 +1256,19 @@ export interface components {
             salary_from_cents?: number;
             regions: string[];
             positions: string[];
+        };
+        ResumeContactDetails: {
+            /** @description The full name as it is written in a résumé header. */
+            name?: string;
+            /** @description A mail address; it must contain an @ sign. */
+            email?: string;
+            phone?: string;
+            city?: string;
+            address?: string;
+            /** @description A GitHub profile address or user name. */
+            github?: string;
+            /** @description A LinkedIn profile address. */
+            linkedin?: string;
         };
         Resume: {
             skills: string[];
@@ -2808,6 +2847,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobSearchPreferences"];
+                };
+            };
+            /** @description A field is refused. Nothing was kept. */
+            422: {
+                headers: {
+                    traceparent: components["headers"]["Traceparent"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showResumeContactDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact details as they are kept. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeContactDetails"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveResumeContactDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeContactDetails"];
+            };
+        };
+        responses: {
+            /** @description The contact details as they are kept now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeContactDetails"];
                 };
             };
             /** @description A field is refused. Nothing was kept. */

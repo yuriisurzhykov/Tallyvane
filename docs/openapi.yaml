@@ -70,6 +70,8 @@ tags:
     description: The goal, the one next step, the route and the résumé, chosen by rules from the stories (0 tokens).
   - name: jobpreferences
     description: The job a person is looking for, kept and shown. Nothing here suggests a vacancy.
+  - name: resumecontacts
+    description: The contact details a person puts in the header of their résumé. Never sent to the model.
 paths:
   /health:
     get:
@@ -1498,6 +1500,65 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /resume-contact-details:
+    get:
+      tags: [resumecontacts]
+      operationId: showResumeContactDetails
+      summary: The contact details for the résumé header
+      description: |
+        Only the fields the person filled in are present. Nothing is suggested from them.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The contact details as they are kept.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeContactDetails"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      tags: [resumecontacts]
+      operationId: saveResumeContactDetails
+      summary: Replace the contact details for the résumé header
+      description: |
+        Replaces what was kept, as a whole. A field left out is kept empty. A refusal keeps nothing and names each
+        field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; any field (`too_long`) when it is
+        longer than 200 characters.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResumeContactDetails"
+      responses:
+        "200":
+          description: The contact details as they are kept now.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeContactDetails"
+        "422":
+          description: A field is refused. Nothing was kept.
+          headers:
+            traceparent:
+              $ref: "#/components/headers/Traceparent"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   securitySchemes:
     attemptCookie:
@@ -1720,6 +1781,16 @@ components:
           description: The yearly salary wanted, in cents of a dollar. Absent when none was given.
         regions: {type: array, maxItems: 20, items: {type: string, maxLength: 100}}
         positions: {type: array, maxItems: 20, items: {type: string, maxLength: 100}}
+    ResumeContactDetails:
+      type: object
+      properties:
+        name: {type: string, maxLength: 200, description: "The full name as it is written in a résumé header."}
+        email: {type: string, maxLength: 200, description: "A mail address; it must contain an @ sign."}
+        phone: {type: string, maxLength: 200}
+        city: {type: string, maxLength: 200}
+        address: {type: string, maxLength: 200}
+        github: {type: string, maxLength: 200, description: "A GitHub profile address or user name."}
+        linkedin: {type: string, maxLength: 200, description: "A LinkedIn profile address."}
     Resume:
       type: object
       required: [roles, skills]

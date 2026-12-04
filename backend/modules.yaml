@@ -100,6 +100,12 @@ modules:
     layers: [domain, application, infrastructure, web]
     reads: [identity]
     publishes: []
+  # The contact details a person puts in the header of a résumé: name, mail, phone, city, address, GitHub and
+  # LinkedIn. Never sent to the model; the model layer hides them. Erased when an account is deleted.
+  resumecontacts:
+    layers: [contract, domain, application, infrastructure, web]
+    reads: [identity]
+    publishes: []
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.
   catalog:
