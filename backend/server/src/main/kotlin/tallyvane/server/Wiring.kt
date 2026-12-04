@@ -44,6 +44,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val product = ProductWiring(platform, configuration.model, models.records)
 
+    private val jobPreferences = JobPreferencesWiring(platform)
+
     private val surfaces = Surfaces(configuration.signIn.appOrigin, configuration.signIn.adminOrigin)
 
     private val authentication =
@@ -63,7 +65,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
      * event, an account being deleted, has no way to happen yet; the deletion that adds one takes this
      * from here (ADR-090).
      */
-    public val events: EventPublisher by lazy { EventBus(sessions.subscribers) }
+    public val events: EventPublisher by lazy { EventBus(sessions.subscribers + jobPreferences.subscribers) }
 
     /**
      * Everything mounted, in the shape `platform:http` guarantees.
@@ -82,7 +84,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                     token = ServiceToken(configuration.healthToken.revealed()),
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
-                models.routes,
+                models.routes + jobPreferences.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),
             ledger = platform.persistence.ledger,

@@ -91,6 +91,12 @@ modules:
     layers: [contract, domain, application, infrastructure, web]
     reads: [catalog]
     publishes: []
+  # What job a person is looking for: the salary they want in dollars a year, the regions and the positions. Only
+  # kept and shown; nothing here suggests a vacancy. It erases what it keeps when an account is deleted.
+  jobpreferences:
+    layers: [domain, application, infrastructure, web]
+    reads: [identity]
+    publishes: []
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.
   catalog:
