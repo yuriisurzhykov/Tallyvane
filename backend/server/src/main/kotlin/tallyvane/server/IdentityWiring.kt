@@ -7,6 +7,7 @@ import tallyvane.identity.contract.Admins
 import tallyvane.identity.infrastructure.IdentityStorageFactory
 import tallyvane.identity.web.IdentityRoutesFactory
 import tallyvane.platform.http.RouteModule
+import tallyvane.platform.llm.masking.PersonalValuesProvider
 
 /**
  * `identity`, as its neighbours see it: the accounts it answers for, and the routes through which a
@@ -20,6 +21,13 @@ public class IdentityWiring(private val platform: PlatformWiring) {
     }
 
     public val accounts: Accounts get() = directory
+
+    /**
+     * The personal values the model layer hides from the model when it asks about an account.
+     */
+    public val personalValues: PersonalValuesProvider by lazy {
+        IdentityStorageFactory().personalValues(platform.persistence.bookkeeping)
+    }
 
     /**
      * Who may administer (ADR-097).

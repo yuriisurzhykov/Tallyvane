@@ -42,7 +42,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
     // The keyset that seals TOTP seeds also seals provider keys, under its own associated data.
     private val models = ModelsWiring(platform, identity.admins, configuration.signIn.totpKeyset)
 
-    private val product = ProductWiring(platform, configuration.model, models.records)
+    private val product = ProductWiring(platform, configuration.model, models.records, listOf(identity.personalValues))
 
     private val jobPreferences = JobPreferencesWiring(platform)
 
