@@ -79,5 +79,26 @@
         "personalData": "Данные",
         "signOut": "Выйти из аккаунта",
         "signOutFailed": "Не удалось выйти. Попробуйте ещё раз."
+    },
+    "signedInDevices": {
+        "title": "Устройства",
+        "backToAccount": "Профиль",
+        "actionFailed": "Не удалось выйти. Попробуйте ещё раз.",
+        "currentDevice": "Сейчас",
+        "activeNow": "сейчас",
+        "signOut": "Выйти",
+        "signOutOthers": "Выйти на всех, кроме этого",
+        "confirmSignOut": "Выйти ещё на {count} {devices}?",
+        "deviceOne": "устройстве",
+        "deviceMany": "устройствах",
+        "confirmYes": "Выйти",
+        "confirmCancel": "Отмена"
+    },
+    "deviceLabel": {
+        "described": "{browser}, {system}",
+        "unknownDevice": "Неизвестное устройство",
+        "otherBrowser": "Другой браузер",
+        "unknownSystem": "неизвестная система",
+        "mobile": "телефон"
     }
 }
