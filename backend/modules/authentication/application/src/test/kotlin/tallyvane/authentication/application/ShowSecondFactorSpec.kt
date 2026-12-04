@@ -56,6 +56,19 @@ class ShowSecondFactorSpec :
                 }
             }
 
+            "turning TOTP on shows the ten codes given and the moment it was turned on" {
+                withAccount { harness, account ->
+                    val turnedOnAt = harness.clock.now()
+                    harness.enableTotp("sub-1")
+
+                    val summary = summaryOf(harness.showSecondFactor.show(account))!!
+
+                    summary.codesLeft shouldBe 10
+                    summary.codesTotal shouldBe 10
+                    summary.turnedOnAt shouldBe turnedOnAt
+                }
+            }
+
             "a person who set up again over a retired seed can still turn TOTP off" {
                 withAccount { harness, account ->
                     val setup = harness.enableTotp("sub-1")

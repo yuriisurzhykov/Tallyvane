@@ -1,5 +1,6 @@
 package tallyvane.authentication.application
 
+import tallyvane.authentication.domain.SecondFactorSummary
 import tallyvane.identity.contract.AccountId
 
 /**
@@ -9,9 +10,19 @@ internal fun shownAs(shown: SecondFactorShown): String = shown.reportTo(
     object : SecondFactorShown.Report<String> {
         override fun off(): String = "off"
 
-        override fun active(recoveryCodesLeft: Int): String = "active, $recoveryCodesLeft codes"
+        override fun active(summary: SecondFactorSummary): String = "active, ${summary.codesLeft} codes"
 
         override fun retired(recoveryCodesLeft: Int): String = "retired, $recoveryCodesLeft codes"
+    },
+)
+
+internal fun summaryOf(shown: SecondFactorShown): SecondFactorSummary? = shown.reportTo(
+    object : SecondFactorShown.Report<SecondFactorSummary?> {
+        override fun off(): SecondFactorSummary? = null
+
+        override fun active(summary: SecondFactorSummary): SecondFactorSummary = summary
+
+        override fun retired(recoveryCodesLeft: Int): SecondFactorSummary? = null
     },
 )
 

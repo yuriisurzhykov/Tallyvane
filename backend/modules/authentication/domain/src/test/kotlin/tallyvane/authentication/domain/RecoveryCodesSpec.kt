@@ -35,6 +35,11 @@ class RecoveryCodesSpec :
                 issued.remaining() shouldBe 10
             }
 
+            "a set counts every code it was issued with, spent or not" {
+                issued.total() shouldBe 10
+                issued.spentBy(digest(3)).total() shouldBe 10
+            }
+
             "spending a code uses it up, and only that one" {
                 val after = issued.spentBy(digest(3))
 

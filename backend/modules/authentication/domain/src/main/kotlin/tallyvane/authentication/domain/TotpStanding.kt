@@ -1,5 +1,7 @@
 package tallyvane.authentication.domain
 
+import kotlin.time.Instant
+
 /**
  * What a person has to say about their TOTP when they ask where it stands: off, working, or retired
  * (ADR-093).
@@ -21,11 +23,21 @@ public class TotpStanding(private val totp: TotpEnrollment?, private val codes: 
         val left = codes?.remaining() ?: 0
         return when {
             totp == null -> report.off()
-            totp.isActive() -> report.active(left)
+            totp.isActive() -> report.active(SecondFactorSummary(left, codes?.total() ?: 0, turnedOnAt(totp)))
             totp.isRetired() -> report.retired(left)
             codes != null -> report.retired(left)
             else -> report.off()
         }
+    }
+
+    /**
+     * When the enrolment's first code was accepted, read through [TotpEnrollment.writeTo] because the
+     * enrolment has no getter of its own; null when the moment was never kept.
+     */
+    private fun turnedOnAt(enrollment: TotpEnrollment): Instant? {
+        val told = mutableListOf<Instant?>()
+        enrollment.writeTo { _, _, _, confirmedAt -> told += confirmedAt }
+        return told.singleOrNull()
     }
 
     override fun toString(): String = "TotpStanding(totp=$totp, codes=$codes)"
@@ -40,9 +52,10 @@ public class TotpStanding(private val totp: TotpEnrollment?, private val codes: 
         public fun off(): T
 
         /**
-         * The seed works; [codesLeft] recovery codes are unspent.
+         * The seed works; [summary] tells how many recovery codes are unspent, how many were given, and when
+         * TOTP was turned on.
          */
-        public fun active(codesLeft: Int): T
+        public fun active(summary: SecondFactorSummary): T
 
         /**
          * The seed does not work, whether it was retired when a recovery code was spent or replaced by a

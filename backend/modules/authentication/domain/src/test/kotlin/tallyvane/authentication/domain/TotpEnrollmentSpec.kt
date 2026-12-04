@@ -19,7 +19,13 @@ private val IN_STEP_2 = Instant.fromEpochSeconds(75)
 
 private fun TotpEnrollment.told(): Triple<String, Standing, Long?> {
     val told = mutableListOf<Triple<String, Standing, Long?>>()
-    writeTo { seed, standing, last -> told += Triple(seed.revealed(), standing, last) }
+    writeTo { seed, standing, last, _ -> told += Triple(seed.revealed(), standing, last) }
+    return told.single()
+}
+
+private fun TotpEnrollment.confirmedAt(): Instant? {
+    val told = mutableListOf<Instant?>()
+    writeTo { _, _, _, confirmedAt -> told += confirmedAt }
     return told.single()
 }
 
@@ -59,6 +65,18 @@ class TotpEnrollmentSpec :
 
                 active.isActive() shouldBe true
                 active.told().third shouldBe 1L
+            }
+
+            "the moment of the first right code is kept, and a pending enrolment has none" {
+                TotpEnrollment.begin(ENTROPY).confirmedAt() shouldBe null
+                TotpEnrollment.begin(ENTROPY).active().confirmedAt() shouldBe IN_STEP_1
+            }
+
+            "a later code does not move the moment the enrolment was turned on" {
+                val later = TotpEnrollment.begin(ENTROPY).active().check(CODE_AT_STEP_2, IN_STEP_2)
+                    .reportTo(Accepting())
+
+                later.confirmedAt() shouldBe IN_STEP_1
             }
 
             "a wrong first code leaves it pending, as a code that is not six digits does" {
@@ -124,11 +142,20 @@ class TotpEnrollmentSpec :
                 val active = TotpEnrollment.begin(ENTROPY).active()
 
                 val restored = TotpEnrollment.restore { record ->
-                    active.writeTo { seed, standing, last -> record.kept(seed, standing, last) }
+                    active.writeTo { seed, standing, last, at -> record.kept(seed, standing, last, at) }
                 }
 
                 restored.told() shouldBe active.told()
+                restored.confirmedAt() shouldBe IN_STEP_1
                 restored.check(CODE_AT_STEP_2, IN_STEP_2).isAccepted() shouldBe true
+            }
+
+            "an active enrolment kept before the moment was kept has no date and is not given one" {
+                val seed = Secret("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
+
+                val restored = TotpEnrollment.restore { record -> record.kept(seed, Standing.Active, 1L, null) }
+
+                restored.confirmedAt() shouldBe null
             }
 
             "a replay no enrolment could have told is refused" {
@@ -137,14 +164,18 @@ class TotpEnrollmentSpec :
                 shouldThrow<IllegalStateException> { TotpEnrollment.restore { } }
                 shouldThrow<IllegalStateException> {
                     TotpEnrollment.restore { record ->
-                        record.kept(seed, Standing.Pending, null)
-                        record.kept(seed, Standing.Pending, null)
+                        record.kept(seed, Standing.Pending, null, null)
+                        record.kept(seed, Standing.Pending, null, null)
                     }
                 }
-                shouldThrow<IllegalStateException> { TotpEnrollment.restore { it.kept(seed, Standing.Pending, 4L) } }
-                shouldThrow<IllegalStateException> { TotpEnrollment.restore { it.kept(seed, Standing.Active, null) } }
                 shouldThrow<IllegalStateException> {
-                    TotpEnrollment.restore { it.kept(Secret("not base32 1"), Standing.Active, 4L) }
+                    TotpEnrollment.restore { it.kept(seed, Standing.Pending, 4L, null) }
+                }
+                shouldThrow<IllegalStateException> {
+                    TotpEnrollment.restore { it.kept(seed, Standing.Active, null, null) }
+                }
+                shouldThrow<IllegalStateException> {
+                    TotpEnrollment.restore { it.kept(Secret("not base32 1"), Standing.Active, 4L, null) }
                 }
             }
         },

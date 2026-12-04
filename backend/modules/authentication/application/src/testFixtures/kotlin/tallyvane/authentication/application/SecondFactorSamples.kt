@@ -17,7 +17,9 @@ internal val AT = Instant.parse("2026-10-03T09:00:00Z")
 
 internal fun TotpEnrollment.told(): List<String> {
     val told = mutableListOf<String>()
-    writeTo { seed, standing, last -> told += listOf(seed.revealed(), standing.name, last.toString()) }
+    writeTo { seed, standing, last, confirmedAt ->
+        told += listOf(seed.revealed(), standing.name, last.toString(), confirmedAt.toString())
+    }
     return told
 }
 
@@ -34,5 +36,13 @@ internal fun RecoveryCodes.told(): List<String> {
 internal fun digest(seed: Int) = Digest(byteArrayOf(seed.toByte(), 9), 1)
 
 internal fun activeAt(step: Long): TotpEnrollment = TotpEnrollment.restore { record ->
-    TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _ -> record.kept(seed, TotpEnrollment.Standing.Active, step) }
+    TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _, _ ->
+        record.kept(seed, TotpEnrollment.Standing.Active, step, null)
+    }
+}
+
+internal fun turnedOnAt(step: Long, at: Instant): TotpEnrollment = TotpEnrollment.restore { record ->
+    TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _, _ ->
+        record.kept(seed, TotpEnrollment.Standing.Active, step, at)
+    }
 }

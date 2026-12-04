@@ -1469,6 +1469,13 @@ export interface components {
             /** @enum {string} */
             standing: "off" | "active" | "retired";
             recovery_codes_remaining: number;
+            /**
+             * Format: date-time
+             * @description When TOTP was turned on. Only an active one says it, and not when it was not kept.
+             */
+            turned_on_at?: string;
+            /** @description How many recovery codes the set was given. Only an active one says it. */
+            recovery_codes_total?: number;
         };
         TotpStarted: {
             /** @description The seed in base32, to type into an authenticator app. Told once. */

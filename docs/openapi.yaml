@@ -2076,6 +2076,14 @@ components:
         recovery_codes_remaining:
           type: integer
           minimum: 0
+        turned_on_at:
+          type: string
+          format: date-time
+          description: When TOTP was turned on. Only an active one says it, and not when it was not kept.
+        recovery_codes_total:
+          type: integer
+          minimum: 0
+          description: How many recovery codes the set was given. Only an active one says it.
 
     TotpStarted:
       type: object
