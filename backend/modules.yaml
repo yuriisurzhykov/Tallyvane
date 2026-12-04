@@ -141,8 +141,8 @@ modules:
   # The resume for one vacancy, built from the facts and the contact details, edited by the person and frozen when the
   # application is sent. The domain and the ports of the application layer exist yet; later layers extend it.
   resume:
-    layers: [domain, application]
-    reads: [vacancies, experience, vacancymatching, resumecontacts, jobapplications]
+    layers: [domain, application, infrastructure]
+    reads: [identity, vacancies, experience, vacancymatching, resumecontacts, jobapplications]
     publishes: []
   # The memo for an interview about one application: what to say about the person and the company, what is still open
   # in the vacancy, and one question to ask. Only the domain layer exists yet: its points rest on known facts and

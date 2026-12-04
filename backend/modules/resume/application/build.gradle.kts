@@ -15,6 +15,8 @@ dependencies {
     api(projects.modules.vacancymatching.contract)
     api(projects.modules.resumecontacts.contract)
     api(projects.modules.jobapplications.contract)
+    // `api`: the account-deleted subscriber names the event of identity's contract.
+    api(projects.modules.identity.contract)
 
     testFixturesApi(projects.platform.kernel)
     testFixturesApi(projects.modules.resume.domain)

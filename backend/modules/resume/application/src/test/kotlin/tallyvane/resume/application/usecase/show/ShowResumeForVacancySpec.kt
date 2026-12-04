@@ -25,14 +25,14 @@ private val RESUME_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000e0")
 private val REQUEST = ShowResumeForVacancyRequest(ADA, VACANCY)
 private val NOTHING_WRITTEN = ResumeWritingOutcome.Written(emptyList())
 
-private fun committedCount(world: ResumeWorld): Int =
-    world.transactions.endings.count { it == TransactionRunnerFake.Ending.Committed }
-
 private suspend fun shownOf(world: ResumeWorld) =
     world.showUseCase().show(REQUEST).shouldBeInstanceOf<ShowResumeForVacancyOutcome.Shown>().screen
 
 class ShowResumeForVacancySpec :
     StringSpec({
+        fun committedCount(world: ResumeWorld): Int =
+            world.transactions.endings.count { it == TransactionRunnerFake.Ending.Committed }
+
         "shows the built resume with the quote and the moment of the fact behind each line" {
             val world = ResumeWorld()
             world.buildUseCase(scripted(listOf(KOTLIN_FACT) to "Built the billing service in Kotlin"))

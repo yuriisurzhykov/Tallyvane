@@ -35,6 +35,12 @@ public class ResumeScreenFlow {
         )
     }
 
+    /**
+     * The line [line] as the screen shows it, with its sources read from [experience].
+     */
+    public fun lineViewOf(line: ResumeLine, experience: WorkExperienceView): ResumeLineView =
+        lineOf(line, experience.facts.associateBy { it.id })
+
     private fun lineOf(line: ResumeLine, facts: Map<Uuid, ExperienceFactView>): ResumeLineView =
         ResumeLineView(line.id, line.text, line.style.key, sourcesOf(line, facts))
 
