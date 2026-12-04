@@ -2,6 +2,7 @@
 import { Input } from "frontend-shared/ui/input";
 import type { ResumeContactField } from "@/entities/resume-contact";
 import { useConsoleStringLookup } from "@/shared/i18n";
+import type { ContactFieldErrorKey } from "../model/selectContactFieldErrorKey";
 
 /** How the browser fills and checks each field, and the hint inside it. */
 const FIELD_LOOK = {
@@ -17,7 +18,7 @@ const FIELD_LOOK = {
 export interface ResumeContactInputProps {
     readonly field: ResumeContactField;
     readonly value: string;
-    readonly errorKey: "wrongEmail" | "tooLong" | null;
+    readonly errorKey: ContactFieldErrorKey | null;
     readonly onChange: (value: string) => void;
 }
 

@@ -59,6 +59,7 @@
         "save": "Save",
         "wrongEmail": "Check the email address",
         "tooLong": "Too long: 200 characters at most",
+        "phoneCannotBeRead": "This phone number cannot be read.",
         "privacyQuestion": "Where this data goes",
         "privacyTitle": "This data is never sent to a model",
         "privacyExplanation": "The name, email, phone, city, address and links on this screen are not sent to any model. We put them into your résumé ourselves.",
