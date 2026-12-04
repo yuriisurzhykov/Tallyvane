@@ -12,6 +12,12 @@ describe("getConsoleI18n", () => {
         expect(i18n.format.pluralForm(22, { one: "устройство", few: "устройства", many: "устройств", other: "устройства" })).toBe("устройства");
     });
 
+    it("inserts a variable value literally, without reading replacement patterns such as $$ and $&", () => {
+        const i18n = getConsoleI18n("en-US");
+
+        expect(i18n.strings("jobPreferences.removeValue", { value: "$$ and $&" })).toBe("Remove: $$ and $&");
+    });
+
     it("returns English strings and formatting for the English locale", () => {
         const i18n = getConsoleI18n("en-US");
 

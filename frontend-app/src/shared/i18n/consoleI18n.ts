@@ -50,7 +50,7 @@ export function getConsoleI18n(locale: ConsoleLocale): ConsoleI18n {
         if (message === undefined) throw new Error(`Unknown console string: ${ key }`);
         if (variables === undefined) return message;
         return Object.entries(variables).reduce(
-            (text, [name, value]) => text.replaceAll(`{${ name }}`, String(value)),
+            (text, [name, value]) => text.replaceAll(`{${ name }}`, () => String(value)),
             message,
         );
     };
