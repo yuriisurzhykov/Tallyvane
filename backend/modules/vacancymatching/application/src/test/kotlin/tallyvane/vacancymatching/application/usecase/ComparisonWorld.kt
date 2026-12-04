@@ -1,19 +1,30 @@
 package tallyvane.vacancymatching.application.usecase
 
 import tallyvane.experience.contract.model.ExperienceFactView
+import tallyvane.experience.contract.model.ExperienceRecordingDraftView
+import tallyvane.experience.contract.model.ExperienceRecordingRequestView
 import tallyvane.experience.contract.model.WorkExperienceView
 import tallyvane.experience.contract.model.WorkplaceView
 import tallyvane.platform.kernel.ClockFake
 import tallyvane.platform.kernel.TransactionRunnerFake
+import tallyvane.platform.kernel.UntrustedText
 import tallyvane.vacancies.contract.model.VacancyRequirementView
 import tallyvane.vacancies.contract.model.VacancyView
+import tallyvane.vacancymatching.application.command.MissingExperienceDeclarationCommandFake
+import tallyvane.vacancymatching.application.command.WorkExperienceRecordingCommandFake
+import tallyvane.vacancymatching.application.flow.ComparisonExperienceCommands
 import tallyvane.vacancymatching.application.flow.ComparisonSources
+import tallyvane.vacancymatching.application.model.evaluation.CoverageEvaluationOutcome
 import tallyvane.vacancymatching.application.model.reading.VacancyExperienceComparisonReading
 import tallyvane.vacancymatching.application.port.evaluation.RequirementCoverageEvaluator
+import tallyvane.vacancymatching.application.port.evaluation.RequirementCoverageEvaluatorFake
 import tallyvane.vacancymatching.application.port.storage.VacancyExperienceComparisonRepositoryFake
 import tallyvane.vacancymatching.application.query.VacancyQueryFake
 import tallyvane.vacancymatching.application.query.WorkExperienceQueryFake
+import tallyvane.vacancymatching.application.usecase.answer.AnswerUncoveredRequirementQuestionUseCase
+import tallyvane.vacancymatching.application.usecase.compare.CompareVacancyWithExperienceRequest
 import tallyvane.vacancymatching.application.usecase.compare.CompareVacancyWithExperienceUseCase
+import tallyvane.vacancymatching.application.usecase.decline.DeclineUncoveredRequirementQuestionUseCase
 import tallyvane.vacancymatching.application.usecase.show.ShowVacancyComparisonUseCase
 import tallyvane.vacancymatching.domain.coverage.ProposedRequirementCoverage
 import tallyvane.vacancymatching.domain.coverage.RequirementCoverage
@@ -29,7 +40,13 @@ class ComparisonWorld {
     val experienceQuery = WorkExperienceQueryFake()
     val comparisonRepository = VacancyExperienceComparisonRepositoryFake()
     val transactions = TransactionRunnerFake()
+    val declarations = MissingExperienceDeclarationCommandFake(experienceQuery, comparisonRepository)
     private val sources = ComparisonSources(vacancyQuery, experienceQuery, comparisonRepository)
+
+    /**
+     * The recording command of the last use case made by [answerWith] or [declineUseCase].
+     */
+    lateinit var recording: WorkExperienceRecordingCommandFake
 
     fun compareWith(evaluator: RequirementCoverageEvaluator): CompareVacancyWithExperienceUseCase =
         CompareVacancyWithExperienceUseCase.CompareVacancyWithExperience(
@@ -43,6 +60,50 @@ class ComparisonWorld {
         sources,
         transactions,
     )
+
+    fun answerWith(
+        evaluator: RequirementCoverageEvaluator,
+        draft: ExperienceRecordingDraftView,
+    ): AnswerUncoveredRequirementQuestionUseCase {
+        recording = WorkExperienceRecordingCommandFake(draft, experienceQuery, comparisonRepository)
+        return AnswerUncoveredRequirementQuestionUseCase.AnswerUncoveredRequirementQuestion(
+            sources,
+            evaluator,
+            ComparisonExperienceCommands(recording, declarations),
+            transactions,
+            ClockFake(NOW),
+        )
+    }
+
+    fun declineUseCase(): DeclineUncoveredRequirementQuestionUseCase {
+        recording = WorkExperienceRecordingCommandFake(draft(), experienceQuery, comparisonRepository)
+        return DeclineUncoveredRequirementQuestionUseCase.DeclineUncoveredRequirementQuestion(
+            sources,
+            ComparisonExperienceCommands(recording, declarations),
+            transactions,
+            ClockFake(NOW),
+        )
+    }
+
+    /**
+     * Keeps ADA's vacancy and one fact about Kotlin, and compares them. Kotlin is present, Kafka and Docker missing.
+     */
+    suspend fun comparedWithKotlinOnly(): ComparisonWorld {
+        keepVacancy(ADA)
+        keepExperience(ADA, experience(listOf(fact(KOTLIN_FACT_ID, listOf("kotlin"))), revision = 1L))
+        compareWith(
+            RequirementCoverageEvaluatorFake(
+                CoverageEvaluationOutcome.Evaluated(
+                    listOf(
+                        proposal(KOTLIN_REQUIREMENT_ID, RequirementCoverageLevel.Present, listOf(KOTLIN_FACT_ID)),
+                        proposal(KAFKA_REQUIREMENT_ID, RequirementCoverageLevel.Missing),
+                        proposal(DOCKER_REQUIREMENT_ID, RequirementCoverageLevel.Missing),
+                    ),
+                ),
+            ),
+        ).compare(CompareVacancyWithExperienceRequest(ADA, VACANCY))
+        return this
+    }
 
     fun commits(): Int = transactions.endings.count { it == TransactionRunnerFake.Ending.Committed }
 
@@ -68,13 +129,16 @@ class ComparisonWorld {
         val KAFKA_REQUIREMENT_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000c2")
         val DOCKER_REQUIREMENT_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000c3")
         val YEARS_REQUIREMENT_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000c4")
+        val UNKNOWN_REQUIREMENT_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000c9")
         val KOTLIN_FACT_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000f1")
         val KAFKA_FACT_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000f2")
         val WORKPLACE_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000e1")
+        val ENTRY_ID: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000d1")
         val NOW: Instant = Instant.parse("2026-12-04T09:00:00Z")
         const val COMPANY = "Acme"
         const val POSITION = "Backend engineer"
         const val KOTLIN_QUOTE = "I wrote Kotlin services"
+        const val WORDS = "I ran Kafka at Acme"
 
         val REQUIREMENTS: List<VacancyRequirementView> = listOf(
             VacancyRequirementView(
@@ -131,5 +195,27 @@ class ComparisonWorld {
             level: RequirementCoverageLevel,
             facts: List<Uuid> = emptyList(),
         ): ProposedRequirementCoverage = ProposedRequirementCoverage(requirementId, level, facts, null)
+
+        /**
+         * What the words of an answer held: the [facts] and [workplaces] heard, and the [status] the model answered.
+         */
+        fun draft(
+            facts: List<ExperienceFactView> = emptyList(),
+            workplaces: List<WorkplaceView> = emptyList(),
+            status: String = "heard",
+            entryId: Uuid = ENTRY_ID,
+        ): ExperienceRecordingDraftView = ExperienceRecordingDraftView(
+            ExperienceRecordingRequestView(
+                ADA,
+                checkNotNull(UntrustedText.of(WORDS)),
+                "requirement_answer",
+                null,
+                null,
+            ),
+            entryId,
+            facts,
+            workplaces,
+            status,
+        )
     }
 }

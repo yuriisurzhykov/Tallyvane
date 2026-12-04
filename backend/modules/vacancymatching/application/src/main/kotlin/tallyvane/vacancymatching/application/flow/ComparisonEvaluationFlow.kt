@@ -86,7 +86,10 @@ public class ComparisonEvaluationFlow(clock: Clock) {
     private fun previousCoveragesOf(basis: ComparisonBasis): List<RequirementCoverage> =
         basis.previous?.let { VacancyExperienceComparisonReading.of(it).coverages }.orEmpty()
 
-    private fun requirementOf(requirement: VacancyRequirementView): RequirementToCover = RequirementToCover(
+    /**
+     * [requirement] of a vacancy as the comparison needs it, with its priority read by name.
+     */
+    public fun requirementOf(requirement: VacancyRequirementView): RequirementToCover = RequirementToCover(
         requirement.id,
         requirement.phrase,
         requirement.summary,
