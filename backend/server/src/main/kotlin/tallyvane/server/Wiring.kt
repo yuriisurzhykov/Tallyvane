@@ -1,5 +1,6 @@
 package tallyvane.server
 
+import tallyvane.catalog.infrastructure.CatalogFactory
 import tallyvane.platform.events.EventBus
 import tallyvane.platform.events.EventPublisher
 import tallyvane.platform.health.HealthRoutes
@@ -56,6 +57,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val jobPreferences = JobPreferencesWiring(platform)
 
+    private val vacancies = VacanciesWiring(platform, product.gateway, CatalogFactory().catalog(), { events })
+
     private val surfaces = Surfaces(configuration.signIn.appOrigin, configuration.signIn.adminOrigin)
 
     private val authentication =
@@ -77,7 +80,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
      */
     public val events: EventPublisher by lazy {
         EventBus(
-            sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers,
+            sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers + vacancies.subscribers,
         )
     }
 
@@ -98,7 +101,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                     token = ServiceToken(configuration.healthToken.revealed()),
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
-                models.routes + jobPreferences.routes + resumeContacts.routes +
+                models.routes + jobPreferences.routes + resumeContacts.routes + vacancies.routes +
                 speechRecognition.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),

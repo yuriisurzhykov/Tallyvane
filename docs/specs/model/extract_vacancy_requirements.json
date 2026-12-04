@@ -1,0 +1,49 @@
+{
+  "spec": "extract_vacancy_requirements@1",
+  "tier": "fast",
+  "endpoint": "POST /vacancies (a link or text is saved), POST /vacancy-requirement-extractions/{vacancy}",
+  "purpose": "Read the employer and the requirements a vacancy text asks for. The model translates and quotes; the backend keeps only the quotes that are exact fragments of the text.",
+  "prompt": "backend/modules/vacancies/infrastructure/src/main/resources/prompts/extract_vacancy_requirements.txt",
+  "input_schema": {
+    "type": "object",
+    "required": ["text", "skills"],
+    "properties": {
+      "text": {"type": "string", "maxLength": 20000, "description": "The vacancy text, sent as a JSON string so it stays data."},
+      "skills": {"type": "array", "items": {"type": "string"}, "description": "Catalog skill slugs the model may credit."}
+    }
+  },
+  "input_example": {
+    "text": "Backend engineer. We use Kotlin daily and Postgres.",
+    "skills": ["architecture", "kotlin", "mentoring"]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["requirements"],
+    "properties": {
+      "company": {"type": ["string", "null"]},
+      "position": {"type": ["string", "null"]},
+      "requirements": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "required": ["phrase", "summary", "priority", "skills"],
+          "properties": {
+            "phrase": {"type": "string", "description": "Copied exactly from the vacancy text."},
+            "summary": {"type": "string", "maxLength": 200},
+            "priority": {"type": "string", "enum": ["required", "nice_to_have"]},
+            "skills": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    }
+  },
+  "output_example": {
+    "company": null,
+    "position": "Backend engineer",
+    "requirements": [
+      {"phrase": "Kotlin daily", "summary": "Writes Kotlin every day.", "priority": "required", "skills": ["kotlin"]}
+    ]
+  },
+  "failure": "An answer that is not this JSON is unavailable, never guessed at."
+}
