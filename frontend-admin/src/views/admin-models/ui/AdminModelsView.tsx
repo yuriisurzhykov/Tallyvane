@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProblemError, useApi } from "frontend-shared/api";
+import { AsyncState } from "frontend-shared/ui/async-state";
 import { Button } from "frontend-shared/ui/button";
 import { Callout } from "frontend-shared/ui/callout";
 import { Stack } from "frontend-shared/ui/stack";
@@ -42,9 +43,16 @@ export function AdminModelsView() {
         }
     }, [failed]);
 
-    useEffect(() => {
+    const load = useCallback(() => {
         providers.screen().then(setScreen, () => { setProblem(failed); });
     }, [providers, failed]);
+
+    useEffect(load, [load]);
+
+    const retry = () => {
+        setProblem(undefined);
+        load();
+    };
 
     const save = (sent: ModelProviderSent) => {
         if (editing !== undefined) void run(() => providers.save(editing.id, sent));
@@ -58,7 +66,7 @@ export function AdminModelsView() {
             action={<Button tone="primary" size="sm" onClick={() => { setEditing({ id: crypto.randomUUID() }); }}>{t("add")}</Button>}
         >
             <Stack gap="section-gap" className="max-w-(--layout-column-wide-max-width)">
-                {problem !== undefined ? <Callout tone="danger">{problem}</Callout> : null}
+                {problem !== undefined && screen !== undefined ? <Callout tone="danger">{problem}</Callout> : null}
                 {editing !== undefined ? (
                     <ProviderForm
                         key={editing.id}
@@ -69,12 +77,22 @@ export function AdminModelsView() {
                         onCancel={() => { setEditing(undefined); }}
                     />
                 ) : null}
-                <ProviderCards
-                    providers={screen?.providers ?? []}
-                    onEdit={(provider) => { setEditing({ id: provider.id, provider }); }}
-                    onChoose={(provider) => void run(() => providers.choose(provider.id))}
-                />
-                <CostTable costs={screen?.costs ?? []} />
+                <AsyncState
+                    status={screen !== undefined ? "ready" : problem !== undefined ? "error" : "loading"}
+                    loadingLabel={t("loading")}
+                    errorMessage={problem ?? failed}
+                    retryLabel={t("tryAgain")}
+                    onRetry={retry}
+                >
+                    <Stack gap="section-gap">
+                        <ProviderCards
+                            providers={screen?.providers ?? []}
+                            onEdit={(provider) => { setEditing({ id: provider.id, provider }); }}
+                            onChoose={(provider) => void run(() => providers.choose(provider.id))}
+                        />
+                        <CostTable costs={screen?.costs ?? []} />
+                    </Stack>
+                </AsyncState>
             </Stack>
         </AdminShell>
     );

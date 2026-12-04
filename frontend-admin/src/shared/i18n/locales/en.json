@@ -312,6 +312,8 @@
         "use": "Use",
         "edit": "Change",
         "costTitle": "Last 30 days",
+        "loading": "Loading providers…",
+        "tryAgain": "Try again",
         "noCalls": "No model calls yet.",
         "failed": "That didn't work. Try again.",
         "noneTitle": "No provider in use",

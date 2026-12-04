@@ -1,9 +1,9 @@
 import { Heading } from "frontend-shared/ui/heading";
+import { List } from "frontend-shared/ui/list";
+import { ListItem } from "frontend-shared/ui/list-item";
 import { Numeric } from "frontend-shared/ui/numeric";
 import { Row } from "frontend-shared/ui/row";
-import { Separator } from "frontend-shared/ui/separator";
 import { Stack } from "frontend-shared/ui/stack";
-import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import type { ModelsScreen } from "@/entities/model-provider";
 import { useStrings } from "@/shared/i18n";
@@ -22,24 +22,26 @@ export function CostTable({ costs }: { readonly costs: ModelsScreen["costs"] }) 
                 <Numeric>{`$${total.toFixed(4)}`}</Numeric>
             </Row>
             {costs.length === 0 ? <Text variant="body" color="secondary">{t("noCalls")}</Text> : (
-                <Surface variant="elevated">
-                    {costs.map((line, index) => (
-                        <Stack key={`${line.provider}|${line.model}|${line.spec}`} gap="stack">
-                            {index > 0 ? <Separator /> : null}
-                            <Row gap="stack" className="justify-between px-group-gap pb-stack first:pt-stack">
-                                <Stack gap="inline-tight">
-                                    <Text variant="bodyStrong">{`${line.provider} · ${line.model}`}</Text>
-                                    <Text variant="small" color="secondary">{line.spec}</Text>
-                                </Stack>
-                                <Stack gap="inline-tight">
-                                    <Numeric>{`$${line.dollars.toFixed(4)}`}</Numeric>
-                                    <Text variant="small" color="secondary">{t("callsLine", { calls: line.calls, remembered: line.remembered })}</Text>
-                                    <Text variant="small" color="secondary">{t("tokensLine", { tokensIn: line.tokensIn, tokensOut: line.tokensOut })}</Text>
-                                </Stack>
-                            </Row>
-                        </Stack>
+                <List label={t("costTitle")}>
+                    {costs.map((line) => (
+                        <ListItem
+                            key={`${line.provider}|${line.model}|${line.spec}`}
+                            content={
+                                <Row gap="stack" className="justify-between">
+                                    <Stack gap="inline-tight">
+                                        <Text variant="bodyStrong">{`${line.provider} · ${line.model}`}</Text>
+                                        <Text variant="small" color="secondary">{line.spec}</Text>
+                                    </Stack>
+                                    <Stack gap="inline-tight">
+                                        <Numeric>{`$${line.dollars.toFixed(4)}`}</Numeric>
+                                        <Text variant="small" color="secondary">{t("callsLine", { calls: line.calls, remembered: line.remembered })}</Text>
+                                        <Text variant="small" color="secondary">{t("tokensLine", { tokensIn: line.tokensIn, tokensOut: line.tokensOut })}</Text>
+                                    </Stack>
+                                </Row>
+                            }
+                        />
                     ))}
-                </Surface>
+                </List>
             )}
         </Stack>
     );

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { AsyncState, type AsyncStatus } from "frontend-shared/ui/async-state";
 import { Button } from "frontend-shared/ui/button";
 import { Callout } from "frontend-shared/ui/callout";
 import { EmptyState } from "frontend-shared/ui/empty-state";
@@ -8,7 +9,6 @@ import { Row } from "frontend-shared/ui/row";
 import { Skeleton } from "frontend-shared/ui/skeleton";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
-import { VisuallyHidden } from "frontend-shared/ui/visually-hidden";
 import type { Activation, Harmless } from "@/features/activate-version";
 import type { Diff } from "@/shared/diff";
 import { useStrings } from "@/shared/i18n";
@@ -36,39 +36,55 @@ export function VersionHistory<Version extends Listed, Consequences extends Harm
     const t = useStrings("history");
     const { state, refresh } = props;
 
-    if (state.status === "loading") {
-        return (
-            <Stack gap="group-gap">
-                <VisuallyHidden>{t("loading")}</VisuallyHidden>
+    return (
+        <AsyncState
+            status={statusOf(state)}
+            loadingLabel={t("loading")}
+            placeholder={<Placeholder />}
+            errorMessage={t("loadFailed")}
+            retryLabel={t("tryAgain")}
+            onRetry={refresh}
+            empty={
                 <Surface variant="elevated" className="p-group-gap">
-                    <Stack gap="stack">
-                        <Skeleton />
-                        <Skeleton />
-                        <Skeleton />
-                    </Stack>
+                    <EmptyState title={t("empty")} description={t("emptyLead")} />
                 </Surface>
-                <Surface variant="elevated" className="p-group-gap">
-                    <Stack gap="stack">
-                        <Skeleton />
-                        <Skeleton />
-                    </Stack>
-                </Surface>
-            </Stack>
-        );
+            }
+        >
+            {state.status === "ready" ? <Kept {...props} versions={state.value} stale={state.stale} /> : null}
+        </AsyncState>
+    );
+}
+
+function statusOf(state: Loaded<readonly unknown[]>): AsyncStatus {
+    switch (state.status) {
+        case "loading":
+            return "loading";
+        case "failed":
+            return "error";
+        case "ready":
+            return state.value.length === 0 ? "empty" : "ready";
     }
-    if (state.status === "failed") {
-        return (
+}
+
+/** The shape of what is coming: the version in force, then the others. */
+function Placeholder() {
+    return (
+        <Stack gap="group-gap">
             <Surface variant="elevated" className="p-group-gap">
                 <Stack gap="stack">
-                    <Callout tone="danger">{t("loadFailed")}</Callout>
-                    <Row gap="inline">
-                        <Button tone="neutral" size="sm" onClick={refresh}>{t("tryAgain")}</Button>
-                    </Row>
+                    <Skeleton />
+                    <Skeleton />
+                    <Skeleton />
                 </Stack>
             </Surface>
-        );
-    }
-    return <Kept {...props} versions={state.value} stale={state.stale} />;
+            <Surface variant="elevated" className="p-group-gap">
+                <Stack gap="stack">
+                    <Skeleton />
+                    <Skeleton />
+                </Stack>
+            </Surface>
+        </Stack>
+    );
 }
 
 interface KeptProps<Version extends Listed, Consequences extends Harmless> extends VersionHistoryProps<Version, Consequences> {
@@ -88,14 +104,6 @@ function Kept<Version extends Listed, Consequences extends Harmless>({
 }: KeptProps<Version, Consequences>) {
     const t = useStrings("history");
     const inForce = versions.find((version) => version.isInForce());
-
-    if (versions.length === 0) {
-        return (
-            <Surface variant="elevated" className="p-group-gap">
-                <EmptyState title={t("empty")} description={t("emptyLead")} />
-            </Surface>
-        );
-    }
 
     return (
         <Stack gap="group-gap">

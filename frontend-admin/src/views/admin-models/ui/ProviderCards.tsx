@@ -2,8 +2,9 @@ import { Badge } from "frontend-shared/ui/badge";
 import { Button } from "frontend-shared/ui/button";
 import { Heading } from "frontend-shared/ui/heading";
 import { KeyValueList } from "frontend-shared/ui/key-value-list";
+import { List } from "frontend-shared/ui/list";
+import { ListItem } from "frontend-shared/ui/list-item";
 import { Row } from "frontend-shared/ui/row";
-import { Separator } from "frontend-shared/ui/separator";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
@@ -75,23 +76,21 @@ function Others({ providers, onEdit, onChoose }: ProviderCardsProps) {
                 <Heading level={2} variant="title3">{t("others")}</Heading>
                 <Text variant="small" color="secondary">{t("othersLead")}</Text>
             </Stack>
-            <Surface variant="elevated">
-                {providers.map((provider, index) => (
-                    <Stack key={provider.id} gap="stack">
-                        {index > 0 ? <Separator /> : null}
-                        <Row gap="stack" className="justify-between px-group-gap pb-stack first:pt-stack">
-                            <Stack gap="inline-tight">
-                                <Text variant="bodyStrong">{provider.name}</Text>
-                                <Text variant="small" color="secondary">{t("modelsShort", { fast: provider.fast, careful: provider.careful })}</Text>
-                            </Stack>
-                            <Row gap="inline">
+            <List label={t("others")}>
+                {providers.map((provider) => (
+                    <ListItem
+                        key={provider.id}
+                        title={provider.name}
+                        subtitle={t("modelsShort", { fast: provider.fast, careful: provider.careful })}
+                        actions={
+                            <>
                                 <Button tone="neutral" size="sm" onClick={() => { onChoose(provider); }}>{t("use")}</Button>
                                 <Button tone="ghost" size="sm" onClick={() => { onEdit(provider); }}>{t("edit")}</Button>
-                            </Row>
-                        </Row>
-                    </Stack>
+                            </>
+                        }
+                    />
                 ))}
-            </Surface>
+            </List>
         </Stack>
     );
 }
