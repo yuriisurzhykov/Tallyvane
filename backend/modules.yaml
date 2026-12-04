@@ -132,10 +132,11 @@ modules:
     reads: [identity, vacancies]
     publishes: [JobApplicationSentEvent, JobApplicationReturnedToNotSentEvent]
   # The fit between a vacancy and a person's experience: each requirement is covered, partly, not at all, or never
-  # had, and the open required ones are asked one by one. Only contract and domain exist yet; later layers extend it.
+  # had, and the open required ones are asked one by one. Only contract, domain and application exist yet; later layers
+  # extend it.
   vacancymatching:
-    layers: [contract, domain]
-    reads: []
+    layers: [contract, domain, application]
+    reads: [identity, vacancies, experience]
     publishes: []
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.

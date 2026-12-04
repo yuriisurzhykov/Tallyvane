@@ -43,10 +43,18 @@ public class VacancyExperienceComparison private constructor(
     public fun recomparedWith(
         fresh: List<RequirementCoverage>,
         newStamp: ComparisonStamp,
-    ): VacancyExperienceComparison {
-        val merged = fresh.fold(coverages) { current, incoming -> mergedWith(current, incoming) }
-        return VacancyExperienceComparison(key, newStamp, false, merged)
-    }
+    ): VacancyExperienceComparison = VacancyExperienceComparison(key, newStamp, false, mergedAll(fresh))
+
+    /**
+     * This comparison with [fresh] coverages merged in by the rules of [recomparedWith], but with the outdated rule of
+     * [answering]: an outdated comparison stays outdated and keeps its old stamp, and a fresh one takes [newStamp].
+     */
+    public fun reassessing(fresh: List<RequirementCoverage>, newStamp: ComparisonStamp): VacancyExperienceComparison =
+        if (outdated) {
+            VacancyExperienceComparison(key, stamp, true, mergedAll(fresh))
+        } else {
+            recomparedWith(fresh, newStamp)
+        }
 
     /**
      * This comparison with [coverage] recorded as the answer of the person, or null when the requirement is unknown.
@@ -107,6 +115,9 @@ public class VacancyExperienceComparison private constructor(
         val nextStamp = if (outdated) stamp else newStamp
         return VacancyExperienceComparison(key, nextStamp, outdated, changed)
     }
+
+    private fun mergedAll(fresh: List<RequirementCoverage>): List<RequirementCoverage> =
+        fresh.fold(coverages) { current, incoming -> mergedWith(current, incoming) }
 
     private fun mergedWith(
         current: List<RequirementCoverage>,

@@ -158,6 +158,41 @@ class VacancyExperienceComparisonSpec :
                 answered.coverageOf(FIRST).shouldNotBeNull().answered shouldBe true
             }
 
+            "reassessing an outdated comparison stays outdated and keeps its old stamp" {
+                val outdated = comparisonWith(coverage(FIRST)).markedOutdated()
+
+                val reassessed = outdated.reassessing(
+                    listOf(coverage(FIRST, RequirementCoverageLevel.Partial, facts = listOf(KNOWN_FACT))),
+                    NEW_STAMP,
+                )
+
+                reassessed.isOutdated() shouldBe true
+                stampOf(reassessed) shouldBe OLD_STAMP
+                coveragesOf(reassessed).single().level shouldBe RequirementCoverageLevel.Partial
+            }
+
+            "reassessing a fresh comparison takes the new stamp and merges like recomparing" {
+                val comparison = comparisonWith(coverage(FIRST), coverage(SECOND))
+                val fresh = listOf(coverage(SECOND, RequirementCoverageLevel.Partial, facts = listOf(KNOWN_FACT)))
+
+                val reassessed = comparison.reassessing(fresh, NEW_STAMP)
+
+                reassessed.isOutdated() shouldBe false
+                stampOf(reassessed) shouldBe NEW_STAMP
+                reassessed shouldBe comparison.recomparedWith(fresh, NEW_STAMP)
+            }
+
+            "reassessing an outdated comparison keeps the answer the person gave" {
+                val answered = comparisonWith(
+                    coverage(FIRST, RequirementCoverageLevel.Partial, facts = listOf(KNOWN_FACT), answered = true),
+                ).markedOutdated()
+
+                val reassessed = answered.reassessing(listOf(coverage(FIRST)), NEW_STAMP)
+
+                reassessed.coverageOf(FIRST).shouldNotBeNull().answered shouldBe true
+                reassessed.isOutdated() shouldBe true
+            }
+
             "answering with no facts keeps a never-had requirement never had, and answers it" {
                 val declined = comparisonWith(coverage(FIRST)).declining(FIRST, OLD_STAMP).shouldNotBeNull()
 
