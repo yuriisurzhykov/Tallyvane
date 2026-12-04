@@ -7,6 +7,10 @@ serialization = "1.11.0"
 # HTTP
 ktor = "3.5.2"
 
+# The client that fetches a web page a person names. Only platform:webpage names it. Its DNS and redirect
+# hooks carry the SSRF guard, so the version is pinned here rather than taken from a transitive dependency.
+okhttp = "5.5.1"
+
 # Static analysis
 detekt = "2.0.0-alpha.6"
 ktlint = "14.2.0"
@@ -78,6 +82,12 @@ ktor-server-call-logging = { group = "io.ktor", name = "ktor-server-call-logging
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
 ktor-client-cio = { group = "io.ktor", name = "ktor-client-cio", version.ref = "ktor" }
 ktor-server-test-host = { group = "io.ktor", name = "ktor-server-test-host", version.ref = "ktor" }
+
+# OkHttp. See the `okhttp` version comment above.
+# -okhttp:      the client platform:webpage wraps.
+# -okhttp-tls:  test-only certificates, so the TLS name check can be exercised against a local server.
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+okhttp-tls = { group = "com.squareup.okhttp3", name = "okhttp-tls", version.ref = "okhttp" }
 
 # Kotest
 kotest-runner-junit5 = { group = "io.kotest", name = "kotest-runner-junit5", version.ref = "kotest" }
