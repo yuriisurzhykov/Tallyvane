@@ -12,5 +12,23 @@
         "saveFailed": "Не удалось сохранить. Попробуйте ещё раз.",
         "downloadFailed": "Не удалось скачать файл. Попробуйте ещё раз.",
         "tryAgain": "Повторить"
+    },
+    "conversation": {
+        "messagesLabel": "Разговор",
+        "assistantAuthor": "Tallyvane",
+        "personAuthor": "Вы",
+        "assistantIsTyping": "Печатает",
+        "answerField": "Ваш ответ",
+        "sendAnswer": "Отправить",
+        "answerByVoice": "Ответить голосом",
+        "sendRecording": "Отправить запись",
+        "cancelRecording": "Отменить запись",
+        "recordingLevel": "Громкость записи",
+        "speechUnavailable": "Этот браузер не распознаёт речь. Напишите ответ.",
+        "microphoneRefused": "Нет доступа к микрофону. Разрешите его в браузере или напишите ответ.",
+        "nothingHeard": "Речь не распознана. Запишите ещё раз или напишите ответ.",
+        "wordsKeptForLater": "Слова сохранены, но разобрать их сейчас не получилось.",
+        "dailyLimitReached": "Слова сохранены. Разберём их, когда обновится дневной лимит.",
+        "sendFailed": "Не удалось отправить. Попробуйте ещё раз."
     }
 }
