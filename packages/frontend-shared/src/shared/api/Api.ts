@@ -26,6 +26,12 @@ type ResponseBody<Op> = SuccessResponse<Op> extends infer Success
         : undefined
     : never;
 
+/** What `get` gives for a path. */
+export type ApiGetAnswer<P extends PathsWith<"get">> = ResponseBody<Operation<P, "get">>;
+
+/** What `post` or `trigger` gives for a path. */
+export type ApiPostAnswer<P extends PathsWith<"post">> = ResponseBody<Operation<P, "post">>;
+
 type RequestBody<Op> = Op extends { requestBody: { content: { "application/json": infer Body } } } ? Body : never;
 
 export interface CallOptions {
@@ -34,7 +40,7 @@ export interface CallOptions {
 }
 
 /** The values of the `{name}` segments of a path, which the operation requires and no other operation takes. */
-type PathParams<Op> = Op extends { parameters: { path: infer Named } } ? Named : never;
+type PathParams<Op> = Op extends { parameters: { path: infer Named extends Params } } ? Named : never;
 
 /** What follows the path (and the body): the options, which must carry `params` for a path that has segments to fill. */
 type Options<Op> = [PathParams<Op>] extends [never]
@@ -42,10 +48,14 @@ type Options<Op> = [PathParams<Op>] extends [never]
     : [options: CallOptions & { readonly params: PathParams<Op> }];
 
 /** The query names the operation takes. An operation with none cannot be given a `query` at all. */
-type QueryParams<Op> = Op extends { parameters: { query?: infer Named } } ? NonNullable<Named> : never;
+type QueryParams<Op> = Op extends { parameters: { query?: infer Named extends Query } } ? NonNullable<Named> : never;
 
-/** What follows the path of a `GET`: a `query` only for an operation that has one, and it is optional because every parameter is. */
-type ReadOptions<Op> = [QueryParams<Op>] extends [never] ? [] : [options?: { readonly query?: QueryParams<Op> }];
+/** What follows the path of a `GET`: `params` for a path that has segments to fill, and a `query` only for an operation that has one. */
+type ReadOptions<Op> = [PathParams<Op>] extends [never]
+    ? [QueryParams<Op>] extends [never]
+        ? []
+        : [options?: { readonly query?: QueryParams<Op> }]
+    : [options: { readonly params: PathParams<Op>; readonly query?: QueryParams<Op> }];
 
 type Params = Readonly<Record<string, string>>;
 type Query = Readonly<Record<string, string | number | boolean | undefined>>;
@@ -78,17 +88,17 @@ export class Api {
     public post<P extends BodiedPostPaths>(
         path: P,
         body: RequestBody<Operation<P, "post">>,
-        options?: CallOptions,
+        ...options: Options<Operation<P, "post">>
     ): Promise<ResponseBody<Operation<P, "post">>> {
-        return this.call("POST", path, body, options);
+        return this.call("POST", path, body, options[0]);
     }
 
     /** A `POST` that carries no body: the request is the intention. */
     public trigger<P extends BodilessPostPaths>(
         path: P,
-        options?: CallOptions,
+        ...options: Options<Operation<P, "post">>
     ): Promise<ResponseBody<Operation<P, "post">>> {
-        return this.call("POST", path, undefined, options);
+        return this.call("POST", path, undefined, options[0]);
     }
 
     public put<P extends PathsWith<"put">>(
