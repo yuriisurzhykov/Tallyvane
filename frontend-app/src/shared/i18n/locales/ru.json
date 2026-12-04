@@ -100,5 +100,28 @@
         "otherBrowser": "Другой браузер",
         "unknownSystem": "неизвестная система",
         "mobile": "телефон"
+    },
+    "signInJournal": {
+        "title": "Журнал входов",
+        "backToAccount": "Профиль",
+        "nothingUnusual": "Ничего необычного за {days} {dayWord}",
+        "somethingUnusual": "Проверьте отмеченные события за {days} {dayWord}",
+        "dayOne": "день",
+        "dayFew": "дня",
+        "dayMany": "дней",
+        "noEntries": "Записей пока нет",
+        "showMore": "Показать ещё",
+        "moreFailed": "Не удалось показать следующие записи.",
+        "signedIn": "Вход через Google",
+        "totpTurnedOn": "Код из приложения включён",
+        "totpTurnedOff": "Код из приложения отключён",
+        "recoveryCodeSpent": "Вход с кодом восстановления",
+        "recoveryCodesReissued": "Выпущены новые коды восстановления",
+        "otherDevicesSignedOut": "Выход на всех других устройствах",
+        "guessingStopped": "Остановлен подбор кода",
+        "withCodesLeft": "{title}, осталось {count}",
+        "newDevice": "Новое устройство",
+        "securityChange": "Изменение защиты",
+        "stopped": "Остановлено"
     }
 }
