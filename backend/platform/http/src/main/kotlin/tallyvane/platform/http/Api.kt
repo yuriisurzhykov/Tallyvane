@@ -93,12 +93,7 @@ public class Api(
 
     private val repeats = Repeats(ledger)
 
-    init {
-        val repeated = routes.groupBy { module -> module.basePath }.filterValues { it.size > 1 }.keys
-        require(repeated.isEmpty()) {
-            "Two modules mounted at the same path would shadow each other silently: $repeated"
-        }
-    }
+    private val mounted = MountedRoutes(routes, surfaces)
 
     public fun install(application: Application) {
         application.install(ContentNegotiation) { json(ApiJson.format) }
@@ -215,19 +210,7 @@ public class Api(
 
     private fun mount(application: Application) {
         application.routing {
-            route(VERSIONED) {
-                routes.forEach { module ->
-                    route(module.basePath.value) {
-                        module.door?.let { door ->
-                            install(DoorOnly) {
-                                this.door = door
-                                this.surfaces = this@Api.surfaces
-                            }
-                        }
-                        module.install(this)
-                    }
-                }
-            }
+            route(VERSIONED) { mounted.mountUnder(this) }
         }
     }
 

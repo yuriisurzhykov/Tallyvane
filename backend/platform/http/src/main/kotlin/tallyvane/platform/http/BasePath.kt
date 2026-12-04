@@ -12,8 +12,9 @@ package tallyvane.platform.http
  * of it: `app` mounts every module under `/api/v1`, so a module that wrote the prefix itself
  * would land on `/api/v1/api/v1/jobs`.
  *
- * Uniqueness is not checked here — a value cannot see its siblings. `app` refuses to start on
- * a duplicate, the same way the health aggregator refuses two checks with one name.
+ * Uniqueness is not checked here — a value cannot see its siblings. Several modules may share one base
+ * path when they have the same access and door and no HTTP method is registered by two of them; `Api`
+ * refuses any other sharing when it is built or started, naming the base path and what clashed.
  */
 @JvmInline
 public value class BasePath(public val value: String) {
