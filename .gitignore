@@ -25,6 +25,8 @@ node_modules/
 .turbo/
 dist/
 coverage/
+# `coverage/` above means test coverage reports; a Kotlin package of that name is source code.
+!backend/**/src/**/coverage/
 *.tsbuildinfo
 .npm/
 .pnpm-store/
