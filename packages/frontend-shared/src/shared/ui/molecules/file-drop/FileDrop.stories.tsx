@@ -52,3 +52,7 @@ export const Small: Story<FileDropProps> = { args: { ...copy, size: "sm" } };
 export const SmallControlledFile: Story<FileDropProps> = { args: { ...copy, size: "sm", file: sampleFile } };
 
 export const SmallDisabled: Story<FileDropProps> = { args: { ...copy, size: "sm", disabled: true } };
+
+export const Pill: Story<FileDropProps> = { args: { ...copy, shape: "pill" } };
+
+export const PillControlledFile: Story<FileDropProps> = { args: { ...copy, shape: "pill", file: sampleFile } };

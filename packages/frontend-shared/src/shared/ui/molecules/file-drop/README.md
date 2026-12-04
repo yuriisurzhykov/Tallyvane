@@ -120,3 +120,8 @@ that hole is closed. Dependency inversion: the real interaction machinery this
 component *does* reuse (line-clamping the filename, the clear button's
 accessible name) comes from `Truncate`/`IconButton`, composed rather than
 reimplemented.
+
+## Pill shape
+
+2026-12-03. `shape="pill"` is for a pill-shaped parent: one 40px row, round ends and buttons, and no line around a
+chosen file. The dashed line stays while there is none, and the drag-over colour still shows on both.

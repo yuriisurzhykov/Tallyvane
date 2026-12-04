@@ -35,3 +35,9 @@ moved when the mode changes; a caller that wants the cursor in the field uses `f
 
 Every button the composer draws is an `IconButton`, which dims itself when disabled, so the send button adds no styling
 of its own.
+
+## Round buttons
+
+2026-12-03. Corners follow the pill (owner). Send, attach, voice and cancel are circles (`shape="round"`), and the
+file mode uses `FileDrop` with `shape="pill"`. Its dashed 16px box had read as a second frame set against the pill,
+and its 56px height made the file mode taller than the others.
