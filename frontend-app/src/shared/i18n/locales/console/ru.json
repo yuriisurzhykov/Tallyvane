@@ -194,6 +194,36 @@
         "russian": "Русский",
         "saveFailed": "Не удалось сохранить выбор языка. Попробуйте ещё раз."
     },
+    "workExperience": {
+        "title": "Мой опыт",
+        "nothingTold": "Вы ещё ничего не рассказали",
+        "withoutWorkplace": "Без места работы",
+        "unnamedWorkplace": "Место работы без названия",
+        "allWords": "Ваши слова целиком: {workplace}",
+        "quoted": "«{words}»",
+        "correctFact": "Поправить: {words}",
+        "workplace": "Место работы",
+        "project": "Проект",
+        "technology": "Технология",
+        "result": "Результат",
+        "mentoring": "Менторство",
+        "documentation": "Документация"
+    },
+    "experienceTelling": {
+        "dockLabel": "Добавить опыт",
+        "tellByVoice": "Рассказать",
+        "tellInWriting": "Написать"
+    },
+    "experienceQuestions": {
+        "lastJob": "Где вы работали в последний раз и что там делали?",
+        "addition": "Что добавить к опыту?",
+        "newAtWork": "Что нового на работе?",
+        "weekAchievement": "Что получилось на этой неделе?",
+        "difficulty": "С чем пришлось разбираться?",
+        "helpedSomeone": "Кому вы помогли в последнее время?",
+        "learned": "Чему новому научились?",
+        "correction": "Что в опыте пора поправить?"
+    },
     "dates": {
         "today": "сегодня",
         "yesterday": "вчера",

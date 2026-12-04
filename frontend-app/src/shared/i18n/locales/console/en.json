@@ -194,6 +194,36 @@
         "russian": "Russian",
         "saveFailed": "We couldn't save your language choice. Try again."
     },
+    "workExperience": {
+        "title": "My experience",
+        "nothingTold": "You haven't told us anything yet",
+        "withoutWorkplace": "No workplace",
+        "unnamedWorkplace": "Unnamed workplace",
+        "allWords": "All your words: {workplace}",
+        "quoted": "“{words}”",
+        "correctFact": "Correct: {words}",
+        "workplace": "Workplace",
+        "project": "Project",
+        "technology": "Technology",
+        "result": "Result",
+        "mentoring": "Mentoring",
+        "documentation": "Documentation"
+    },
+    "experienceTelling": {
+        "dockLabel": "Add experience",
+        "tellByVoice": "Tell",
+        "tellInWriting": "Write"
+    },
+    "experienceQuestions": {
+        "lastJob": "Where did you work last, and what did you do there?",
+        "addition": "What would you like to add to your experience?",
+        "newAtWork": "What's new at work?",
+        "weekAchievement": "What went well this week?",
+        "difficulty": "What did you have to figure out?",
+        "helpedSomeone": "Who have you helped lately?",
+        "learned": "What new things did you learn?",
+        "correction": "What in your experience needs correcting?"
+    },
     "dates": {
         "today": "today",
         "yesterday": "yesterday",
