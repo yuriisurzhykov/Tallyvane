@@ -39,6 +39,9 @@ anthropic = "3.3.0"
 # YAML
 snakeyaml = "2.4"
 
+# Apache POI: reads and writes DOCX. Only platform:worddocument names it.
+apachePoi = "6.0.0"
+
 # Logging
 slf4j = "2.0.18"
 logback = "1.6.3"
@@ -121,6 +124,9 @@ tink = { group = "com.google.crypto.tink", name = "tink", version.ref = "tink" }
 
 # SnakeYAML
 snakeyaml = { group = "org.yaml", name = "snakeyaml", version.ref = "snakeyaml" }
+
+# Apache POI. See the `apachePoi` version comment above.
+apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "apachePoi" }
 
 # slf4j.
 # -api:  the facade modules compile against.

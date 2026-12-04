@@ -46,6 +46,7 @@ platform:
   health:        { depends: [platform:kernel, platform:observability, platform:http, platform:idempotency] }
   mail:          { depends: [platform:kernel] }
   notification:  { depends: [platform:kernel] }
+  worddocument:  { depends: [platform:kernel] }
 
 # Modules that exist in the build today.
 modules:
