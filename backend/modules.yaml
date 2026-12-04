@@ -44,6 +44,7 @@ platform:
   # `app`, so the edges stay one-directional.
   # idempotency: tests only. The edge it is mounted on asks a ledger, and the spec uses the fake.
   health:        { depends: [platform:kernel, platform:observability, platform:http, platform:idempotency] }
+  mail:          { depends: [platform:kernel] }
 
 # Modules that exist in the build today.
 modules:
