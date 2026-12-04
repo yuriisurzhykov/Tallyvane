@@ -84,6 +84,10 @@ export class SecurityEntry {
         );
     }
 
+    public occurredAt(): Date {
+        return new Date(this.wire.occurred_at);
+    }
+
     private isFirstFromDevice(): boolean {
         return this.wire.kind === "signed_in" && this.wire.first_from_device;
     }

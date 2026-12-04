@@ -30,4 +30,14 @@ export class Standing {
     public codesLeft(): number {
         return this.wire.recovery_codes_remaining;
     }
+
+    /** When the authenticator in force was turned on, or `null` when the server does not know. */
+    public turnedOnAt(): Date | null {
+        return this.wire.turned_on_at === undefined ? null : new Date(this.wire.turned_on_at);
+    }
+
+    /** How many recovery codes were issued with the ones still left, or `null` when the server does not know. */
+    public codesIssued(): number | null {
+        return this.wire.recovery_codes_total ?? null;
+    }
 }

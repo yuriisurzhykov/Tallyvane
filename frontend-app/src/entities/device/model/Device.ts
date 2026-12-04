@@ -32,6 +32,16 @@ export class Device {
         return this.wire.current;
     }
 
+    /** A phone or a tablet, as the browser said about itself. */
+    public isMobile(): boolean {
+        return this.wire.mobile;
+    }
+
+    /** Where it was last seen, or `null` when the address told nothing. */
+    public city(): string | null {
+        return this.wire.city ?? null;
+    }
+
     /** What the person called it, or an empty text when they have not. */
     public givenName(): string {
         return this.wire.name ?? "";

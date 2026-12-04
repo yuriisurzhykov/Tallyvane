@@ -38,6 +38,26 @@ describe("Device.description", () => {
     });
 });
 
+describe("Device.isMobile", () => {
+    it("is true for a phone or a tablet", () => {
+        expect(device({ mobile: true }).isMobile()).toBe(true);
+    });
+
+    it("is false for a computer", () => {
+        expect(device().isMobile()).toBe(false);
+    });
+});
+
+describe("Device.city", () => {
+    it("is the city the sign-in came from", () => {
+        expect(device({ city: "Portland" }).city()).toBe("Portland");
+    });
+
+    it("is null when the address named no city", () => {
+        expect(device().city()).toBeNull();
+    });
+});
+
 describe("Device.givenName", () => {
     it("is what the person called it", () => {
         expect(device({ name: "Work laptop" }).givenName()).toBe("Work laptop");

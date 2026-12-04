@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useApi } from "frontend-shared/api";
 import { Button } from "frontend-shared/ui/button";
 import { Devices, type Device } from "@/entities/device";
-import { useStrings } from "@/shared/i18n";
+import { useConsoleStrings } from "@/shared/i18n";
 
 export interface SignOutDeviceButtonProps {
     readonly device: Device;
@@ -15,7 +15,7 @@ export interface SignOutDeviceButtonProps {
 
 /** Signs out on one device. On this one it is the same as signing out from the account menu: the person leaves. */
 export function SignOutDeviceButton({ device, onSignedOut, onFailed }: SignOutDeviceButtonProps) {
-    const t = useStrings("devices");
+    const t = useConsoleStrings("signedInDevices");
     const api = useApi();
     const [busy, setBusy] = useState(false);
 

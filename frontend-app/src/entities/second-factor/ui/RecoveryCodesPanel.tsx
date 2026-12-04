@@ -9,7 +9,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
-import { useStrings } from "@/shared/i18n";
+import { useConsoleStrings } from "@/shared/i18n";
 import type { RecoveryCodes } from "../model/RecoveryCodes";
 import { TextFile } from "../model/TextFile";
 
@@ -28,7 +28,7 @@ type Copy = "idle" | "copied" | "failed";
  * not in a log, and gone when the person leaves the page. The way on is blocked until they say they have them.
  */
 export function RecoveryCodesPanel({ codes, onSaved }: RecoveryCodesPanelProps) {
-    const t = useStrings("recoveryCodes");
+    const t = useConsoleStrings("recoveryCodes");
     const [copy, setCopy] = useState<Copy>("idle");
     const [saved, setSaved] = useState(false);
 
