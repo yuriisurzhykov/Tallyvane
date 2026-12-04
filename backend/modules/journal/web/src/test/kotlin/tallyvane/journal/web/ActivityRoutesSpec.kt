@@ -14,6 +14,7 @@ import tallyvane.journal.application.EntriesFake
 import tallyvane.journal.application.Journal
 import tallyvane.journal.application.SecurityNotifierFake
 import tallyvane.journal.application.ShowActivityUseCase
+import tallyvane.journal.application.ShowSecurityActivitySummaryUseCase
 import tallyvane.journal.contract.DeviceFacts
 import tallyvane.platform.http.APP_ORIGIN
 import tallyvane.platform.http.Api
@@ -33,11 +34,19 @@ private val AT = Instant.parse("2026-10-06T09:00:00Z")
 private val ADA = Uuid.parse("00000000-0000-7000-8000-000000000001")
 private val STRANGER = Uuid.parse("00000000-0000-7000-8000-000000000002")
 private val SESSION = Uuid.parse("00000000-0000-7000-8000-0000000000e1")
-private val CHROME = DeviceFacts("chrome", "windows", false, "Work laptop")
+private val CHROME = DeviceFacts("chrome", "windows", false, "Work laptop", "Seattle")
+private val CHROME_WITHOUT_CITY = DeviceFacts("chrome", "windows", false, "Work laptop", null)
 
 private fun api(callers: Callers, entries: EntriesFake): Api = Api(
     routes = listOf(
         JournalRoutesFactory().activity(ShowActivityUseCase.ShowActivity(entries, TransactionRunnerFake())),
+        JournalRoutesFactory().activitySummary(
+            ShowSecurityActivitySummaryUseCase.ShowSecurityActivitySummary(
+                entries,
+                TransactionRunnerFake(),
+                ClockFake(AT),
+            ),
+        ),
     ),
     failures = FailureTranslator.Chained(emptyList()),
     trace = TraceHeader(IdGeneratorFake()),
@@ -69,8 +78,57 @@ class ActivityRoutesSpec :
                         """{"kind":"recovery_code_spent","occurred_at":"$AT",""" +
                         """"first_from_device":false,"codes_left":7},""" +
                         """{"kind":"signed_in","occurred_at":"$AT","device":{"browser":"chrome",""" +
-                        """"platform":"windows","mobile":false,"name":"Work laptop"},""" +
+                        """"platform":"windows","mobile":false,"name":"Work laptop","city":"Seattle"},""" +
                         """"first_from_device":true}]}"""
+                }
+            }
+
+            "leaves the city out of a device the network named no city for" {
+                testApplication {
+                    val entries = EntriesFake()
+                    journalOver(entries).signedIn(AccountId(ADA), SESSION, CHROME_WITHOUT_CITY)
+                    application { api(Callers { Caller.Signed(ADA, SESSION) }, entries).install(this) }
+
+                    client.get("/api/v1/security-activity").bodyAsText() shouldNotContain "city"
+                }
+            }
+
+            "tells how many notable things happened in the last thirty days, and is never cached" {
+                testApplication {
+                    val entries = EntriesFake()
+                    journalOver(entries).apply {
+                        signedIn(AccountId(ADA), SESSION, CHROME)
+                        recoveryCodeSpent(AccountId(ADA), 7)
+                    }
+                    application { api(Callers { Caller.Signed(ADA, SESSION) }, entries).install(this) }
+
+                    val answer = client.get("/api/v1/security-activity-summary")
+
+                    answer.status shouldBe HttpStatusCode.OK
+                    answer.headers[HttpHeaders.CacheControl] shouldBe "no-store"
+                    answer.bodyAsText() shouldBe """{"notable_count":2,"days":30}"""
+                }
+            }
+
+            "counts only the signed-in person's own entries in the summary" {
+                testApplication {
+                    val entries = EntriesFake()
+                    journalOver(entries).recoveryCodeSpent(AccountId(STRANGER), 7)
+                    application { api(Callers { Caller.Signed(ADA, SESSION) }, entries).install(this) }
+
+                    client.get("/api/v1/security-activity-summary").bodyAsText() shouldBe
+                        """{"notable_count":0,"days":30}"""
+                }
+            }
+
+            "is closed to somebody who is not signed in to the summary either" {
+                testApplication {
+                    application { api(Callers.Anonymous(), EntriesFake()).install(this) }
+
+                    val answer = client.get("/api/v1/security-activity-summary")
+
+                    answer.status shouldBe HttpStatusCode.Unauthorized
+                    answer.bodyAsText() shouldContain "sign-in-required"
                 }
             }
 

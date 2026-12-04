@@ -35,6 +35,7 @@ internal class RestoredSessions(private val devices: StoredDevices, private val 
                 devices.platformFrom(head[SessionsTable.devicePlatform]),
                 head[SessionsTable.deviceMobile],
                 head[SessionsTable.deviceName],
+                head[SessionsTable.deviceCity],
             )
             rows.forEach { record.proved(factors.from(it[SessionFactorsTable.factor])) }
         }

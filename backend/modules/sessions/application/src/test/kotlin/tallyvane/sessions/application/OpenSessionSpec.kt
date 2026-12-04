@@ -8,6 +8,9 @@ import tallyvane.platform.kernel.Surface
 import tallyvane.sessions.domain.Lifetimes
 import kotlin.time.Duration
 
+private fun openRequest(attempt: Secret?, surface: Surface) =
+    OpenSessionRequest(attempt, Harness.CHROME_ON_WINDOWS, surface, null)
+
 class OpenSessionSpec :
     StringSpec(
         {
@@ -32,8 +35,8 @@ class OpenSessionSpec :
             "a sign-in that opens nothing tells the journal nothing" {
                 val harness = Harness()
 
-                harness.open.open(null, Harness.CHROME_ON_WINDOWS, Surface.App)
-                harness.open.open(Secret("attempt-nobody-completed"), Harness.CHROME_ON_WINDOWS, Surface.App)
+                harness.open.open(openRequest(null, Surface.App))
+                harness.open.open(openRequest(Secret("attempt-nobody-completed"), Surface.App))
 
                 harness.journal.told() shouldBe emptyList()
             }
@@ -42,7 +45,9 @@ class OpenSessionSpec :
                 val harness = Harness()
                 val attempt = harness.finishedSigningIn()
 
-                val session = harness.secretOf(harness.open.open(attempt, Harness.CHROME_ON_WINDOWS, Surface.App))
+                val session = harness.secretOf(
+                    harness.open.open(openRequest(attempt, Surface.App)),
+                )
 
                 session shouldNotBe attempt
                 harness.who(attempt) shouldBe "lapsed"
@@ -54,9 +59,7 @@ class OpenSessionSpec :
 
                 (
                     harness.open.open(
-                        harness.finishedSigningIn(),
-                        Harness.CHROME_ON_WINDOWS,
-                        Surface.App,
+                        openRequest(harness.finishedSigningIn(), Surface.App),
                     ) as Opened.Issued
                     ).writeTo {
                         _,
@@ -72,7 +75,8 @@ class OpenSessionSpec :
             "no cookie is nothing to open, and nothing is kept" {
                 val harness = Harness()
 
-                harness.open.open(null, Harness.CHROME_ON_WINDOWS, Surface.App) shouldBe Opened.Failed.NothingToOpen()
+                harness.open.open(openRequest(null, Surface.App)) shouldBe
+                    Opened.Failed.NothingToOpen()
 
                 harness.sessions.count() shouldBe 0
             }
@@ -80,7 +84,14 @@ class OpenSessionSpec :
             "a sign-in that is not complete is nothing to open, and nothing is kept" {
                 val harness = Harness()
 
-                harness.open.open(Secret("attempt-nobody-completed"), Harness.CHROME_ON_WINDOWS, Surface.App) shouldBe
+                harness.open.open(
+                    OpenSessionRequest(
+                        Secret("attempt-nobody-completed"),
+                        Harness.CHROME_ON_WINDOWS,
+                        Surface.App,
+                        null,
+                    ),
+                ) shouldBe
                     Opened.Failed.NothingToOpen()
 
                 harness.sessions.count() shouldBe 0
@@ -89,9 +100,9 @@ class OpenSessionSpec :
             "a sign-in is exchanged once" {
                 val harness = Harness()
                 val attempt = harness.finishedSigningIn()
-                harness.open.open(attempt, Harness.CHROME_ON_WINDOWS, Surface.App)
+                harness.open.open(openRequest(attempt, Surface.App))
 
-                harness.open.open(attempt, Harness.CHROME_ON_WINDOWS, Surface.App) shouldBe
+                harness.open.open(openRequest(attempt, Surface.App)) shouldBe
                     Opened.Failed.NothingToOpen()
 
                 harness.sessions.count() shouldBe 1
@@ -110,7 +121,7 @@ class OpenSessionSpec :
                 val harness = Harness()
                 val attempt = harness.finishedSigningInAsAdmin()
 
-                harness.open.open(attempt, Harness.CHROME_ON_WINDOWS, Surface.Admin) shouldBe
+                harness.open.open(openRequest(attempt, Surface.Admin)) shouldBe
                     Opened.Failed.NotAnAdministrator()
 
                 harness.sessions.count() shouldBe 0
@@ -123,9 +134,9 @@ class OpenSessionSpec :
                 val person = harness.finishedSigningIn()
                 val admin = harness.finishedSigningInAsAdmin()
 
-                harness.open.open(person, Harness.CHROME_ON_WINDOWS, Surface.Admin) shouldBe
+                harness.open.open(openRequest(person, Surface.Admin)) shouldBe
                     Opened.Failed.NothingToOpen()
-                harness.open.open(admin, Harness.CHROME_ON_WINDOWS, Surface.App) shouldBe
+                harness.open.open(openRequest(admin, Surface.App)) shouldBe
                     Opened.Failed.NothingToOpen()
 
                 harness.sessions.count() shouldBe 0

@@ -170,7 +170,7 @@ class SessionStandingSpec :
                 shouldThrow<IllegalStateException> {
                     Session.restore { record ->
                         record.session(ID, ACCOUNT, ClientType.Browser, START, START - 1.minutes, START)
-                        record.device(Browser.Other, Platform.Other, false, null)
+                        record.device(Browser.Other, Platform.Other, false, null, null)
                         record.proved(Factor.Google)
                     }
                 }

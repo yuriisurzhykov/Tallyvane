@@ -14,8 +14,8 @@ private val ME = AccountId(Uuid.parse("0199a000-0000-7000-8000-000000000001"))
 private val FIRST_SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000a1")
 private val SECOND_SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000a2")
 private val AT = Instant.parse("2026-10-06T09:00:00Z")
-private val CHROME_ON_WINDOWS = DeviceFacts("chrome", "windows", false, "Work")
-private val LABEL = DeviceLabel("chrome", "windows", false, "Work")
+private val CHROME_ON_WINDOWS = DeviceFacts("chrome", "windows", false, "Work", "Seattle")
+private val LABEL = DeviceLabel("chrome", "windows", false, "Work", "Seattle")
 
 class JournalSpec :
     StringSpec(
@@ -38,14 +38,14 @@ class JournalSpec :
                 val (journal, entries, _) = journal()
                 journal.signedIn(ME, FIRST_SESSION, CHROME_ON_WINDOWS)
 
-                journal.signedIn(ME, SECOND_SESSION, DeviceFacts("chrome", "windows", false, "Renamed"))
+                journal.signedIn(ME, SECOND_SESSION, DeviceFacts("chrome", "windows", false, "Renamed", "Portland"))
 
                 entries.lines().first() shouldBe EntryLines.of(
                     Entry.signedIn(
                         ME.value,
                         AT,
                         SECOND_SESSION,
-                        DeviceLabel("chrome", "windows", false, "Renamed"),
+                        DeviceLabel("chrome", "windows", false, "Renamed", "Portland"),
                         firstFromDevice = false,
                     ),
                 ).single()

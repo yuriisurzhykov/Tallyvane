@@ -18,7 +18,7 @@ public class UserAgent(text: String?) {
     /**
      * The device this header describes.
      */
-    public fun device(): Device = Device(browser(), platform(), mobile(), null)
+    public fun device(): Device = Device(browser(), platform(), mobile(), null, null)
 
     private fun browser(): Browser = BROWSER_WORDS.firstOrNull { (words, _) -> words.any(text::contains) }?.second
         ?: Browser.Other

@@ -19,6 +19,7 @@ internal object SessionsTable : Table("sessions.sessions") {
     val devicePlatform = text("device_platform")
     val deviceMobile = bool("device_mobile")
     val deviceName = text("device_name").nullable()
+    val deviceCity = text("device_city").nullable()
 
     override val primaryKey = PrimaryKey(id)
 }

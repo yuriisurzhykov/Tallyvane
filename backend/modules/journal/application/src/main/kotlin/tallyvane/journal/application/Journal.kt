@@ -68,8 +68,9 @@ public class Journal(private val entries: Entries, private val notifier: Securit
             return made.single()
         }
 
-        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
-            made += DeviceLabel(browser, platform, mobile, name)
+        @Suppress("LongParameterList") // The facts of one device, as a sign-in told them, all at once.
+        override fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?) {
+            made += DeviceLabel(browser, platform, mobile, name, city)
         }
     }
 }

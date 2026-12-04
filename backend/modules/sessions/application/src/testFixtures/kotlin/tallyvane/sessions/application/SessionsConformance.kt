@@ -52,8 +52,8 @@ private fun told(session: Session): List<String> {
                 lines += "session ${id.value} $account $client $authenticatedAt $confirmedAt $lastActiveAt"
             }
 
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) {
-                lines += "device $browser $platform $mobile $name"
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) {
+                lines += "device $browser $platform $mobile $name $city"
             }
 
             override fun proved(factor: Factor) {
@@ -94,6 +94,24 @@ abstract class SessionsConformance : StringSpec() {
             subject.inOwnTransaction { add(FIRST, kept) }
 
             told(checkNotNull(subject.inOwnTransaction { find(FIRST) })) shouldBe told(kept)
+        }
+
+        "keeps the city a session was signed in from, and brings it back" {
+            val subject = fresh()
+            val kept = Session.begin(
+                FIRST_ID,
+                ACCOUNT,
+                setOf(Factor.Google),
+                ClientType.Browser,
+                DEVICE.locatedIn("Seattle"),
+                START,
+                START,
+            )
+
+            subject.inOwnTransaction { add(FIRST, kept) }
+
+            told(checkNotNull(subject.inOwnTransaction { find(FIRST) })) shouldBe told(kept)
+            told(kept).any { it.endsWith("Seattle") } shouldBe true
         }
 
         "keeps every way the person proved who they are" {

@@ -526,6 +526,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/security-activity-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How much of the signed-in person's security journal needs their attention, over thirty days
+         * @description The number of entries in the last thirty days that the journal calls notable, which is the number
+         *     the person would want to be told about as it happened. A count only: no entry, no device, no city.
+         *     Nobody's count but the signed-in person's is ever shown. Never cached.
+         */
+        get: operations["showSecurityActivitySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/devices": {
         parameters: {
             query?: never;
@@ -1542,6 +1564,12 @@ export interface components {
             /** @description How many recovery codes are left. Only on `recovery_code_spent`. */
             codes_left?: number;
         };
+        SecurityActivitySummary: {
+            /** @description How many notable entries the last `days` days hold. */
+            notable_count: number;
+            /** @description The length of the window the count covers, in days. Thirty. */
+            days: number;
+        };
         SecurityEntryDevice: {
             /** @enum {string} */
             browser: "chrome" | "edge" | "firefox" | "opera" | "safari" | "other";
@@ -1550,6 +1578,8 @@ export interface components {
             mobile: boolean;
             /** @description The name the person had given the device when it happened. Absent when they had given none. */
             name?: string;
+            /** @description The city the sign-in came from, as the network named it. Absent when it named none. */
+            city?: string;
         };
         Devices: {
             devices: components["schemas"]["Device"][];
@@ -1574,6 +1604,8 @@ export interface components {
             mobile: boolean;
             /** @description What the person called the device. Absent until they do. */
             name?: string;
+            /** @description The city the sign-in came from, as the network named it. Absent when it named none. */
+            city?: string;
             /**
              * Format: date-time
              * @description When the person proved who they are.
@@ -2301,6 +2333,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SecurityActivity"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showSecurityActivitySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    traceparent: components["headers"]["Traceparent"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityActivitySummary"];
                 };
             };
             default: components["responses"]["Problem"];

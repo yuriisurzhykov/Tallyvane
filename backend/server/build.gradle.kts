@@ -21,6 +21,7 @@ dependencies {
     implementation(projects.platform.observability)
     implementation(projects.platform.http)
     implementation(projects.platform.health)
+    implementation(projects.platform.notification)
     // Each capability the process serves, by the layers the root wires: the use cases, the adapters that
     // keep their state, and the routes.
     implementation(projects.modules.identity.contract)

@@ -184,8 +184,8 @@ public class Session private constructor(
             told += Told(id, account, client, authenticatedAt, confirmedAt, lastActiveAt)
         }
 
-        override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) {
-            devices += Device.restore(browser, platform, mobile, name)
+        override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) {
+            devices += Device.restore(browser, platform, mobile, name, city)
         }
 
         override fun proved(factor: Factor) {

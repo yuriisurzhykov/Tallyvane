@@ -140,7 +140,10 @@ class Harness {
         account: AccountId = ACCOUNT,
         agent: UserAgent = CHROME_ON_WINDOWS,
         attempt: Secret = Secret("attempt-${attempts++}"),
-    ): Secret = secretOf(open.open(finishedSigningIn(account, attempt = attempt), agent, Surface.App))
+        city: String? = null,
+    ): Secret = secretOf(
+        open.open(OpenSessionRequest(finishedSigningIn(account, attempt = attempt), agent, Surface.App, city)),
+    )
 
     /**
      * An administrator who signed in on the administrators' site: the secret of the session they were given.
@@ -151,7 +154,11 @@ class Harness {
         attempt: Secret = Secret("admin-attempt-${attempts++}"),
     ): Secret {
         admins.grant(account)
-        return secretOf(open.open(finishedSigningInAsAdmin(account, attempt = attempt), agent, Surface.Admin))
+        return secretOf(
+            open.open(
+                OpenSessionRequest(finishedSigningInAsAdmin(account, attempt = attempt), agent, Surface.Admin, null),
+            ),
+        )
     }
 
     private var attempts = 1

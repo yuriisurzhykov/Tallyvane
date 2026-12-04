@@ -27,9 +27,9 @@ import kotlin.uuid.Uuid
 private const val CLAIM_SESSION = """
     insert into sessions.sessions (
         id, secret_digest, pepper_version, account_id, authenticated_at, confirmed_at, last_active_at,
-        client_type, device_browser, device_platform, device_mobile, device_name
+        client_type, device_browser, device_platform, device_mobile, device_name, device_city
     )
-    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     on conflict (secret_digest) do nothing
     returning id
 """
@@ -191,8 +191,8 @@ internal class PostgresSessions : Sessions {
             sessions += Told(id, account, client, authenticatedAt, confirmedAt, lastActiveAt)
         }
 
-        override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) {
-            devicesTold += DeviceTold(browser, platform, mobile, name)
+        override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) {
+            devicesTold += DeviceTold(browser, platform, mobile, name, city)
         }
 
         override fun proved(factor: Factor) {
@@ -220,6 +220,7 @@ internal class PostgresSessions : Sessions {
                     table.devicePlatform.columnType to devices.of(device.platform),
                     table.deviceMobile.columnType to device.mobile,
                     table.deviceName.columnType to device.name,
+                    table.deviceCity.columnType to device.city,
                 ),
                 // `returning` makes it a query to the driver, whatever word the statement starts with.
                 StatementType.SELECT,
@@ -249,7 +250,7 @@ internal class PostgresSessions : Sessions {
             this.confirmedAt = confirmedAt
         }
 
-        override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) = Unit
+        override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) = Unit
 
         override fun proved(factor: Factor) {
             proved += factor
@@ -269,5 +270,11 @@ internal class PostgresSessions : Sessions {
         val lastActiveAt: Instant,
     )
 
-    private class DeviceTold(val browser: Browser, val platform: Platform, val mobile: Boolean, val name: String?)
+    private class DeviceTold(
+        val browser: Browser,
+        val platform: Platform,
+        val mobile: Boolean,
+        val name: String?,
+        val city: String?,
+    )
 }

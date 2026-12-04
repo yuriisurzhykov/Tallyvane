@@ -4,12 +4,14 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -82,6 +84,36 @@ class SessionRoutesSpec :
                     session shouldContain "Max-Age=7776000"
                     session shouldContain "secret-1"
                     cookies.single { it.startsWith("__Host-attempt=") } shouldContain "Max-Age=0"
+                }
+            }
+
+            "keeps the city the network named for the sign-in, and lists it with the device" {
+                testApplication {
+                    val served = Served()
+                    application { served.api().install(this) }
+                    val answer = client.post("/api/v1/sessions") {
+                        fromApp()
+                        header("Idempotency-Key", "0199a000-0000-7000-8000-000000000021")
+                        header("cf-ipcity", "Seattle")
+                        withCookie("__Host-attempt", served.harness.finishedSigningIn())
+                    }
+
+                    answer.status shouldBe HttpStatusCode.NoContent
+                    val session = answer.sessionSecret()
+                    client.get("/api/v1/devices") { withCookie("__Host-session", session) }
+                        .bodyAsText() shouldContain "\"city\":\"Seattle\""
+                }
+            }
+
+            "lists a device without a city when the network named none" {
+                testApplication {
+                    val served = Served()
+                    application { served.api().install(this) }
+                    val answer = exchange(served.harness.finishedSigningIn())
+
+                    val session = answer.sessionSecret()
+                    client.get("/api/v1/devices") { withCookie("__Host-session", session) }
+                        .bodyAsText() shouldNotContain "\"city\""
                 }
             }
 

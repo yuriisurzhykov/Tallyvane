@@ -21,7 +21,6 @@ import tallyvane.sessions.domain.Factor
 import tallyvane.sessions.domain.Lifetimes
 import tallyvane.sessions.domain.Platform
 import tallyvane.sessions.domain.Session
-import tallyvane.sessions.domain.UserAgent
 import kotlin.time.Instant
 
 /**
@@ -35,12 +34,10 @@ import kotlin.time.Instant
  */
 public interface OpenSessionUseCase : UseCase {
     /**
-     * @param attempt The secret from the browser's `__Host-attempt` cookie, or null when it sent none.
-     * @param agent What the browser said about itself, which the session keeps as the device it is on.
-     * @param surface The door the request came through. It decides which sign-in is taken, the person's own
-     * or an administrator's, and which kind of session is kept (ADR-097).
+     * @param request The attempt secret, what the browser said about itself, the door the request came through,
+     * and the city the network named. The session keeps the agent and the city as the device it is on.
      */
-    public suspend fun open(attempt: Secret?, agent: UserAgent, surface: Surface): Opened
+    public suspend fun open(request: OpenSessionRequest): Opened
 
     public class OpenSession(
         private val signIns: SignIns,
@@ -52,11 +49,12 @@ public interface OpenSessionUseCase : UseCase {
         private val clock: Clock,
         private val keys: SessionKeys,
     ) : OpenSessionUseCase {
-        override suspend fun open(attempt: Secret?, agent: UserAgent, surface: Surface): Opened {
-            val secret = attempt ?: return Opened.Failed.NothingToOpen()
-            val client = ClientType.on(surface)
+        override suspend fun open(request: OpenSessionRequest): Opened {
+            val secret = request.attempt ?: return Opened.Failed.NothingToOpen()
+            val client = ClientType.on(request.surface)
             return transactions.inTransaction {
-                val outcome = redeemed(secret, surface).reportTo(Beginning(clock.now(), agent.device(), client))
+                val device = request.agent.device().locatedIn(request.city)
+                val outcome = redeemed(secret, request.surface).reportTo(Beginning(clock.now(), device, client))
                 if (outcome is Opened.Issued) Verdict.Commit(outcome) else Verdict.Rollback(outcome)
             }
         }
@@ -103,8 +101,9 @@ public interface OpenSessionUseCase : UseCase {
         private inner class FactsOf : Device.Record {
             private val told = mutableListOf<DeviceFacts>()
 
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) {
-                told += DeviceFacts(words.of(browser), words.of(platform), mobile, name)
+            @Suppress("LongParameterList") // The facts of one device, as a sign-in tells them, all at once.
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) {
+                told += DeviceFacts(words.of(browser), words.of(platform), mobile, name, city)
             }
 
             fun of(device: Device): DeviceFacts {

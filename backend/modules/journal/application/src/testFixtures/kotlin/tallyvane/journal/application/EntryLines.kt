@@ -28,8 +28,8 @@ class EntryLines : ActivityPage.Record {
         lines += "$kind account=$account at=$occurredAt session=$session first=$firstFromDevice codes=$codesLeft"
     }
 
-    override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
-        lines[lines.lastIndex] = lines.last() + " device=$browser/$platform/$mobile/$name"
+    override fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?) {
+        lines[lines.lastIndex] = lines.last() + " device=$browser/$platform/$mobile/$name/$city"
     }
 
     override fun next(cursor: Long?) {

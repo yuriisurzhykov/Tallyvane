@@ -7,7 +7,7 @@ private fun reading(header: String?): String {
     val told = mutableListOf<String>()
     UserAgent(header).device().writeTo(
         object : Device.Record {
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) {
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) {
                 told += "$browser on $platform${if (mobile) " (mobile)" else ""} name=$name"
             }
         },

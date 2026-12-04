@@ -3,6 +3,7 @@ package tallyvane.sessions.web
 import tallyvane.platform.http.Callers
 import tallyvane.platform.http.RouteModule
 import tallyvane.platform.http.Surfaces
+import tallyvane.platform.http.city.ClientCityResolver
 import tallyvane.sessions.application.AuthenticateUseCase
 import tallyvane.sessions.application.ConfirmStepUpUseCase
 import tallyvane.sessions.application.ListDevicesUseCase
@@ -17,12 +18,12 @@ import tallyvane.sessions.application.SignOutUseCase
  * `internal`; one takes one use case (`web-one-usecase`), so this is where the root, which holds all of
  * them, asks for each.
  */
-public class SessionsWebFactory {
+public class SessionsWebFactory(private val clientCities: ClientCityResolver) {
     /**
-     * `POST /sessions`: exchanging a completed sign-in for a session.
+     * `POST /sessions`: exchanging a completed sign-in for a session, and the city it is signed in from.
      */
     public fun open(open: OpenSessionUseCase, surfaces: Surfaces): RouteModule =
-        SessionRoutes(open, SessionCookie(), SpentAttemptCookie(), SessionProblems(), surfaces)
+        SessionRoutes(open, SessionCookie(), SpentAttemptCookie(), SessionProblems(), surfaces, clientCities)
 
     /**
      * `POST /step-ups`: proving who the person is again, for a dangerous act.

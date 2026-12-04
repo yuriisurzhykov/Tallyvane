@@ -738,6 +738,32 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /security-activity-summary:
+    get:
+      tags: [journal]
+      operationId: showSecurityActivitySummary
+      summary: How much of the signed-in person's security journal needs their attention, over thirty days
+      description: |
+        The number of entries in the last thirty days that the journal calls notable, which is the number
+        the person would want to be told about as it happened. A count only: no entry, no device, no city.
+        Nobody's count but the signed-in person's is ever shown. Never cached.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The count.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            traceparent:
+              $ref: "#/components/headers/Traceparent"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecurityActivitySummary"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /devices:
     get:
       tags: [sessions]
@@ -2203,6 +2229,19 @@ components:
           type: integer
           description: How many recovery codes are left. Only on `recovery_code_spent`.
 
+    SecurityActivitySummary:
+      type: object
+      additionalProperties: false
+      required: [notable_count, days]
+      properties:
+        notable_count:
+          type: integer
+          minimum: 0
+          description: How many notable entries the last `days` days hold.
+        days:
+          type: integer
+          description: The length of the window the count covers, in days. Thirty.
+
     SecurityEntryDevice:
       type: object
       additionalProperties: false
@@ -2219,6 +2258,9 @@ components:
         name:
           type: string
           description: The name the person had given the device when it happened. Absent when they had given none.
+        city:
+          type: string
+          description: The city the sign-in came from, as the network named it. Absent when it named none.
 
     Devices:
       type: object
@@ -2253,6 +2295,9 @@ components:
         name:
           type: string
           description: What the person called the device. Absent until they do.
+        city:
+          type: string
+          description: The city the sign-in came from, as the network named it. Absent when it named none.
         signed_in_at:
           type: string
           format: date-time

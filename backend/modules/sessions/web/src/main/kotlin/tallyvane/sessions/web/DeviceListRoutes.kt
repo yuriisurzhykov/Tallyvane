@@ -45,13 +45,14 @@ internal class DeviceListRoutes(
     private fun shownBy(outcome: DeviceOutcome.Listed): DevicesShown {
         val words = DeviceWords()
         val shown = mutableListOf<DeviceShown>()
-        outcome.writeTo { id, browser, platform, mobile, name, authenticatedAt, lastActiveAt, current ->
+        outcome.writeTo { id, browser, platform, mobile, name, city, authenticatedAt, lastActiveAt, current ->
             shown += DeviceShown(
                 id.value.toString(),
                 words.of(browser),
                 words.of(platform),
                 mobile,
                 name,
+                city,
                 authenticatedAt.toString(),
                 lastActiveAt.toString(),
                 current,

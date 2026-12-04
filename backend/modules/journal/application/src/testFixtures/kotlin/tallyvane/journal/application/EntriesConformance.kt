@@ -7,6 +7,7 @@ import tallyvane.journal.domain.DeviceLabel
 import tallyvane.journal.domain.Entry
 import tallyvane.platform.kernel.TransactionRunner
 import tallyvane.platform.kernel.Verdict
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -15,8 +16,8 @@ private val SOMEONE_ELSE = Uuid.parse("0199a000-0000-7000-8000-000000000002")
 private val FIRST_SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000a1")
 private val SECOND_SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000a2")
 private val AT = Instant.parse("2026-10-06T09:00:00Z")
-private val CHROME_ON_WINDOWS = DeviceLabel("chrome", "windows", false, "Work")
-private val SAFARI_ON_IPHONE = DeviceLabel("safari", "ios", true, null)
+private val CHROME_ON_WINDOWS = DeviceLabel("chrome", "windows", false, "Work", "Seattle")
+private val SAFARI_ON_IPHONE = DeviceLabel("safari", "ios", true, null, null)
 
 /**
  * The behaviour every [Entries] must show, inherited by the fake and by the adapter over Postgres, so the two
@@ -131,7 +132,7 @@ abstract class EntriesConformance : StringSpec() {
             }
 
             subject.inOwnTransaction {
-                hasSignedInFrom(ME, DeviceLabel("chrome", "windows", false, "Another name"))
+                hasSignedInFrom(ME, DeviceLabel("chrome", "windows", false, "Another name", "Portland"))
             } shouldBe
                 true
         }
@@ -142,10 +143,15 @@ abstract class EntriesConformance : StringSpec() {
                 add(Entry.signedIn(ME, AT, FIRST_SESSION, CHROME_ON_WINDOWS, firstFromDevice = true))
             }
 
-            subject.inOwnTransaction { hasSignedInFrom(ME, DeviceLabel("firefox", "windows", false, null)) } shouldBe
+            subject.inOwnTransaction {
+                hasSignedInFrom(ME, DeviceLabel("firefox", "windows", false, null, null))
+            } shouldBe
                 false
-            subject.inOwnTransaction { hasSignedInFrom(ME, DeviceLabel("chrome", "macos", false, null)) } shouldBe false
-            subject.inOwnTransaction { hasSignedInFrom(ME, DeviceLabel("chrome", "windows", true, null)) } shouldBe
+            subject.inOwnTransaction { hasSignedInFrom(ME, DeviceLabel("chrome", "macos", false, null, null)) } shouldBe
+                false
+            subject.inOwnTransaction {
+                hasSignedInFrom(ME, DeviceLabel("chrome", "windows", true, null, null))
+            } shouldBe
                 false
         }
 
@@ -156,6 +162,40 @@ abstract class EntriesConformance : StringSpec() {
             }
 
             subject.inOwnTransaction { hasSignedInFrom(ME, CHROME_ON_WINDOWS) } shouldBe false
+        }
+
+        "keeps the city a sign-in came from, and tells it back with the device" {
+            val subject = fresh()
+            val entry = Entry.signedIn(ME, AT, FIRST_SESSION, CHROME_ON_WINDOWS, firstFromDevice = true)
+
+            subject.inOwnTransaction { add(entry) }
+
+            subject.pageOf(ME).lines() shouldBe EntryLines.of(entry)
+            subject.pageOf(ME).lines().single().endsWith("/Seattle") shouldBe true
+        }
+
+        "does not count a city as a different device when it is the same kind of device" {
+            val subject = fresh()
+            subject.inOwnTransaction {
+                add(Entry.signedIn(ME, AT, FIRST_SESSION, CHROME_ON_WINDOWS, firstFromDevice = true))
+            }
+
+            subject.inOwnTransaction {
+                hasSignedInFrom(ME, DeviceLabel("chrome", "windows", false, "Work", "Portland"))
+            } shouldBe true
+        }
+
+        "tells the entries of an account at or after a moment, and no others" {
+            val subject = fresh()
+            val before = Entry.guessingStopped(ME, AT.minus(1.seconds))
+            val atMoment = Entry.guessingStopped(ME, AT)
+            val later = Entry.totpTurnedOff(ME, AT.plus(1.seconds), null)
+            subject.inOwnTransaction { add(before) }
+            subject.inOwnTransaction { add(atMoment) }
+            subject.inOwnTransaction { add(Entry.guessingStopped(SOMEONE_ELSE, AT.plus(1.seconds))) }
+            subject.inOwnTransaction { add(later) }
+
+            subject.inOwnTransaction { since(ME, AT) } shouldBe listOf(atMoment, later)
         }
     }
 }

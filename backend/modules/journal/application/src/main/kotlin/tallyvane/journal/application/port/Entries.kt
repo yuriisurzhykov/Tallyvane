@@ -3,6 +3,7 @@ package tallyvane.journal.application.port
 import tallyvane.journal.application.ActivityPage
 import tallyvane.journal.domain.DeviceLabel
 import tallyvane.journal.domain.Entry
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 /**
@@ -34,4 +35,9 @@ public interface Entries {
      * there is one. [before] is a cursor an earlier page gave, or null for the first page.
      */
     public fun page(account: Uuid, before: Long?, limit: Int): ActivityPage
+
+    /**
+     * The entries of [account] that happened at or after [from], in the order they were added.
+     */
+    public fun since(account: Uuid, from: Instant): List<Entry>
 }

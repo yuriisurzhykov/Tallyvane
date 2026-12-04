@@ -39,12 +39,14 @@ public sealed interface DeviceOutcome {
          * Whoever shows the list, told each device.
          */
         public fun interface Record {
+            @Suppress("LongParameterList") // The facts of one listed device, told to a record all at once.
             public fun device(
                 id: SessionId,
                 browser: Browser,
                 platform: Platform,
                 mobile: Boolean,
                 name: String?,
+                city: String?,
                 authenticatedAt: Instant,
                 lastActiveAt: Instant,
                 current: Boolean,
@@ -59,6 +61,7 @@ public sealed interface DeviceOutcome {
             private var platform: Platform? = null
             private var mobile: Boolean = false
             private var name: String? = null
+            private var city: String? = null
 
             override fun session(
                 id: SessionId,
@@ -73,11 +76,12 @@ public sealed interface DeviceOutcome {
                 this.lastActiveAt = lastActiveAt
             }
 
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) {
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) {
                 this.browser = browser
                 this.platform = platform
                 this.mobile = mobile
                 this.name = name
+                this.city = city
             }
 
             override fun proved(factor: Factor) = Unit
@@ -92,6 +96,7 @@ public sealed interface DeviceOutcome {
                     checkNotNull(platform) { "A session tells its device." },
                     mobile,
                     name,
+                    city,
                     checkNotNull(authenticatedAt) { "A session tells when it began." },
                     lastActiveAt(),
                     told == current,

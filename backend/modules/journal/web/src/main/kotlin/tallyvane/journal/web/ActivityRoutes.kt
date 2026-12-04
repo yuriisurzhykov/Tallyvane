@@ -78,12 +78,13 @@ internal class ActivityRoutes(
             entries += EntryShown(words.of(kind), occurredAt.toString(), null, firstFromDevice, codesLeft)
         }
 
-        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
+        @Suppress("LongParameterList") // The facts of one device, told to a page all at once.
+        override fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?) {
             val last = entries.removeAt(entries.lastIndex)
             entries += EntryShown(
                 last.kind,
                 last.occurredAt,
-                DeviceShown(browser, platform, mobile, name),
+                DeviceShown(browser, platform, mobile, name, city),
                 last.firstFromDevice,
                 last.codesLeft,
             )

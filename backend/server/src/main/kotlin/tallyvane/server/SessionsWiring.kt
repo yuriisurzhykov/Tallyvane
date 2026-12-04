@@ -7,6 +7,7 @@ import tallyvane.platform.events.EventSubscriber
 import tallyvane.platform.http.Callers
 import tallyvane.platform.http.RouteModule
 import tallyvane.platform.http.Surfaces
+import tallyvane.platform.http.city.CloudflareHeaderClientCityResolver
 import tallyvane.platform.kernel.Clock
 import tallyvane.platform.kernel.Digests
 import tallyvane.platform.kernel.SecretGenerator
@@ -64,7 +65,7 @@ public class SessionsWiring(
         Recognition(storage.sessions(), storage.lifetimeVersions(), clock, keys)
     }
 
-    private val web = SessionsWebFactory()
+    private val web = SessionsWebFactory(CloudflareHeaderClientCityResolver())
 
     private val open: OpenSessionUseCase by lazy {
         OpenSessionUseCase.OpenSession(

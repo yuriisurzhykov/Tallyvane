@@ -4,6 +4,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.greaterEq
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -49,6 +50,11 @@ internal class PostgresEntries(private val kinds: StoredKinds) : Entries {
             .any()
     }
 
+    override fun since(account: Uuid, from: Instant): List<Entry> = EntriesTable.selectAll()
+        .where { (EntriesTable.accountId eq account) and (EntriesTable.occurredAt greaterEq from) }
+        .orderBy(EntriesTable.id, SortOrder.ASC)
+        .map(::entryOfRow)
+
     override fun page(account: Uuid, before: Long?, limit: Int): ActivityPage {
         val rows = EntriesTable.selectAll()
             .where {
@@ -83,7 +89,7 @@ internal class PostgresEntries(private val kinds: StoredKinds) : Entries {
         return if (browser == null || platform == null || mobile == null) {
             null
         } else {
-            DeviceLabel(browser, platform, mobile, row[EntriesTable.deviceName])
+            DeviceLabel(browser, platform, mobile, row[EntriesTable.deviceName], row[EntriesTable.deviceCity])
         }
     }
 
@@ -108,6 +114,7 @@ internal class PostgresEntries(private val kinds: StoredKinds) : Entries {
                 it[devicePlatform] = device?.platform()
                 it[deviceMobile] = device?.mobile()
                 it[deviceName] = device?.name()
+                it[deviceCity] = device?.city()
             }
         }
 
@@ -122,8 +129,9 @@ internal class PostgresEntries(private val kinds: StoredKinds) : Entries {
             told = Told(account, kind, occurredAt, session, firstFromDevice, codesLeft)
         }
 
-        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
-            device = Sought().also { it.device(browser, platform, mobile, name) }
+        @Suppress("LongParameterList") // The facts of one device, told to a row all at once.
+        override fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?) {
+            device = Sought().also { it.device(browser, platform, mobile, name, city) }
         }
     }
 
@@ -144,6 +152,7 @@ internal class PostgresEntries(private val kinds: StoredKinds) : Entries {
         private var platform: String? = null
         private var mobile: Boolean? = null
         private var name: String? = null
+        private var city: String? = null
 
         fun browser(): String = checkNotNull(browser) { "A device label tells its browser." }
 
@@ -153,11 +162,15 @@ internal class PostgresEntries(private val kinds: StoredKinds) : Entries {
 
         fun name(): String? = name
 
-        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
+        fun city(): String? = city
+
+        @Suppress("LongParameterList") // The facts of one device, told to a record all at once.
+        override fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?) {
             this.browser = browser
             this.platform = platform
             this.mobile = mobile
             this.name = name
+            this.city = city
         }
     }
 }
