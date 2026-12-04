@@ -35,6 +35,7 @@ include(":platform:exec")
 include(":platform:observability")
 include(":platform:health")
 include(":platform:mail")
+include(":platform:notification")
 
 // ---------------------------------------------------------------------------
 // Composition root and architecture tests.
