@@ -113,6 +113,12 @@ modules:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity]
     publishes: []
+  # The vacancies a person pastes or links to, and the requirements read from each, with a quote from the text for each.
+  # Saved for the account, erased when it is deleted.
+  vacancies:
+    layers: [contract, domain, application, infrastructure, web]
+    reads: [identity, catalog]
+    publishes: [VacancySavedEvent, VacancyRequirementsExtractedEvent]
   # Which speech recognition the client uses, from the settings of the deploy. Nothing is stored, so it has no
   # contract and reads nobody; the recognition through the backend is not built yet.
   speechrecognition:

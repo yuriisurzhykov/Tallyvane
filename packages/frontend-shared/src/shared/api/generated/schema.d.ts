@@ -1143,6 +1143,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vacancies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a vacancy from its text or from its link
+         * @description Keeps the vacancy a person pasted, or the vacancy on the page a person gave as one web address. The same text sent
+         *     again is answered with the identifier it already has and `already_saved: true`, and nothing is written.
+         *
+         *     `400` for nothing given. `422` for a text longer than the backend keeps, or for a page that cannot be read.
+         */
+        post: operations["saveVacancy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancy-requirement-extractions/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read the requirements of a saved vacancy
+         * @description Asks the model once for the employer and the requirements of the vacancy, and keeps only the requirements whose
+         *     phrase is found word for word in the vacancy text. A vacancy that already has requirements is answered without
+         *     the model. `404` for a vacancy that is not the person's, `422` when no requirement holds in the text, `503` when
+         *     the model is unavailable and `429` when today's allowance is spent. The vacancy stays saved in each case.
+         */
+        post: operations["extractVacancyRequirements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancy/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One saved vacancy with its requirements */
+        get: operations["showVacancy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/speech-recognition-configuration": {
         parameters: {
             query?: never;
@@ -1327,6 +1390,41 @@ export interface components {
             github?: string;
             /** @description A LinkedIn profile address. */
             linkedin?: string;
+        };
+        SaveVacancyRequest: {
+            /** @description The vacancy text, or the one web address the vacancy is at. */
+            text_or_link: string;
+        };
+        SavedVacancy: {
+            /** Format: uuid */
+            vacancy_id: string;
+            /** @description True when the same text was already kept for the account. */
+            already_saved: boolean;
+        };
+        Vacancy: {
+            /** Format: uuid */
+            id: string;
+            /** @description The employer, when the text names one. */
+            company?: string;
+            /** @description The job title, when the text names one. */
+            position?: string;
+            /** @description The web address the vacancy was read from, when it was given as one. */
+            link?: string;
+            text: string;
+            /** Format: date-time */
+            added_at: string;
+            requirements: components["schemas"]["VacancyRequirement"][];
+        };
+        VacancyRequirement: {
+            /** Format: uuid */
+            id: string;
+            /** @description Copied exactly from the vacancy text, which it equals between start and end. */
+            phrase: string;
+            start: number;
+            end: number;
+            summary: string;
+            /** @enum {string} */
+            priority: "required" | "nice_to_have";
         };
         Resume: {
             skills: string[];
@@ -3013,6 +3111,90 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveVacancy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveVacancyRequest"];
+            };
+        };
+        responses: {
+            /** @description The same text was already kept for this account, and nothing was written. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedVacancy"];
+                };
+            };
+            /** @description The vacancy was kept as a new one. */
+            201: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedVacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    extractVacancyRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vacancy with its requirements, read now or before. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showVacancy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vacancy, with the requirements read from it so far. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
                 };
             };
             default: components["responses"]["Problem"];

@@ -1586,6 +1586,105 @@ paths:
                 $ref: "#/components/schemas/Problem"
         default:
           $ref: "#/components/responses/Problem"
+  /vacancies:
+    post:
+      tags: [vacancies]
+      operationId: saveVacancy
+      summary: Save a vacancy from its text or from its link
+      description: |
+        Keeps the vacancy a person pasted, or the vacancy on the page a person gave as one web address. The same text sent
+        again is answered with the identifier it already has and `already_saved: true`, and nothing is written.
+
+        `400` for nothing given. `422` for a text longer than the backend keeps, or for a page that cannot be read.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveVacancyRequest"
+      responses:
+        "201":
+          description: The vacancy was kept as a new one.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedVacancy"
+        "200":
+          description: The same text was already kept for this account, and nothing was written.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedVacancy"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /vacancy-requirement-extractions/{vacancy}:
+    post:
+      tags: [vacancies]
+      operationId: extractVacancyRequirements
+      summary: Read the requirements of a saved vacancy
+      description: |
+        Asks the model once for the employer and the requirements of the vacancy, and keeps only the requirements whose
+        phrase is found word for word in the vacancy text. A vacancy that already has requirements is answered without
+        the model. `404` for a vacancy that is not the person's, `422` when no requirement holds in the text, `503` when
+        the model is unavailable and `429` when today's allowance is spent. The vacancy stays saved in each case.
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The vacancy with its requirements, read now or before.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vacancy"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /vacancy/{id}:
+    get:
+      tags: [vacancies]
+      operationId: showVacancy
+      summary: One saved vacancy with its requirements
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The vacancy, with the requirements read from it so far.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vacancy"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /speech-recognition-configuration:
     get:
       tags: [speechrecognition]
@@ -1850,6 +1949,44 @@ components:
         address: {type: string, maxLength: 200}
         github: {type: string, maxLength: 200, description: "A GitHub profile address or user name."}
         linkedin: {type: string, maxLength: 200, description: "A LinkedIn profile address."}
+    SaveVacancyRequest:
+      type: object
+      required: [text_or_link]
+      properties:
+        text_or_link:
+          type: string
+          maxLength: 20000
+          description: "The vacancy text, or the one web address the vacancy is at."
+    SavedVacancy:
+      type: object
+      required: [vacancy_id, already_saved]
+      properties:
+        vacancy_id: {type: string, format: uuid}
+        already_saved: {type: boolean, description: "True when the same text was already kept for the account."}
+    Vacancy:
+      type: object
+      required: [id, text, added_at, requirements]
+      properties:
+        id: {type: string, format: uuid}
+        company: {type: string, description: "The employer, when the text names one."}
+        position: {type: string, description: "The job title, when the text names one."}
+        link: {type: string, description: "The web address the vacancy was read from, when it was given as one."}
+        text: {type: string, maxLength: 20000}
+        added_at: {type: string, format: date-time}
+        requirements:
+          type: array
+          items:
+            $ref: "#/components/schemas/VacancyRequirement"
+    VacancyRequirement:
+      type: object
+      required: [id, phrase, start, end, summary, priority]
+      properties:
+        id: {type: string, format: uuid}
+        phrase: {type: string, description: "Copied exactly from the vacancy text, which it equals between start and end."}
+        start: {type: integer, minimum: 0}
+        end: {type: integer, minimum: 0}
+        summary: {type: string, maxLength: 200}
+        priority: {type: string, enum: [required, nice_to_have]}
     Resume:
       type: object
       required: [roles, skills]

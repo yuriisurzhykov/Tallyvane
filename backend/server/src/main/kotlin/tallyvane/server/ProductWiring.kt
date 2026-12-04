@@ -11,6 +11,7 @@ import tallyvane.platform.http.RouteModule
 import tallyvane.platform.kernel.Clock
 import tallyvane.platform.llm.ModelFactory
 import tallyvane.platform.llm.ProviderRecords
+import tallyvane.platform.llm.core.Model
 import tallyvane.platform.llm.masking.PersonalValuesMaskingModel
 import tallyvane.platform.llm.masking.PersonalValuesProvider
 import tallyvane.server.config.ModelConfiguration
@@ -37,7 +38,9 @@ public class ProductWiring(
     private val catalog by lazy { CatalogFactory().catalog() }
     private val storage = StoriesFactory()
     private val stories by lazy { storage.stories() }
-    private val gateway by lazy {
+
+    // Public for the modules that ask the model, so they share this one gateway and its daily budget.
+    public val gateway: Model by lazy {
         // The memo, the spending and the call log commit on their own, outside the request's one transaction.
         ModelFactory().model(
             records,
