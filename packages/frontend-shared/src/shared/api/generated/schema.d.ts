@@ -1207,6 +1207,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vacancy-comparisons/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare a vacancy with what you have told about your work
+         * @description Opens the comparison of the vacancy with the experience of the person, and is called when the vacancy is opened
+         *     and before a résumé is built. The model is asked only when something changed since the stored comparison was made:
+         *     a fact, a workplace or its dates, or a topic declared missing. When nothing changed, the stored comparison is
+         *     counted, and nothing is asked of the model and nothing is written. Every requirement still open is weighed in one
+         *     call, however many things changed.
+         *
+         *     `404` for a vacancy that is not the person's. `409` when the vacancy has no requirements, or the person has told
+         *     nothing about their work. `503` when the model is unavailable and `429` when today's allowance is spent: in both
+         *     the stored comparison stays as it was.
+         */
+        post: operations["openVacancyComparison"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancy-comparison/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The stored comparison of a vacancy
+         * @description Reads what the last comparison stored and never asks the model. `outdated: true` means the experience changed
+         *     after that comparison was made; `POST /vacancy-comparisons/{vacancy}` refreshes it.
+         *
+         *     `404` for a vacancy that is not the person's, and for one that has not been compared yet.
+         */
+        get: operations["showVacancyComparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requirement-answers/{requirement}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer the question about a requirement the experience does not show
+         * @description Keeps the words the person says about the requirement, and weighs them with every requirement of the vacancy that is
+         *     still open, so one answer may close others. Words that hold no fact are kept and the question stays open. When a new
+         *     fact has no company, the answer carries `question` with `detail` `company`; the person answers it through
+         *     `POST /experience-entries` with `answering_detail` and `answering_entry_id` taken from it.
+         *
+         *     `400` for blank words. `422` for words that are too long, or a way of sending words that is not known. `404` for a
+         *     requirement the person's vacancy does not have, or one that was never compared. `503` when the model is unavailable
+         *     and `429` when today's allowance is spent: in both the words are kept and the requirement stays open.
+         */
+        post: operations["answerRequirementQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requirement-declines/{requirement}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say that you have no experience of a requirement
+         * @description Declares the topic of the requirement missing and marks the requirement as never had, so it is not asked about again
+         *     for a vacancy with the same topic. No model is asked.
+         *
+         *     `404` for a requirement the vacancy does not have, or of a vacancy that is not the person's.
+         */
+        post: operations["declineRequirementQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-applications": {
         parameters: {
             query?: never;
@@ -1622,6 +1723,80 @@ export interface components {
             summary: string;
             /** @enum {string} */
             priority: "required" | "nice_to_have";
+        };
+        VacancyComparisonCount: {
+            /** @description The employer of the vacancy, when the text names one. */
+            company?: string;
+            /** @description The job title of the vacancy, when the text names one. */
+            position?: string;
+            /** @description Required requirements the experience covers. */
+            closed: number;
+            /** @description Required requirements of the vacancy. Nice-to-have ones are not counted. */
+            total: number;
+            /** @description Required requirements still waiting for an answer. */
+            open_questions: number;
+        };
+        VacancyComparisonScreen: {
+            company?: string;
+            position?: string;
+            closed: number;
+            total: number;
+            open_questions: number;
+            /** @description True when the experience changed after this comparison was made. Refresh it with POST. */
+            outdated: boolean;
+            rows: components["schemas"]["ComparisonRow"][];
+            next_question?: components["schemas"]["RequirementQuestion"];
+            /** @description Only in the answer to a requirement question: the question about a new fact with no company. */
+            question?: components["schemas"]["RequirementFollowUpQuestion"];
+        };
+        ComparisonRow: {
+            /** Format: uuid */
+            requirement_id: string;
+            /** @enum {string} */
+            column: "required_covered" | "required_missing" | "nice_to_have";
+            summary: string;
+            /** @enum {string} */
+            level: "present" | "partial" | "missing" | "never_had";
+            /** @description The quote of the first fact that proves the requirement. Absent without one. */
+            evidence?: string;
+            /** @description Where the phrase starts in the vacancy text. */
+            start: number;
+            /** @description Where the phrase ends in the vacancy text. */
+            end: number;
+        };
+        RequirementQuestion: {
+            /** Format: uuid */
+            requirement_id: string;
+            /** @description The requirement, as the vacancy says it. */
+            phrase: string;
+            /** @description Which question this is among the open required requirements. */
+            number: number;
+            /** @description How many required requirements are open or were answered so far. */
+            total: number;
+        };
+        RequirementFollowUpQuestion: {
+            /** @enum {string} */
+            detail: "company";
+            text: string;
+            /** Format: uuid */
+            entry_id: string;
+        };
+        RequirementAnswerRequest: {
+            /**
+             * Format: uuid
+             * @description The vacancy the requirement belongs to.
+             */
+            vacancy_id: string;
+            words: string;
+            /** @description How the words came in. Without it the words are a requirement answer. */
+            channel?: components["schemas"]["ExperienceInputChannel"];
+        };
+        RequirementDeclineRequest: {
+            /**
+             * Format: uuid
+             * @description The vacancy the requirement belongs to.
+             */
+            vacancy_id: string;
         };
         ChangeJobApplicationStatusRequest: {
             /** @enum {string} */
@@ -3554,6 +3729,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openVacancyComparison: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count of the comparison, whether it was made now or was stored. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyComparisonCount"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showVacancyComparison: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count, the rows of each requirement, and the next question to ask. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyComparisonScreen"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    answerRequirementQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description The comparison as it stands now, and the follow-up question about a new fact, when one is owed. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyComparisonScreen"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    declineRequirementQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requirement: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementDeclineRequest"];
+            };
+        };
+        responses: {
+            /** @description The comparison as it stands now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VacancyComparisonScreen"];
                 };
             };
             default: components["responses"]["Problem"];

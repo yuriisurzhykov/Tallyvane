@@ -1,14 +1,13 @@
 package tallyvane.nextstep.application.usecase.sendreminders
 
 import tallyvane.nextstep.application.flow.NextStepFlow
+import tallyvane.nextstep.application.flow.NextStepReminderRepositories
 import tallyvane.nextstep.application.flow.NextStepReminderViewAssembly
 import tallyvane.nextstep.application.model.reading.NextStepReminderSettingsReading
 import tallyvane.nextstep.application.model.reminder.NextStepReminderSendingOutcome
 import tallyvane.nextstep.application.model.reminder.NextStepReminderView
 import tallyvane.nextstep.application.model.zone.ZoneCalendar
 import tallyvane.nextstep.application.port.notification.NextStepReminderSender
-import tallyvane.nextstep.application.port.storage.NextStepReminderSettingsRepository
-import tallyvane.nextstep.application.port.storage.SentNextStepReminderRepository
 import tallyvane.nextstep.domain.reminder.NextStepReminderDuePolicy
 import tallyvane.nextstep.domain.reminder.NextStepReminderSettings
 import tallyvane.nextstep.domain.reminder.ReminderMoment
@@ -35,10 +34,8 @@ public interface SendDueNextStepRemindersUseCase : UseCase {
      * Reads the settings page by page; for each account reads what is due in a read-only transaction, claims each due
      * reminder in a transaction of its own, and sends it outside any transaction.
      */
-    @Suppress("LongParameterList") // Six collaborators, each a port or a service of its own; grouping them would hide
     public class SendDueNextStepReminders(
-        private val settings: NextStepReminderSettingsRepository,
-        private val sent: SentNextStepReminderRepository,
+        private val repositories: NextStepReminderRepositories,
         private val flow: NextStepFlow,
         private val sender: NextStepReminderSender,
         private val clock: Clock,
@@ -51,7 +48,7 @@ public interface SendDueNextStepRemindersUseCase : UseCase {
         override suspend fun sendDue(): SendDueNextStepRemindersOutcome = sendPagesAfter(null, clock.now())
 
         private suspend fun sendPagesAfter(after: Uuid?, now: Instant): SendDueNextStepRemindersOutcome.Completed {
-            val page = transactions.inTransaction { Verdict.Rollback(settings.page(after, PAGE_SIZE)) }
+            val page = transactions.inTransaction { Verdict.Rollback(repositories.settings.page(after, PAGE_SIZE)) }
             val done = page.fold(SendDueNextStepRemindersOutcome.Completed(0, 0)) { sum, stored ->
                 sum + sendFor(stored, now)
             }
@@ -75,7 +72,7 @@ public interface SendDueNextStepRemindersUseCase : UseCase {
 
         private fun isDue(reading: NextStepReminderSettingsReading, step: HomeScreenNextStep, now: Instant): Boolean {
             val kind = reminders.kindOf(step) ?: return false
-            val moment = ReminderMoment(now, sent.lastSentOn(reading.account, kind))
+            val moment = ReminderMoment(now, repositories.sent.lastSentOn(reading.account, kind))
             return reminders.isDue(reading.settings, step, moment)
         }
 
@@ -95,7 +92,7 @@ public interface SendDueNextStepRemindersUseCase : UseCase {
 
         private suspend fun claimed(reminder: NextStepReminderView, day: LocalDate): Boolean =
             transactions.inTransaction {
-                if (sent.claim(reminder.account, reminder.kind, day)) {
+                if (repositories.sent.claim(reminder.account, reminder.kind, day)) {
                     Verdict.Commit(true)
                 } else {
                     Verdict.Rollback(false)

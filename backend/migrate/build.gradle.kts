@@ -24,6 +24,7 @@ dependencies {
     runtimeOnly(projects.modules.vacancies.infrastructure)
     runtimeOnly(projects.modules.jobapplications.infrastructure)
     runtimeOnly(projects.modules.vacancymatching.infrastructure)
+    runtimeOnly(projects.modules.nextstep.infrastructure)
     runtimeOnly(libs.postgresql)
     runtimeOnly(libs.flyway.database.postgresql)
 }

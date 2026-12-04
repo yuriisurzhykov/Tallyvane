@@ -6,6 +6,7 @@ import tallyvane.experience.contract.model.ExperienceFactView
 import tallyvane.experience.contract.model.WorkExperienceView
 import tallyvane.jobapplications.contract.model.JobApplicationView
 import tallyvane.nextstep.application.flow.NextStepFlow
+import tallyvane.nextstep.application.flow.NextStepReminderRepositories
 import tallyvane.nextstep.application.port.notification.NextStepReminderSenderFake
 import tallyvane.nextstep.application.port.storage.NextStepReminderSettingsRepositoryFake
 import tallyvane.nextstep.application.port.storage.SentNextStepReminderRepositoryFake
@@ -53,8 +54,7 @@ class SendDueNextStepRemindersSpec : StringSpec() {
 
     private fun passAt(now: Instant): SendDueNextStepRemindersUseCase.SendDueNextStepReminders =
         SendDueNextStepRemindersUseCase.SendDueNextStepReminders(
-            settings,
-            sent,
+            NextStepReminderRepositories(settings, sent),
             NextStepFlow(experience, applications, comparisons),
             sender,
             ClockFake(now),
