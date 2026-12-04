@@ -1,5 +1,6 @@
 package tallyvane.server
 
+import org.slf4j.LoggerFactory
 import tallyvane.career.application.SetGoalUseCase
 import tallyvane.career.application.ShowHomeUseCase
 import tallyvane.career.application.ShowResumeUseCase
@@ -10,6 +11,8 @@ import tallyvane.platform.http.RouteModule
 import tallyvane.platform.kernel.Clock
 import tallyvane.platform.llm.ModelFactory
 import tallyvane.platform.llm.ProviderRecords
+import tallyvane.platform.llm.masking.PersonalValuesMaskingModel
+import tallyvane.platform.llm.masking.PersonalValuesProvider
 import tallyvane.server.config.ModelConfiguration
 import tallyvane.stories.application.CorrectFactUseCase
 import tallyvane.stories.application.Listening
@@ -27,6 +30,7 @@ public class ProductWiring(
     private val platform: PlatformWiring,
     private val model: ModelConfiguration,
     private val records: ProviderRecords,
+    private val personalValues: List<PersonalValuesProvider>,
 ) {
     private val transactions get() = platform.persistence.transactions
     private val clock = Clock.Wall()
@@ -35,7 +39,14 @@ public class ProductWiring(
     private val stories by lazy { storage.stories() }
     private val gateway by lazy {
         // The memo, the spending and the call log commit on their own, outside the request's one transaction.
-        ModelFactory().model(records, model.tokensADay.toLong(), platform.persistence.bookkeeping, clock)
+        ModelFactory().model(
+            records,
+            model.tokensADay.toLong(),
+            platform.persistence.bookkeeping,
+            clock,
+            personalValues,
+            LoggerFactory.getLogger(PersonalValuesMaskingModel::class.java),
+        )
     }
     private val reader by lazy { storage.reader(gateway, catalog.skills().map { it.slug }) }
     private val listening by lazy { Listening(storage.utterances(), stories, transactions, clock, platform.ids) }

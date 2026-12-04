@@ -18,6 +18,8 @@ dependencies {
     implementation(libs.exposed.kotlin.datetime)
     // Seals provider keys at rest.
     implementation(libs.tink)
+    // The log line of a refused call, which names the spec and never a value.
+    implementation(libs.slf4j.api)
 
     testFixturesApi(projects.platform.kernel)
 
