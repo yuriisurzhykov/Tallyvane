@@ -133,7 +133,7 @@ modules:
     publishes: [JobApplicationSentEvent, JobApplicationReturnedToNotSentEvent]
   # The fit between a vacancy and a person's experience: each requirement is covered, partly, not at all, or never
   # had, and the open required ones are asked one by one. Its routes open a comparison, show it, and take answers and
-  # declines to its questions. Not mounted by the server yet.
+  # declines to its questions.
   vacancymatching:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity, vacancies, experience]
@@ -142,7 +142,7 @@ modules:
   # application is sent. The domain and the ports of the application layer exist yet; later layers extend it.
   resume:
     layers: [domain, application]
-    reads: []
+    reads: [vacancies, experience, vacancymatching, resumecontacts, jobapplications]
     publishes: []
   # The memo for an interview about one application: what to say about the person and the company, what is still open
   # in the vacancy, and one question to ask. Only the domain layer exists yet: its points rest on known facts and

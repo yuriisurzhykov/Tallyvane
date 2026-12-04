@@ -9,6 +9,12 @@ dependencies {
     api(projects.platform.kernel)
     // `api`: the module graph draws the edge to platform events, so the application declares it.
     api(projects.platform.events)
+    // `api`: `reads` names these contracts, and the flows take the types they publish.
+    api(projects.modules.vacancies.contract)
+    api(projects.modules.experience.contract)
+    api(projects.modules.vacancymatching.contract)
+    api(projects.modules.resumecontacts.contract)
+    api(projects.modules.jobapplications.contract)
 
     testFixturesApi(projects.platform.kernel)
     testFixturesApi(projects.modules.resume.domain)
