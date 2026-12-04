@@ -11,6 +11,7 @@ key, so changing a prompt means a new version.
 | [`extract_experience_facts@2`](extract_experience_facts.json) | implemented | `POST /experience-entries` | Places and facts of a person's work, each fact quoting their words |
 | [`correct_experience_fact@2`](correct_experience_fact.json) | implemented | `POST /experience-fact-corrections` | One fact of experience replaced by the person's correction |
 | [`write_follow_up_question@1`](write_follow_up_question.json) | implemented | `POST /experience-entries` | The missing detail put as one question |
+| [`evaluate_requirement_coverage@1`](evaluate_requirement_coverage.json) | implemented | `POST /vacancy-comparisons/{vacancy}` | How far a person's facts cover each requirement of a vacancy, facts cited by short id |
 | `write_bullets@1` | planned | `GET /resume` | Résumé wording. The MVP builds the résumé by selection instead, 0 tokens |
 | `parse_vacancy@1` | planned | vacancies | Requirements of a vacancy the person pasted, matched to their skills |
 | `route_intent@1` | planned | `POST /words` | Which channel a free utterance belongs to (story, debrief, offer…) |

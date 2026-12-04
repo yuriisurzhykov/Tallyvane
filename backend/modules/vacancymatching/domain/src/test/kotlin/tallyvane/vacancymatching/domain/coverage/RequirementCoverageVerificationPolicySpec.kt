@@ -175,5 +175,67 @@ class RequirementCoverageVerificationPolicySpec :
                 accepted.map { it.requirementId } shouldContainExactly listOf(FIRST)
                 accepted.single().level shouldBe RequirementCoverageLevel.Missing
             }
+
+            "removes NUL and other control characters from a note" {
+                val policy = RequirementCoverageVerificationPolicy()
+
+                val accepted = policy.accept(
+                    listOf(requirement(FIRST)),
+                    listOf(proposal(FIRST, RequirementCoverageLevel.Missing, note = "a\u0000b\u0001c\u007fd\u009de")),
+                    FACTS,
+                )
+
+                accepted.single().note shouldBe "abcde"
+            }
+
+            "keeps newline and tab in a note" {
+                val policy = RequirementCoverageVerificationPolicy()
+
+                val accepted = policy.accept(
+                    listOf(requirement(FIRST)),
+                    listOf(proposal(FIRST, RequirementCoverageLevel.Missing, note = "one\ntwo\tthree")),
+                    FACTS,
+                )
+
+                accepted.single().note shouldBe "one\ntwo\tthree"
+            }
+
+            "removes a lone surrogate from a note" {
+                val policy = RequirementCoverageVerificationPolicy()
+
+                val accepted = policy.accept(
+                    listOf(requirement(FIRST)),
+                    listOf(
+                        proposal(FIRST, RequirementCoverageLevel.Missing, note = "a\uD83Db\uDE00c"),
+                    ),
+                    FACTS,
+                )
+
+                accepted.single().note shouldBe "abc"
+            }
+
+            "keeps a valid surrogate pair in a note" {
+                val policy = RequirementCoverageVerificationPolicy()
+
+                val accepted = policy.accept(
+                    listOf(requirement(FIRST)),
+                    listOf(proposal(FIRST, RequirementCoverageLevel.Missing, note = "ok😀")),
+                    FACTS,
+                )
+
+                accepted.single().note shouldBe "ok😀"
+            }
+
+            "gives a null note when only control characters remain" {
+                val policy = RequirementCoverageVerificationPolicy()
+
+                val accepted = policy.accept(
+                    listOf(requirement(FIRST)),
+                    listOf(proposal(FIRST, RequirementCoverageLevel.Missing, note = "\u0000\u0007\u001f")),
+                    FACTS,
+                )
+
+                accepted.single().note shouldBe null
+            }
         },
     )

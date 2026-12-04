@@ -132,16 +132,36 @@ modules:
     reads: [identity, vacancies]
     publishes: [JobApplicationSentEvent, JobApplicationReturnedToNotSentEvent]
   # The fit between a vacancy and a person's experience: each requirement is covered, partly, not at all, or never
-  # had, and the open required ones are asked one by one. Only contract, domain and application exist yet; later layers
-  # extend it.
+  # had, and the open required ones are asked one by one. Only contract, domain, application and infrastructure exist
+  # yet; later layers extend it.
   vacancymatching:
-    layers: [contract, domain, application]
+    layers: [contract, domain, application, infrastructure]
     reads: [identity, vacancies, experience]
+    publishes: []
+  # The resume for one vacancy, built from the facts and the contact details, edited by the person and frozen when the
+  # application is sent. Only the domain layer exists yet; later layers extend it.
+  resume:
+    layers: [domain]
+    reads: []
+    publishes: []
+  # The memo for an interview about one application: what to say about the person and the company, what is still open
+  # in the vacancy, and one question to ask. Only the domain layer exists yet: its points rest on known facts and
+  # requirements, and nothing else is read.
+  interviewpreparation:
+    layers: [domain]
+    reads: []
     publishes: []
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.
   catalog:
     layers: [contract, application, infrastructure]
+    reads: []
+    publishes: []
+
+  # The next step on the home screen and the reminders about it. Only the domain exists yet: the rules that pick
+  # the step and decide when a reminder is due. Later layers read the other modules.
+  nextstep:
+    layers: [domain]
     reads: []
     publishes: []
 
@@ -168,10 +188,6 @@ planned:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity]
     publishes: []
-  resume:
-    layers: [contract, domain, application, infrastructure, web]
-    reads: [jobs, documents]
-    publishes: [ResumeRendered]
   compensation:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity]

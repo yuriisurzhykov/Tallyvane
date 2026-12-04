@@ -33,8 +33,23 @@ public class RequirementCoverageVerificationPolicy {
     }
 
     private fun noteOf(note: String?): String? {
-        val cut = note?.take(NOTE_LIMIT) ?: return null
-        return if (cut.isNotEmpty() && cut.last().isHighSurrogate()) cut.dropLast(1) else cut
+        val safe = note?.let { withoutUnsafeCharacters(it) } ?: return null
+        val cut = safe.take(NOTE_LIMIT)
+        val whole = if (cut.isNotEmpty() && cut.last().isHighSurrogate()) cut.dropLast(1) else cut
+        return whole.ifBlank { null }
+    }
+
+    private fun withoutUnsafeCharacters(text: String): String = text.filterIndexed { index, _ -> isKept(text, index) }
+
+    private fun isKept(text: String, index: Int): Boolean {
+        val char = text[index]
+        return when {
+            char == '\n' || char == '\t' -> true
+            char.isISOControl() -> false
+            char.isHighSurrogate() -> index + 1 < text.length && text[index + 1].isLowSurrogate()
+            char.isLowSurrogate() -> index > 0 && text[index - 1].isHighSurrogate()
+            else -> true
+        }
     }
 
     private fun levelOf(proposal: ProposedRequirementCoverage?, known: List<Uuid>): RequirementCoverageLevel {

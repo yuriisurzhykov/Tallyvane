@@ -35,15 +35,41 @@ public class RequirementCoverageAssessmentFlow(private val clock: Clock) {
         proposed: List<ProposedRequirementCoverage>,
         experience: WorkExperienceView,
     ): List<RequirementCoverage> {
-        val now = YearMonth.from(clock.now().toJavaInstant().atZone(ZoneOffset.UTC))
+        val now = currentMonth()
         val factIds = experience.facts.map { it.id }.toSet()
         val checked = verification.accept(requirements, proposed, factIds)
-        return requirements.zip(checked) { requirement, coverage ->
-            val counted = yearsLevelOf(requirement, experience, now)?.let { withLevel(coverage, it) } ?: coverage
-            val unknown = counted.level == RequirementCoverageLevel.Missing &&
-                topics.covers(requirement, experience.missingTopics)
-            if (unknown) counted.declined() else counted
+        return requirements.zip(checked) { requirement, coverage -> countedOf(requirement, coverage, experience, now) }
+    }
+
+    /**
+     * The coverages of the [requirements] the model is not asked about. Each keeps its coverage from [previous], so an
+     * answer and a never-had stay, but its years are counted again from the workplaces and a remembered topic applies,
+     * as [assess] does. A requirement with no previous coverage gets none.
+     */
+    public fun retained(
+        requirements: List<RequirementToCover>,
+        previous: List<RequirementCoverage>,
+        experience: WorkExperienceView,
+    ): List<RequirementCoverage> {
+        val now = currentMonth()
+        val byRequirement = previous.associateBy { it.requirementId }
+        return requirements.mapNotNull { requirement ->
+            byRequirement[requirement.id]?.let { countedOf(requirement, it, experience, now) }
         }
+    }
+
+    private fun currentMonth(): YearMonth = YearMonth.from(clock.now().toJavaInstant().atZone(ZoneOffset.UTC))
+
+    private fun countedOf(
+        requirement: RequirementToCover,
+        coverage: RequirementCoverage,
+        experience: WorkExperienceView,
+        now: YearMonth,
+    ): RequirementCoverage {
+        val counted = yearsLevelOf(requirement, experience, now)?.let { withLevel(coverage, it) } ?: coverage
+        val unknown = counted.level == RequirementCoverageLevel.Missing &&
+            topics.covers(requirement, experience.missingTopics)
+        return if (unknown) counted.declined() else counted
     }
 
     private fun yearsLevelOf(

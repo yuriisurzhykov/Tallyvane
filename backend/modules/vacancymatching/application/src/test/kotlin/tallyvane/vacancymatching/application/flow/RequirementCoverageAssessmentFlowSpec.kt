@@ -239,4 +239,80 @@ class RequirementCoverageAssessmentFlowSpec :
             coverage.level shouldBe RequirementCoverageLevel.Missing
             coverage.answered shouldBe false
         }
+
+        "keeps the previous coverage of a requirement not asked about, and counts its years again" {
+            val previous = listOf(
+                RequirementCoverage(
+                    FIRST,
+                    RequirementCoveragePriority.Required,
+                    RequirementCoverageLevel.Present,
+                    listOf(FACT),
+                    "a note",
+                    true,
+                ),
+            )
+            val workplaces = listOf(workplace(OLD_WORKPLACE, "2016-01", "2016-12"))
+
+            val coverage = flowAt(NOW).retained(
+                listOf(requirement(FIRST, "5+ years of work")),
+                previous,
+                experience(workplaces = workplaces, facts = listOf(fact(FACT, null, emptyList()))),
+            ).single()
+
+            coverage shouldBe RequirementCoverage(
+                FIRST,
+                RequirementCoveragePriority.Required,
+                RequirementCoverageLevel.Partial,
+                listOf(FACT),
+                "a note",
+                true,
+            )
+        }
+
+        "keeps a never-had of a requirement not asked about, answered" {
+            val previous = listOf(
+                RequirementCoverage(
+                    FIRST,
+                    RequirementCoveragePriority.Required,
+                    RequirementCoverageLevel.NeverHad,
+                    emptyList(),
+                    null,
+                    true,
+                ),
+            )
+
+            val coverage = flowAt(NOW).retained(
+                listOf(requirement(FIRST, "Kubernetes", listOf("Kubernetes"))),
+                previous,
+                experience(missingTopics = listOf("Kubernetes")),
+            ).single()
+
+            coverage shouldBe previous.single()
+        }
+
+        "turns a missing requirement not asked about into never had when a remembered topic covers it" {
+            val previous = listOf(
+                RequirementCoverage(
+                    FIRST,
+                    RequirementCoveragePriority.Required,
+                    RequirementCoverageLevel.Missing,
+                    emptyList(),
+                    null,
+                    false,
+                ),
+            )
+
+            val coverage = flowAt(NOW).retained(
+                listOf(requirement(FIRST, "Kubernetes", listOf("Kubernetes"))),
+                previous,
+                experience(missingTopics = listOf("kubernetes")),
+            ).single()
+
+            coverage.level shouldBe RequirementCoverageLevel.NeverHad
+            coverage.answered shouldBe true
+        }
+
+        "gives no coverage for a requirement that has no previous coverage" {
+            flowAt(NOW).retained(listOf(requirement(FIRST, "Kafka")), emptyList(), experience()) shouldBe emptyList()
+        }
     })
