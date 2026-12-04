@@ -1132,8 +1132,9 @@ export interface paths {
         /**
          * Replace the contact details for the résumé header
          * @description Replaces what was kept, as a whole. A field left out is kept empty. A refusal keeps nothing and names each
-         *     field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; any field (`too_long`) when it is
-         *     longer than 200 characters.
+         *     field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; `phone` (`cannot_be_read`) when the
+         *     number cannot be read or is not valid, or has an extension; any field (`too_long`) when it is longer than 200
+         *     characters. A phone number is kept in E.164 (`+12065550100`); one without a country code is read as American.
          */
         put: operations["saveResumeContactDetails"];
         post?: never;

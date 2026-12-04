@@ -43,6 +43,10 @@ anthropic = "3.3.0"
 # YAML
 snakeyaml = "2.4"
 
+# Google's phone number library: reads a typed phone number and gives it back in E.164. Only resumecontacts
+# infrastructure names it.
+libphonenumber = "9.0.45"
+
 # Apache POI: reads and writes DOCX. Only platform:worddocument names it.
 apachePoi = "6.0.0"
 
@@ -134,6 +138,9 @@ tink = { group = "com.google.crypto.tink", name = "tink", version.ref = "tink" }
 
 # SnakeYAML
 snakeyaml = { group = "org.yaml", name = "snakeyaml", version.ref = "snakeyaml" }
+
+# libphonenumber. See the `libphonenumber` version comment above.
+libphonenumber = { group = "com.googlecode.libphonenumber", name = "libphonenumber", version.ref = "libphonenumber" }
 
 # Apache POI. See the `apachePoi` version comment above.
 apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "apachePoi" }

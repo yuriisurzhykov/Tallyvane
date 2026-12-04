@@ -11,6 +11,8 @@ dependencies {
     implementation(libs.exposed.core)
     implementation(libs.exposed.jdbc)
     implementation(libs.exposed.kotlin.datetime)
+    // Reads a typed phone number and gives it back in E.164; the domain never sees the library.
+    implementation(libs.libphonenumber)
 
     testImplementation(testFixtures(projects.modules.resumecontacts.application))
     testImplementation(testFixtures(projects.platform.kernel))

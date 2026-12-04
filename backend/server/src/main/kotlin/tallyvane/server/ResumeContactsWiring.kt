@@ -32,6 +32,7 @@ public class ResumeContactsWiring(private val platform: PlatformWiring) {
         SaveResumeContactDetailsUseCase.SaveResumeContactDetails(
             storage.repository(),
             platform.persistence.transactions,
+            storage.phoneNumbers(),
         )
     }
 
