@@ -142,7 +142,7 @@ modules:
   # application is sent. The domain and the ports of the application layer exist yet; later layers extend it.
   resume:
     layers: [domain, application, infrastructure]
-    reads: [identity, vacancies, experience, vacancymatching, resumecontacts, jobapplications]
+    reads: [identity, vacancies, experience, vacancymatching, resumecontacts, jobapplications, catalog]
     publishes: []
   # The memo for an interview about one application: what to say about the person and the company, what is still open
   # in the vacancy, and one question to ask. Only the domain layer exists yet: its points rest on known facts and

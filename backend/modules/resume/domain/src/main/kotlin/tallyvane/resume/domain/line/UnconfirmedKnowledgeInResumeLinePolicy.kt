@@ -19,12 +19,10 @@ public class UnconfirmedKnowledgeInResumeLinePolicy {
         knownNames: List<String>,
     ): List<String> {
         val numbers = reader.figuresIn(newText).filter { (_, value) -> allFacts.none { value in it.figures } }
-        val names = knownNames.filter { name -> reader.mentions(newText, name) && unnamedInFacts(name, allFacts) }
+        val names = knownNames.filter { name ->
+            reader.mentions(newText, name) && allFacts.none { reader.namesFact(it, name) }
+        }
         return (numbers.map { (text, _) -> text } + names).distinct()
-    }
-
-    private fun unnamedInFacts(name: String, allFacts: List<ResumeSourceFact>): Boolean = allFacts.none { fact ->
-        reader.mentions(fact.englishText, name) || fact.technologies.any { it.equals(name.trim(), ignoreCase = true) }
     }
 
     override fun toString(): String = "UnconfirmedKnowledgeInResumeLinePolicy"

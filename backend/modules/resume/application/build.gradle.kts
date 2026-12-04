@@ -15,6 +15,8 @@ dependencies {
     api(projects.modules.vacancymatching.contract)
     api(projects.modules.resumecontacts.contract)
     api(projects.modules.jobapplications.contract)
+    // `api`: `reads: [catalog]` names the skill list the line check takes its known names from.
+    api(projects.modules.catalog.contract)
     // `api`: the account-deleted subscriber names the event of identity's contract.
     api(projects.modules.identity.contract)
 
@@ -26,6 +28,7 @@ dependencies {
     testFixturesImplementation(libs.kotlinx.coroutines.core)
 
     testImplementation(testFixtures(project()))
+    testImplementation(testFixtures(projects.modules.catalog.contract))
     testImplementation(testFixtures(projects.platform.kernel))
     testImplementation(libs.kotlinx.coroutines.core)
 }

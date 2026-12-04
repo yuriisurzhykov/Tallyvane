@@ -28,6 +28,13 @@ internal class ResumeTextReader {
         return trimmed.isNotEmpty() && pattern.containsMatchIn(text)
     }
 
+    /**
+     * Whether [fact] names [name]: its English text mentions it as a whole word, or one of its technologies is it,
+     * ignoring case.
+     */
+    fun namesFact(fact: ResumeSourceFact, name: String): Boolean =
+        mentions(fact.englishText, name) || fact.technologies.any { it.equals(name.trim(), ignoreCase = true) }
+
     override fun toString(): String = "ResumeTextReader"
 
     private companion object {
