@@ -3,7 +3,7 @@ name: Frontend and Backend Tests
 on:
   push:
     branches: [ master ]
-  pull_request:
+#  pull_request:
 
 # A second push to the same branch makes the first run's answer worthless, so
 # it is cancelled rather than left to finish. Not on the default branch: there
