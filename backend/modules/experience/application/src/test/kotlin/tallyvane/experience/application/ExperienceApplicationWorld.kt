@@ -13,12 +13,12 @@ import tallyvane.experience.application.usecase.record.RecordWorkExperienceFromW
 import tallyvane.experience.domain.entry.ExperienceEntryProcessingState
 import tallyvane.experience.domain.fact.ExperienceFactCategory
 import tallyvane.experience.domain.fact.ProposedExperienceFact
+import tallyvane.experience.domain.workplace.WorkMonthText
 import tallyvane.experience.domain.workplace.WorkPeriod
 import tallyvane.experience.domain.workplace.Workplace
 import tallyvane.platform.kernel.ClockFake
 import tallyvane.platform.kernel.IdGeneratorFake
 import tallyvane.platform.kernel.TransactionRunnerFake
-import java.time.YearMonth
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -76,7 +76,7 @@ class ExperienceApplicationWorld {
         started: String? = null,
         account: Uuid = ADA,
     ): Workplace {
-        val period = WorkPeriod(started?.let(YearMonth::parse), null)
+        val period = WorkPeriod(WorkMonthText().read(started), null)
         val workplace = Workplace.restore(Uuid.random(), account, company, position, period)
         workplaces.save(workplace)
         return workplace
@@ -114,7 +114,7 @@ class ExperienceApplicationWorld {
         ): HeardExperienceWorkplace = HeardExperienceWorkplace(
             company,
             position,
-            WorkPeriod(started?.let(YearMonth::parse), null),
+            WorkPeriod(WorkMonthText().read(started), null),
             facts.toList(),
         )
     }

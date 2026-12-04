@@ -1763,7 +1763,9 @@ export interface components {
             id: string;
             company?: string;
             position?: string;
+            /** @description YYYY-MM, or YYYY when only the year is known */
             started_month?: string;
+            /** @description YYYY-MM, or YYYY when only the year is known */
             ended_month?: string;
             facts: components["schemas"]["ExperienceFact"][];
         };

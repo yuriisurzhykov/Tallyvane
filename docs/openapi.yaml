@@ -2429,8 +2429,8 @@ components:
         id: {type: string, format: uuid}
         company: {type: string}
         position: {type: string}
-        started_month: {type: string, pattern: "^[0-9]{4}-[0-9]{2}$"}
-        ended_month: {type: string, pattern: "^[0-9]{4}-[0-9]{2}$"}
+        started_month: {type: string, description: "YYYY-MM, or YYYY when only the year is known", pattern: "^[0-9]{4}(-[0-9]{2})?$"}
+        ended_month: {type: string, description: "YYYY-MM, or YYYY when only the year is known", pattern: "^[0-9]{4}(-[0-9]{2})?$"}
         facts:
           type: array
           items:

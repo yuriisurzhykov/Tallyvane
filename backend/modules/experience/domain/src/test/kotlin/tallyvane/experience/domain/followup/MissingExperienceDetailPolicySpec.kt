@@ -6,16 +6,16 @@ import tallyvane.experience.domain.entry.TextFragmentPosition
 import tallyvane.experience.domain.fact.ExperienceFact
 import tallyvane.experience.domain.fact.ExperienceFactCategory
 import tallyvane.experience.domain.fact.ExperienceFactQuote
+import tallyvane.experience.domain.workplace.WorkMonth
 import tallyvane.experience.domain.workplace.WorkPeriod
 import tallyvane.experience.domain.workplace.Workplace
-import java.time.YearMonth
 import kotlin.uuid.Uuid
 
 private val ADA = Uuid.parse("00000000-0000-7000-8000-0000000000a1")
 private val ENTRY = Uuid.parse("00000000-0000-7000-8000-0000000000b1")
 private val FACT = Uuid.parse("00000000-0000-7000-8000-0000000000c1")
 private val WORKPLACE = Uuid.parse("00000000-0000-7000-8000-0000000000d1")
-private val STARTED = WorkPeriod(YearMonth.of(2020, 3), null)
+private val STARTED = WorkPeriod(WorkMonth.ofMonth(2020, 3), null)
 private val NOTHING_ASKED = emptySet<MissingExperienceDetailKind>()
 
 class MissingExperienceDetailPolicySpec : StringSpec() {
@@ -39,6 +39,22 @@ class MissingExperienceDetailPolicySpec : StringSpec() {
             val undated = Workplace.restore(WORKPLACE, ADA, "Acme Pay", null, WorkPeriod(null, null))
 
             firstMissing(facts, undated) shouldBe MissingExperienceDetailKind.Period
+        }
+
+        "asks for the period when its start is known only by the year" {
+            val facts = listOf(fact(ExperienceFactCategory.Project))
+            val yearOnly = Workplace.restore(WORKPLACE, ADA, "Acme Pay", null, WorkPeriod(WorkMonth.ofYear(2020), null))
+
+            firstMissing(facts, yearOnly) shouldBe MissingExperienceDetailKind.Period
+        }
+
+        "asks for the period once only, when the person did not remember the month" {
+            val facts = listOf(fact(ExperienceFactCategory.Workplace))
+            val undated = Workplace.restore(WORKPLACE, ADA, "Acme Pay", null, WorkPeriod(null, null))
+            val asked = setOf(MissingExperienceDetailKind.Period)
+
+            MissingExperienceDetailPolicy().firstMissing(facts, undated, asked) shouldBe
+                MissingExperienceDetailKind.PersonalContribution
         }
 
         "asks for the person's own part when every fact is about the workplace" {

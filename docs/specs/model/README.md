@@ -8,8 +8,8 @@ key, so changing a prompt means a new version.
 |---|---|---|---|
 | [`extract_facts@1`](extract_facts.json) | implemented | `POST /words` | Facts from what the person said, each quoting their words |
 | [`correct_fact@1`](correct_fact.json) | implemented | `POST /corrections` | One fact replaced by the person's correction |
-| [`extract_experience_facts@1`](extract_experience_facts.json) | implemented | `POST /experience-entries` | Places and facts of a person's work, each fact quoting their words |
-| [`correct_experience_fact@1`](correct_experience_fact.json) | implemented | `POST /experience-fact-corrections` | One fact of experience replaced by the person's correction |
+| [`extract_experience_facts@2`](extract_experience_facts.json) | implemented | `POST /experience-entries` | Places and facts of a person's work, each fact quoting their words |
+| [`correct_experience_fact@2`](correct_experience_fact.json) | implemented | `POST /experience-fact-corrections` | One fact of experience replaced by the person's correction |
 | [`write_follow_up_question@1`](write_follow_up_question.json) | implemented | `POST /experience-entries` | The missing detail put as one question |
 | `write_bullets@1` | planned | `GET /resume` | Résumé wording. The MVP builds the résumé by selection instead, 0 tokens |
 | `parse_vacancy@1` | planned | vacancies | Requirements of a vacancy the person pasted, matched to their skills |

@@ -22,7 +22,7 @@ public class MatchingWorkplacePolicy {
 
     private fun startOf(workplace: Workplace): YearMonth? {
         val starts = mutableListOf<YearMonth>()
-        workplace.writeTo { _: Uuid, _, _, _, period -> starts.addAll(listOfNotNull(period.startedMonth)) }
+        workplace.writeTo { _: Uuid, _, _, _, period -> starts.addAll(listOfNotNull(period.startSortKey())) }
         return starts.firstOrNull()
     }
 

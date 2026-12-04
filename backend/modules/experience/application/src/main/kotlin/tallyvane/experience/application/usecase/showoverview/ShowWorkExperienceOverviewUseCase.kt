@@ -6,6 +6,7 @@ import tallyvane.experience.application.model.FactOverviewView
 import tallyvane.experience.application.model.WorkExperienceOverviewView
 import tallyvane.experience.application.model.WorkplaceOverviewView
 import tallyvane.experience.application.model.WorkplaceSnapshot
+import tallyvane.experience.domain.workplace.WorkMonthText
 import tallyvane.platform.kernel.TransactionRunner
 import tallyvane.platform.kernel.UseCase
 import tallyvane.platform.kernel.Verdict
@@ -29,6 +30,8 @@ public interface ShowWorkExperienceOverviewUseCase : UseCase {
         private val repositories: ExperienceRepositories,
         private val transactions: TransactionRunner,
     ) : ShowWorkExperienceOverviewUseCase {
+        private val months = WorkMonthText()
+
         override suspend fun show(request: ShowWorkExperienceOverviewRequest): ShowWorkExperienceOverviewOutcome =
             transactions.inTransaction {
                 Verdict.Rollback(ShowWorkExperienceOverviewOutcome.Shown(overview(request.account)))
@@ -39,7 +42,7 @@ public interface ShowWorkExperienceOverviewUseCase : UseCase {
             val workplaces = repositories.workplaces.ofAccount(account)
                 .map { WorkplaceSnapshot.of(it) }
                 .sortedWith(
-                    compareByDescending<WorkplaceSnapshot, YearMonth?>(nullsFirst()) { it.period.startedMonth }
+                    compareByDescending<WorkplaceSnapshot, YearMonth?>(nullsFirst()) { it.period.startSortKey() }
                         .thenBy { it.id.toString() },
                 )
                 .map { workplace(it, facts[it.id].orEmpty()) }
@@ -63,8 +66,8 @@ public interface ShowWorkExperienceOverviewUseCase : UseCase {
                 workplace.id,
                 workplace.company,
                 workplace.position,
-                workplace.period.startedMonth?.toString(),
-                workplace.period.endedMonth?.toString(),
+                workplace.period.startedMonth?.let(months::write),
+                workplace.period.endedMonth?.let(months::write),
                 facts,
             )
 

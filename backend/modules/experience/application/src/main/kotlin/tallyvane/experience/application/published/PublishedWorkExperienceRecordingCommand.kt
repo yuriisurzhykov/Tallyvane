@@ -13,6 +13,7 @@ import tallyvane.experience.contract.command.WorkExperienceRecordingCommand
 import tallyvane.experience.contract.model.ExperienceRecordingDraftView
 import tallyvane.experience.contract.model.ExperienceRecordingRequestView
 import tallyvane.experience.contract.model.WorkplaceView
+import tallyvane.experience.domain.workplace.WorkMonthText
 import tallyvane.platform.kernel.Clock
 import tallyvane.platform.kernel.IdGenerator
 import kotlin.uuid.Uuid
@@ -34,6 +35,7 @@ public class PublishedWorkExperienceRecordingCommand(
     private val acceptance = ExperienceFactAcceptance(catalog, ids)
     private val restoration = ExperienceRecordingDraftRestoration(clock)
     private val views = ExperienceFactViews()
+    private val months = WorkMonthText()
 
     override suspend fun prepareRecording(request: ExperienceRecordingRequestView): ExperienceRecordingDraftView {
         val prepared = flow.prepare(request)
@@ -89,8 +91,8 @@ public class PublishedWorkExperienceRecordingCommand(
         id,
         place.company,
         place.position,
-        place.period.startedMonth?.toString(),
-        place.period.endedMonth?.toString(),
+        place.period.startedMonth?.let(months::write),
+        place.period.endedMonth?.let(months::write),
     )
 
     override fun toString(): String = "PublishedWorkExperienceRecordingCommand"

@@ -1,5 +1,5 @@
 {
-  "spec": "correct_experience_fact@1",
+  "spec": "correct_experience_fact@2",
   "tier": "fast",
   "endpoint": "POST /experience-fact-corrections",
   "purpose": "Restate one fact as the person's new words correct it.",
@@ -23,7 +23,7 @@
   "output_schema": {
     "type": "object",
     "required": ["workplaces", "facts"],
-    "description": "The same shape as extract_experience_facts@1, with at most one fact.",
+    "description": "The same shape as extract_experience_facts@2, with at most one fact.",
     "properties": {
       "workplaces": {"type": "array", "items": {"type": "object"}},
       "facts": {"type": "array", "maxItems": 1, "items": {"type": "object", "required": ["category", "textEn", "quotes"]}}
@@ -36,7 +36,7 @@
     ]
   },
   "backend_checks": [
-    "The new fact quotes only the new words, by the same checks as extract_experience_facts@1; the first proposal that passes them is taken.",
+    "The new fact quotes only the new words, by the same checks as extract_experience_facts@2; the first proposal that passes them is taken.",
     "When none passes, the words are kept and the old fact stays (409).",
     "The old fact is never rewritten: it is kept as replaced by the new one."
   ]

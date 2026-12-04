@@ -13,8 +13,10 @@ Rules for "workplaces":
   give dates and name no place, list one entry with "company" and "position" null. When they give neither, answer [].
 - For the person's own project use the company "Pet project". For work for themselves, freelance or self-employment, use
   the company "Freelance".
-- "started" and "ended" are YYYY-MM. When the words give no month, use null; never guess one. "ended" is null while the
+- "started" and "ended" are YYYY-MM when the words give the month, or YYYY when they give only the year (1900 to 2099).
+  Never guess a month for a year, never give a day, and use null when the words give no year. "ended" is null while the
   person still works there.
+- A length of time is never a date. "5 years", "3-5 years" or "for two years" give no "started" and no "ended".
 
 Rules for "facts":
 - "workplace" is the number, counted from 0, of the entry of "workplaces" the words tie the fact to; null when they tie it

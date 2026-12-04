@@ -22,8 +22,8 @@ import tallyvane.experience.application.usecase.record.RecordWorkExperienceFromW
 import tallyvane.experience.contract.event.WorkExperienceChangedEvent
 import tallyvane.experience.domain.entry.ExperienceEntryProcessingState
 import tallyvane.experience.domain.fact.ExperienceFactCategory
+import tallyvane.experience.domain.workplace.WorkMonth
 import tallyvane.platform.kernel.UntrustedText
-import java.time.YearMonth
 import kotlin.uuid.Uuid
 
 private const val WORDS = "I rewrote the payments service."
@@ -259,8 +259,19 @@ class RecordWorkExperienceFromWordsSpec :
             world.record("Since January 2020.", workplaceId = acme.id(), answeringDetail = "period")
 
             val kept = world.workplaces.ofAccount(ADA).single()
-            WorkplaceSnapshot.of(kept).period.startedMonth shouldBe YearMonth.parse("2020-01")
+            WorkplaceSnapshot.of(kept).period.startedMonth shouldBe WorkMonth.ofMonth(2020, 1)
             world.events.events shouldHaveSize 1
+        }
+
+        "refines a start known only by its year when the answer to the period question names the month" {
+            val world = ExperienceApplicationWorld()
+            val acme = world.workplace("Acme", started = "2020")
+            world.hearsAt(place(null, started = "2020-03"))
+
+            world.record("Since March 2020.", workplaceId = acme.id(), answeringDetail = "period")
+
+            val kept = world.workplaces.ofAccount(ADA).single()
+            WorkplaceSnapshot.of(kept).period.startedMonth shouldBe WorkMonth.ofMonth(2020, 3)
         }
 
         "fills a workplace known by its position when asked for the company" {

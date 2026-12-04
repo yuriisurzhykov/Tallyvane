@@ -28,6 +28,7 @@ import tallyvane.experience.application.usecase.showoverview.ShowWorkExperienceO
 import tallyvane.experience.application.usecase.showworkplaceentries.ShowWorkplaceExperienceEntriesUseCase
 import tallyvane.experience.domain.fact.ExperienceFactCategory
 import tallyvane.experience.domain.fact.ProposedExperienceFact
+import tallyvane.experience.domain.workplace.WorkMonth
 import tallyvane.experience.domain.workplace.WorkPeriod
 import tallyvane.experience.web.factory.ExperienceRoutesFactory
 import tallyvane.platform.http.APP_ORIGIN
@@ -41,7 +42,6 @@ import tallyvane.platform.idempotency.LedgerFake
 import tallyvane.platform.kernel.ClockFake
 import tallyvane.platform.kernel.IdGeneratorFake
 import tallyvane.platform.kernel.TransactionRunnerFake
-import java.time.YearMonth
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -111,7 +111,7 @@ class ExperienceRoutesHarness {
         val outcome = if (company == null) {
             ExperienceExtractionOutcome.Extracted(emptyList(), listOf(fact))
         } else {
-            val period = WorkPeriod(YearMonth.parse("2021-06"), null)
+            val period = WorkPeriod(WorkMonth.ofMonth(2021, 6), null)
             ExperienceExtractionOutcome.Extracted(
                 listOf(HeardExperienceWorkplace(company, null, period, listOf(fact))),
                 emptyList(),

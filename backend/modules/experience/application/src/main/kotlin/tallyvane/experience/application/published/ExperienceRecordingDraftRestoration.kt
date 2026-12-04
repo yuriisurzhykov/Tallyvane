@@ -10,15 +10,17 @@ import tallyvane.experience.contract.model.ExperienceRecordingDraftView
 import tallyvane.experience.domain.entry.ExperienceEntry
 import tallyvane.experience.domain.fact.ExperienceFactCategory
 import tallyvane.experience.domain.fact.ProposedExperienceFact
+import tallyvane.experience.domain.workplace.WorkMonthText
 import tallyvane.experience.domain.workplace.WorkPeriod
 import tallyvane.platform.kernel.Clock
-import java.time.YearMonth
 
 /**
  * Turns a draft back into what the recording flow keeps: the entry under the draft's id, and the draft's facts as
  * proposals, to be verified again, each with its id promised.
  */
 internal class ExperienceRecordingDraftRestoration(private val clock: Clock) {
+    private val months = WorkMonthText()
+
     fun prepared(draft: ExperienceRecordingDraftView): PreparedExperienceRecording {
         val status = ExperienceRecordingModelStatus.entries.first { it.contractName == draft.modelStatus }
         return when (status) {
@@ -47,7 +49,7 @@ internal class ExperienceRecordingDraftRestoration(private val clock: Clock) {
             HeardExperienceWorkplace(
                 place.company,
                 place.position,
-                WorkPeriod(place.startedMonth?.let(YearMonth::parse), place.endedMonth?.let(YearMonth::parse)),
+                WorkPeriod(months.read(place.startedMonth), months.read(place.endedMonth)),
                 proposals.filter { it.first.workplaceId == place.id }.map { it.second },
             )
         }
