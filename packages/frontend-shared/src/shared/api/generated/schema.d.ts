@@ -1206,6 +1206,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/experience-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tell something about your work
+         * @description Keeps the words and the facts that quote them, filed under the workplaces the words name, and answers with the
+         *     facts that are new and at most one question. An answer to that question sends back its `detail` as
+         *     `answering_detail`, its `entry_id` as `answering_entry_id` and, when it has one, its `workplace_id`.
+         *
+         *     `400` for blank words. `422` for words that are too long, or an unknown channel or question. `404` for a
+         *     workplace or an entry that is not the person's. `503` when the model is unavailable and `429` when today's
+         *     allowance is spent: in both the words are saved.
+         */
+        post: operations["recordWorkExperience"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/experience-fact-corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct a fact in your own words
+         * @description Replaces the fact with one that quotes the new words. The old fact is kept as replaced.
+         *
+         *     `400` for blank words, `422` for words that are too long, `404` for a fact that is not a live fact of the
+         *     person, `409` when nothing in the words changes it. `503` when the model is unavailable and `429` when today's
+         *     allowance is spent: in both the words are saved.
+         */
+        post: operations["correctExperienceFact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-experience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Everything you have told about your work
+         * @description Workplaces come latest start first, those with no known start last. Facts come in the order they were said.
+         */
+        get: operations["showWorkExperience"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workplace-experience/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your own words behind one workplace */
+        get: operations["showWorkplaceExperience"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/speech-recognition-configuration": {
         parameters: {
             query?: never;
@@ -1425,6 +1512,83 @@ export interface components {
             summary: string;
             /** @enum {string} */
             priority: "required" | "nice_to_have";
+        };
+        /** @enum {string} */
+        ExperienceInputChannel: "voice" | "typed" | "document_import" | "requirement_answer" | "fact_correction" | "resume_line_edit";
+        /** @enum {string} */
+        ExperienceDetail: "company" | "period" | "personal_contribution" | "measurable_outcome";
+        RecordWorkExperienceRequest: {
+            words: string;
+            channel: components["schemas"]["ExperienceInputChannel"];
+            answering_detail?: components["schemas"]["ExperienceDetail"];
+            /**
+             * Format: uuid
+             * @description The workplace open or asked about. A place the words name wins over it.
+             */
+            workplace_id?: string;
+            /**
+             * Format: uuid
+             * @description The entry the answered question was about.
+             */
+            answering_entry_id?: string;
+        };
+        RecordedWorkExperience: {
+            /** @description Only the facts that are new. */
+            facts: components["schemas"]["ExperienceFact"][];
+            question?: components["schemas"]["FollowUpQuestion"];
+        };
+        FollowUpQuestion: {
+            detail: components["schemas"]["ExperienceDetail"];
+            text: string;
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: uuid */
+            workplace_id?: string;
+        };
+        ExperienceFact: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            category: "workplace" | "project" | "technology" | "result" | "mentoring" | "documentation";
+            /** @description The person's own words, character for character. */
+            quote: string;
+            /** Format: date-time */
+            said_at: string;
+            channel: components["schemas"]["ExperienceInputChannel"];
+        };
+        CorrectExperienceFactRequest: {
+            /** Format: uuid */
+            fact_id: string;
+            words: string;
+        };
+        WorkExperience: {
+            workplaces: components["schemas"]["Workplace"][];
+            without_workplace: components["schemas"]["ExperienceFact"][];
+        };
+        Workplace: {
+            /** Format: uuid */
+            id: string;
+            company?: string;
+            position?: string;
+            started_month?: string;
+            ended_month?: string;
+            facts: components["schemas"]["ExperienceFact"][];
+        };
+        WorkplaceExperience: {
+            entries: components["schemas"]["ExperienceEntry"][];
+        };
+        ExperienceEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            said_at: string;
+            channel: components["schemas"]["ExperienceInputChannel"];
+            words: string;
+            highlights: components["schemas"]["TextHighlight"][];
+        };
+        TextHighlight: {
+            start: number;
+            end: number;
         };
         Resume: {
             skills: string[];
@@ -3195,6 +3359,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    recordWorkExperience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordWorkExperienceRequest"];
+            };
+        };
+        responses: {
+            /** @description The facts that are new, and the question to ask next, if any. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordedWorkExperience"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    correctExperienceFact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectExperienceFactRequest"];
+            };
+        };
+        responses: {
+            /** @description The fact that replaced the old one. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceFact"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showWorkExperience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workplaces with their facts, and the facts that have no workplace. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkExperience"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showWorkplaceExperience: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What was said, with the places the facts of the workplace quote. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkplaceExperience"];
                 };
             };
             default: components["responses"]["Problem"];

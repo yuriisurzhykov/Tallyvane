@@ -1,0 +1,70 @@
+{
+  "spec": "extract_experience_facts@1",
+  "tier": "fast",
+  "endpoint": "POST /experience-entries",
+  "purpose": "Read the places a person speaks of and the facts about their work. The model translates and quotes; the backend keeps only what the words prove.",
+  "prompt": "backend/modules/experience/infrastructure/src/main/resources/prompts/extract_experience_facts.txt",
+  "input_schema": {
+    "type": "object",
+    "required": ["words", "skills"],
+    "properties": {
+      "words": {"type": "string", "maxLength": 20000, "description": "The person's speech, sent as a JSON string so it stays data."},
+      "skills": {"type": "array", "items": {"type": "string"}, "description": "Catalog skill slugs the model may credit."},
+      "topic": {"type": "string", "description": "The prepared English question the words answer; left out when they answer none."}
+    }
+  },
+  "input_example": {
+    "words": "At Acme I cut the build from 20 to 5 minutes.",
+    "skills": ["architecture", "kotlin", "mentoring"]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["workplaces", "facts"],
+    "properties": {
+      "workplaces": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "company": {"type": ["string", "null"], "description": "'Pet project' for an own project, 'Freelance' for self-employment."},
+            "position": {"type": ["string", "null"]},
+            "started": {"type": ["string", "null"], "description": "YYYY-MM"},
+            "ended": {"type": ["string", "null"], "description": "YYYY-MM"}
+          }
+        }
+      },
+      "facts": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": ["category", "textEn", "quotes"],
+          "properties": {
+            "category": {"type": "string", "enum": ["workplace", "project", "technology", "result", "mentoring", "documentation"]},
+            "textEn": {"type": "string", "maxLength": 400, "description": "One English sentence."},
+            "quotes": {"type": "array", "items": {"type": "string"}, "description": "Exact fragments of words."},
+            "figures": {"type": "array", "items": {"type": "number"}},
+            "tech": {"type": "array", "items": {"type": "string"}},
+            "skills": {"type": "array", "items": {"type": "string"}},
+            "workplace": {"type": ["integer", "null"], "description": "Number of the entry of workplaces, from 0."}
+          }
+        }
+      }
+    }
+  },
+  "output_example": {
+    "workplaces": [{"company": "Acme", "position": null, "started": null, "ended": null}],
+    "facts": [
+      {"category": "result", "textEn": "Cut the build from 20 to 5 minutes", "quotes": ["I cut the build from 20 to 5 minutes"], "figures": [20, 5], "tech": [], "skills": [], "workplace": 0}
+    ]
+  },
+  "backend_checks": [
+    "An answer that is not this JSON, an unknown category or a workplace number outside the list makes the whole answer unavailable. The words are kept, marked as not processed (503 unavailable, 429 over budget).",
+    "At least one quote stands in the words letter for letter, on whole words and whole numbers; other quotes are dropped.",
+    "Every figure is written in digits in one of the kept quotes, else the fact is dropped. Digits straight after a letter are part of a name.",
+    "Skills not in the catalog are dropped.",
+    "A date without a month is not kept.",
+    "A place with neither company nor position creates no workplace.",
+    "A fact repeating a live fact is dropped; at most 20 facts a recording."
+  ]
+}

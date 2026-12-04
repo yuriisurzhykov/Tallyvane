@@ -1,0 +1,30 @@
+{
+  "spec": "write_follow_up_question@1",
+  "tier": "fast",
+  "endpoint": "POST /experience-entries",
+  "purpose": "Put the one missing detail as a question in the language of the person's words. The backend decides what is missing.",
+  "prompt": "backend/modules/experience/infrastructure/src/main/resources/prompts/write_follow_up_question.txt",
+  "input_schema": {
+    "type": "object",
+    "required": ["words", "missing"],
+    "properties": {
+      "words": {"type": "string", "maxLength": 20000},
+      "missing": {"type": "string", "enum": ["company", "period", "personal_contribution", "measurable_outcome"]}
+    }
+  },
+  "input_example": {"words": "We moved the app to Kotlin.", "missing": "personal_contribution"},
+  "output_schema": {
+    "type": "object",
+    "required": ["status"],
+    "properties": {
+      "status": {"type": "string", "enum": ["question", "nothing_to_ask", "unsure"]},
+      "question": {"type": ["string", "null"], "maxLength": 200}
+    }
+  },
+  "output_example": {"status": "question", "question": "What was your own part in the move to Kotlin?"},
+  "backend_checks": [
+    "'nothing_to_ask' means no question is asked.",
+    "'unsure', a blank or over-long question, an unreadable answer or a failed call means the prepared question is shown.",
+    "At most one question after a recording."
+  ]
+}

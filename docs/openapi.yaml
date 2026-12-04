@@ -74,6 +74,9 @@ tags:
     description: The contact details a person puts in the header of their résumé. Never sent to the model.
   - name: speechrecognition
     description: Which speech recognition the client uses, chosen by the deploy. Nothing is stored.
+  - name: experience
+    description: What a person has told about their work, kept as facts that quote their own words, under their workplaces.
+
 paths:
   /health:
     get:
@@ -1685,6 +1688,121 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /experience-entries:
+    post:
+      tags: [experience]
+      operationId: recordWorkExperience
+      summary: Tell something about your work
+      description: |
+        Keeps the words and the facts that quote them, filed under the workplaces the words name, and answers with the
+        facts that are new and at most one question. An answer to that question sends back its `detail` as
+        `answering_detail`, its `entry_id` as `answering_entry_id` and, when it has one, its `workplace_id`.
+
+        `400` for blank words. `422` for words that are too long, or an unknown channel or question. `404` for a
+        workplace or an entry that is not the person's. `503` when the model is unavailable and `429` when today's
+        allowance is spent: in both the words are saved.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordWorkExperienceRequest"
+      responses:
+        "200":
+          description: The facts that are new, and the question to ask next, if any.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordedWorkExperience"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /experience-fact-corrections:
+    post:
+      tags: [experience]
+      operationId: correctExperienceFact
+      summary: Correct a fact in your own words
+      description: |
+        Replaces the fact with one that quotes the new words. The old fact is kept as replaced.
+
+        `400` for blank words, `422` for words that are too long, `404` for a fact that is not a live fact of the
+        person, `409` when nothing in the words changes it. `503` when the model is unavailable and `429` when today's
+        allowance is spent: in both the words are saved.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrectExperienceFactRequest"
+      responses:
+        "200":
+          description: The fact that replaced the old one.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExperienceFact"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /work-experience:
+    get:
+      tags: [experience]
+      operationId: showWorkExperience
+      summary: Everything you have told about your work
+      description: |
+        Workplaces come latest start first, those with no known start last. Facts come in the order they were said.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The workplaces with their facts, and the facts that have no workplace.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkExperience"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /workplace-experience/{id}:
+    get:
+      tags: [experience]
+      operationId: showWorkplaceExperience
+      summary: Your own words behind one workplace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: What was said, with the places the facts of the workplace quote.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkplaceExperience"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /speech-recognition-configuration:
     get:
       tags: [speechrecognition]
@@ -1987,6 +2105,111 @@ components:
         end: {type: integer, minimum: 0}
         summary: {type: string, maxLength: 200}
         priority: {type: string, enum: [required, nice_to_have]}
+    ExperienceInputChannel:
+      type: string
+      enum: [voice, typed, document_import, requirement_answer, fact_correction, resume_line_edit]
+    ExperienceDetail:
+      type: string
+      enum: [company, period, personal_contribution, measurable_outcome]
+    RecordWorkExperienceRequest:
+      type: object
+      required: [words, channel]
+      properties:
+        words: {type: string, maxLength: 20000}
+        channel:
+          $ref: "#/components/schemas/ExperienceInputChannel"
+        answering_detail:
+          $ref: "#/components/schemas/ExperienceDetail"
+        workplace_id: {type: string, format: uuid, description: "The workplace open or asked about. A place the words name wins over it."}
+        answering_entry_id: {type: string, format: uuid, description: "The entry the answered question was about."}
+    RecordedWorkExperience:
+      type: object
+      required: [facts]
+      properties:
+        facts:
+          type: array
+          description: "Only the facts that are new."
+          items:
+            $ref: "#/components/schemas/ExperienceFact"
+        question:
+          $ref: "#/components/schemas/FollowUpQuestion"
+    FollowUpQuestion:
+      type: object
+      required: [detail, text, entry_id]
+      properties:
+        detail:
+          $ref: "#/components/schemas/ExperienceDetail"
+        text: {type: string}
+        entry_id: {type: string, format: uuid}
+        workplace_id: {type: string, format: uuid}
+    ExperienceFact:
+      type: object
+      required: [id, category, quote, said_at, channel]
+      properties:
+        id: {type: string, format: uuid}
+        category: {type: string, enum: [workplace, project, technology, result, mentoring, documentation]}
+        quote: {type: string, description: "The person's own words, character for character."}
+        said_at: {type: string, format: date-time}
+        channel:
+          $ref: "#/components/schemas/ExperienceInputChannel"
+    CorrectExperienceFactRequest:
+      type: object
+      required: [fact_id, words]
+      properties:
+        fact_id: {type: string, format: uuid}
+        words: {type: string, maxLength: 20000}
+    WorkExperience:
+      type: object
+      required: [workplaces, without_workplace]
+      properties:
+        workplaces:
+          type: array
+          items:
+            $ref: "#/components/schemas/Workplace"
+        without_workplace:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceFact"
+    Workplace:
+      type: object
+      required: [id, facts]
+      properties:
+        id: {type: string, format: uuid}
+        company: {type: string}
+        position: {type: string}
+        started_month: {type: string, pattern: "^[0-9]{4}-[0-9]{2}$"}
+        ended_month: {type: string, pattern: "^[0-9]{4}-[0-9]{2}$"}
+        facts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceFact"
+    WorkplaceExperience:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceEntry"
+    ExperienceEntry:
+      type: object
+      required: [id, said_at, channel, words, highlights]
+      properties:
+        id: {type: string, format: uuid}
+        said_at: {type: string, format: date-time}
+        channel:
+          $ref: "#/components/schemas/ExperienceInputChannel"
+        words: {type: string, maxLength: 20000}
+        highlights:
+          type: array
+          items:
+            $ref: "#/components/schemas/TextHighlight"
+    TextHighlight:
+      type: object
+      required: [start, end]
+      properties:
+        start: {type: integer, minimum: 0}
+        end: {type: integer, minimum: 0}
     Resume:
       type: object
       required: [roles, skills]

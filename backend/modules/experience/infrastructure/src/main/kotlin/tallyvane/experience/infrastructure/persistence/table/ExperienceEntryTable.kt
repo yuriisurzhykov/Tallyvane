@@ -12,6 +12,7 @@ internal object ExperienceEntryTable : Table("experience.entries") {
     val words = text("words")
     val channel = text("channel")
     val saidAt = timestamp("said_at")
+    val processingState = text("processing_state")
 
     override val primaryKey = PrimaryKey(id)
 }
