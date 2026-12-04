@@ -36,7 +36,7 @@ export function useSpeechRecording(): SpeechRecording {
     const [levels, setLevels] = useState(SILENT_LEVELS);
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
     const running = useRef<RunningRecording | null>(null);
-    /** Grows with every start and cancel, so a start overtaken by either gives the microphone back. */
+    /** Grows with every start, cancel and finish, so a start overtaken by any of them gives the microphone back. */
     const attempt = useRef(0);
 
     const release = useCallback((): RunningRecording | null => {
@@ -77,7 +77,10 @@ export function useSpeechRecording(): SpeechRecording {
         return "started";
     }, [api, cancel]);
 
-    const finish = useCallback(async () => (await release()?.recognizer.finish()) ?? "", [release]);
+    const finish = useCallback(async () => {
+        attempt.current += 1;
+        return (await release()?.recognizer.finish()) ?? "";
+    }, [release]);
 
     return { levels, elapsedSeconds, start, finish, cancel };
 }
