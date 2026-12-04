@@ -54,3 +54,6 @@ ops/cloudflared/config.yml
 #   tokens are committed on purpose; `tokens:check` verifies they match a
 #   fresh compile.
 # docs/openapi.yaml                        — the API contract is a source, not an output.
+
+# === Added by security-skill ===
+.env.local
