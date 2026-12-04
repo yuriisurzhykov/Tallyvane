@@ -94,6 +94,12 @@ modules:
     layers: [contract, domain, application, infrastructure, web]
     reads: [catalog]
     publishes: []
+  # A person's work in their own words, and the facts those words prove. Stands beside `stories`, which it is
+  # meant to take over from. Credits facts with skills the catalog lists.
+  experience:
+    layers: [contract, domain, application, infrastructure, web]
+    reads: [identity, catalog]
+    publishes: [WorkExperienceChangedEvent]
   # What job a person is looking for: the salary they want in dollars a year, the regions and the positions. Only
   # kept and shown; nothing here suggests a vacancy. It erases what it keeps when an account is deleted.
   jobpreferences:
