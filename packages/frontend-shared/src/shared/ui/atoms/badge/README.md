@@ -21,11 +21,8 @@ to represent widely, and a `pill` radius rather than the `chip` step
 
 ## What was actually done
 
-No Base UI primitive backs this — a `<span>`, like `Dot`. Two
-`Record<BadgeTone, string>` maps (`SOLID_CLASS`, `SUBTLE_CLASS`) cover the
-five tones for each treatment, getting exhaustiveness for free from the
-mapped type the same way `Dot`'s own `TONE_CLASS` does, without needing
-`Text`'s explicit `switch`/`never` guard.
+No Base UI primitive backs this. The tone and treatment maps now live in `Chip` (see "Built on Chip" below); this
+component only chooses the `pill` shape and the two treatments it offers.
 
 The token consumption is the one implementation detail worth calling out:
 `statusBadgeTokens`' three fields (`paddingX`, `paddingY`, `radius`) are
@@ -72,11 +69,9 @@ namespaces.
 
 ## SOLID
 
-Single responsibility: resolving `tone` and `treatment` to a class pair —
-nothing about what a status means, matching `Dot`'s own split between "the
-dot" and "which status is which colour" (`ApplicationStatusDot`).
-Open/closed: a sixth tone or a third treatment is a new map entry, not a new
-conditional branch. Interface segregation: no icon slot, no dismiss
+Single responsibility: choosing a non-interactive `Chip` shape for a status — nothing about what a status means,
+matching `Dot`'s own split between "the dot" and "which status is which colour" (`ApplicationStatusDot`).
+Open/closed: a new tone or treatment is added to `Chip`'s tables, not here. Interface segregation: no icon slot, no dismiss
 affordance, no size prop — everything `COMPONENTS.md` didn't ask this
 component to carry.
 

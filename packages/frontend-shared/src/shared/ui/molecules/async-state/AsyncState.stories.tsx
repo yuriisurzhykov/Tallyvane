@@ -1,3 +1,4 @@
+import { Text } from "../../atoms/text";
 import { EmptyState } from "../empty-state";
 import { AsyncState, type AsyncStateProps } from "./AsyncState";
 
@@ -23,4 +24,4 @@ export const ErrorWithoutRetry: Story<AsyncStateProps> = {
 export const Empty: Story<AsyncStateProps> = {
     args: { status: "empty", loadingLabel: "Loading devices…", errorMessage: "Could not load.", empty: <EmptyState title="No devices yet" description="Devices you sign in on appear here." /> },
 };
-export const Ready: Story<AsyncStateProps> = { args: { status: "ready", loadingLabel: "Loading devices…", errorMessage: "Could not load.", children: <span>Content</span> } };
+export const Ready: Story<AsyncStateProps> = { args: { status: "ready", loadingLabel: "Loading devices…", errorMessage: "Could not load.", children: <Text variant="body" render={<span />}>Content</Text> } };

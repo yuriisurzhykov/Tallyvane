@@ -10,8 +10,8 @@ which glyphs exist, and would make swapping the set a hunt through every screen.
 
 ## What was actually done
 
-`Icon` takes a `name` from a short union and renders the matching `lucide-react` glyph at the `stack`
-spacing role, with a fixed stroke so every glyph weighs the same. It is always `aria-hidden`: an icon next to
+`Icon` takes a `name` from a short union and renders the matching `lucide-react` glyph at the control icon size
+(`md`, or 1.5 times that for `lg`), with a fixed stroke so every glyph weighs the same. It is always `aria-hidden`: an icon next to
 text repeats the text, and an icon alone sits inside a control (`IconButton`) that already requires an
 accessible name. A glyph that needs a name of its own is a different component. Adding a glyph is one line in
 the map and one member of the union.

@@ -12,13 +12,18 @@ interface Story<TProps> {
 const meta: StoryMeta<MessageBubbleProps> = { title: "Conversation/MessageBubble", component: MessageBubble };
 export default meta;
 
-export const Bot: Story<MessageBubbleProps> = { args: { side: "bot", author: "Assistant", children: "Three new roles match your search." } };
-export const Me: Story<MessageBubbleProps> = { args: { side: "me", author: "You", children: "Show me the remote ones." } };
+/** A bubble colours its own text, so the content sets only a text style and inherits the colour. */
+export const Bot: Story<MessageBubbleProps> = {
+    args: { side: "bot", author: "Assistant", children: <span className="text-body">Three new roles match your search.</span> },
+};
+export const Me: Story<MessageBubbleProps> = {
+    args: { side: "me", author: "You", children: <span className="text-body">Show me the remote ones.</span> },
+};
 export const WithCard: Story<MessageBubbleProps> = {
     args: {
         side: "bot",
         author: "Assistant",
-        children: "This one fits your salary range.",
+        children: <span className="text-body">This one fits your salary range.</span>,
         card: <span className="text-small">Senior frontend engineer, remote</span>,
     },
 };

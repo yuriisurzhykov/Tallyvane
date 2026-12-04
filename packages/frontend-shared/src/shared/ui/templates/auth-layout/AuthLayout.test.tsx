@@ -59,6 +59,7 @@ describe("AuthLayout", () => {
 
         expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
         expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+        expect(screen.getByRole("link", { name: "Terms" })).toHaveClass("text-small");
     });
 
     it("makes the links a named navigation only when a label is given", () => {

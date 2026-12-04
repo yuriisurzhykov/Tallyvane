@@ -40,3 +40,7 @@ where the one shared union lives, and re-exported from this folder's index
 unchanged, so `Row` and `Stack` cannot drift apart on which roles exist.
 The rejected alternative was a copy of the union in each folder, which is
 how the three could have silently disagreed.
+
+The class map (`GAP_CLASS_NAME`) had stayed copied in all three folders after the union moved. It now sits beside
+the union in `stack/spacing-role.ts`, and `Row` and `Grid` import that file directly, so it does not become part
+of `frontend-shared/ui/stack`.

@@ -1,5 +1,6 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
+import { List } from "frontend-shared/ui/list";
 import { Separator } from "frontend-shared/ui/separator";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
@@ -42,33 +43,36 @@ export function VersionList<Version extends Listed, Consequences extends Harmles
         <Surface variant="elevated" className="p-group-gap">
             <Stack gap="group-gap">
                 <Text variant="title3">{t("title")}</Text>
-                {versions.length === 0 ? <Text variant="body" color="secondary">{t("noOthers")}</Text> : null}
-                <Stack gap="stack">
-                    {versions.map((version, at) => {
-                        const number = version.number();
-                        return (
-                            <Fragment key={number}>
-                                {at > 0 ? <Separator decorative /> : null}
-                                <VersionRow
-                                    version={version}
-                                    summary={showSummary(version)}
-                                    rollback={inForce !== undefined && number < inForce.number()}
-                                    diff={inForce === undefined ? undefined : differences(version, inForce)}
-                                    inForceNumber={inForce?.number()}
-                                    activation={activationFor(version)}
-                                    describe={describe}
-                                    detailsOpen={details === number}
-                                    onToggleDetails={() => { setDetails(details === number ? undefined : number); }}
-                                    activationOpen={activating === number}
-                                    onOpenActivation={() => { setActivating(number); }}
-                                    onCloseActivation={() => { setActivating(undefined); }}
-                                    onChanged={() => { setActivating(undefined); onChanged(); }}
-                                    onNewFromThis={() => { onNewFrom(version); }}
-                                />
-                            </Fragment>
-                        );
-                    })}
-                </Stack>
+                {versions.length === 0 ? (
+                    <Text variant="body" color="secondary">{t("noOthers")}</Text>
+                ) : (
+                    <List variant="plain" gap="stack" label={t("title")}>
+                        {versions.map((version, at) => {
+                            const number = version.number();
+                            return (
+                                <Stack key={number} gap="stack">
+                                    {at > 0 ? <Separator decorative /> : null}
+                                    <VersionRow
+                                        version={version}
+                                        summary={showSummary(version)}
+                                        rollback={inForce !== undefined && number < inForce.number()}
+                                        diff={inForce === undefined ? undefined : differences(version, inForce)}
+                                        inForceNumber={inForce?.number()}
+                                        activation={activationFor(version)}
+                                        describe={describe}
+                                        detailsOpen={details === number}
+                                        onToggleDetails={() => { setDetails(details === number ? undefined : number); }}
+                                        activationOpen={activating === number}
+                                        onOpenActivation={() => { setActivating(number); }}
+                                        onCloseActivation={() => { setActivating(undefined); }}
+                                        onChanged={() => { setActivating(undefined); onChanged(); }}
+                                        onNewFromThis={() => { onNewFrom(version); }}
+                                    />
+                                </Stack>
+                            );
+                        })}
+                    </List>
+                )}
             </Stack>
         </Surface>
     );

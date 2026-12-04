@@ -1,5 +1,6 @@
 import { TopBar, type TopBarProps } from "./TopBar";
 import { IconButton } from "../../atoms/icon-button";
+import { Text } from "../../atoms/text";
 
 /** See `dot/Dot.stories.tsx` for why this local shape stands in for CSF3's real types. */
 interface StoryMeta<TProps> {
@@ -26,7 +27,9 @@ export const WithActions: Story<TopBarProps> = {
         title: "Pages",
         actions: (
             <IconButton label="Refresh" tone="ghost">
-                ⟳
+                <Text variant="body" render={<span />}>
+                    ⟳
+                </Text>
             </IconButton>
         ),
     },

@@ -47,6 +47,11 @@ describe("Text", () => {
         expect(screen.getByText("Paragraph copy").tagName).toBe("P");
     });
 
+    it("draws a paragraph variant as a span when asked", () => {
+        render(<Text variant="bodyStrong" as="span">Device name</Text>);
+        expect(screen.getByText("Device name").tagName).toBe("SPAN");
+    });
+
     it("defaults bodyStrong to a real paragraph element too", () => {
         render(<Text variant="bodyStrong">Emphasised paragraph copy</Text>);
         expect(screen.getByText("Emphasised paragraph copy").tagName).toBe("P");

@@ -38,7 +38,7 @@ describe("NumberField", () => {
         expect(decrement.tagName).toBe("BUTTON");
     });
 
-    it("renders lucide plus/minus glyphs by default", () => {
+    it("renders plus/minus glyphs by default", () => {
         const { container } = render(<BasicNumberField defaultValue={ 0 }/>);
         expect(container.querySelectorAll("svg")).toHaveLength(2);
     });

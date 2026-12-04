@@ -33,5 +33,5 @@ mode is cancel, `FileDrop` at size `sm` holding the caller's `file`, and send, d
 `busy` only blocks sending, in every mode; the other controls stay usable, as the field always has. Focus is not
 moved when the mode changes; a caller that wants the cursor in the field uses `fieldRef`.
 
-Every button the composer draws is an `IconButton`. That draws no disabled state, so the send button adds its own
-dimming through `className`.
+Every button the composer draws is an `IconButton`, which dims itself when disabled, so the send button adds no styling
+of its own.

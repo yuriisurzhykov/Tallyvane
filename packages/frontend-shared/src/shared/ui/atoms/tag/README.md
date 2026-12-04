@@ -59,16 +59,9 @@ package. This batch's report documents this reversal explicitly rather than
 quietly landing only the corrected version, per this repository's own
 practice of recording a wrong turn rather than erasing it.
 
-The dismiss button is hand-rolled rather than `IconButton`, following
-`SearchField.tsx`'s own precedent and reasoning exactly: `IconButton` is a
-square, `control`-height-sized real button (32px at its smallest) — the
-right weight for a toggle beside a field, heavier than a chip only ~24px
-tall can hold without the button dominating it. A real
-`<button type="button">`, a required `removeLabel` (mirroring
-`SearchField`'s `clearLabel` — Tier 0 owns no copy of its own), and a
-`--control-icon` glyph plus `p-inline-tight` on every side for the WCAG 2.2 24×24 CSS px hit
-target this project's component-authoring skill calls for at this scale —
-not a shortcut past the accessibility work.
+The dismiss button was first hand-rolled, following `SearchField.tsx`'s precedent, because `IconButton` started at
+32px. Superseded in the "Built on Chip" note below: it is now `IconButton` at its `xs` size. A required
+`removeLabel` (mirroring `SearchField`'s `clearLabel` — Tier 0 owns no copy of its own) names it.
 
 ## Judgment calls made while building this component
 
@@ -84,9 +77,7 @@ not a shortcut past the accessibility work.
   treatment, since a tag is an interactive object with an edge you act on
   rather than a passive label — the same reasoning `Callout`'s README gives
   for its own, differently-motivated departure from `Badge`'s look.
-- **Hand-rolled dismiss button over `IconButton`.** The confirmed decision
-  explicitly left this as "your call, document it" — resolved above via
-  `SearchField`'s own precedent rather than a fresh decision.
+- **Dismiss button.** Was hand-rolled (`SearchField` precedent); now `IconButton` `xs`, see "Built on Chip" below.
 
 ## SOLID
 

@@ -97,7 +97,7 @@ function Body({ purpose, from, inForce, onClose, onSaved }: BodyProps) {
             </Row>
             <Surface variant="inset" className="p-stack">
                 <Stack gap="stack-tight">
-                    <Text variant="overline" color="muted">{t("result")}</Text>
+                    <Text variant="small" color="muted">{t("result")}</Text>
                     <PolicyFlow form={form} compact />
                     <Text variant="numeric" color="secondary">{form.limitsLine(words)}</Text>
                 </Stack>
@@ -135,7 +135,7 @@ function StepsEditor({ form, onChange }: EditorPartProps) {
             </Stack>
             {form.mapSteps((step, position) => (
                 <Fragment key={position}>
-                    {position > 0 ? <Text variant="overline" color="muted">{t("then")}</Text> : null}
+                    {position > 0 ? <Text variant="small" color="muted">{t("then")}</Text> : null}
                     <StepEditor step={step} position={position} form={form} onChange={onChange} />
                 </Fragment>
             ))}

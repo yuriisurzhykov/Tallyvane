@@ -150,7 +150,7 @@ function Label({ htmlFor, children, className }: NumberFieldLabelProps) {
 export interface NumberFieldStepperOwnProps {
     /** The accessible name — an icon-only stepper button with no name is not a valid button, same rule `IconButton`'s own `label` enforces. */
     readonly label: string;
-    /** @default a lucide plus/minus glyph */
+    /** @default the `plus` or `minus` `Icon` */
     readonly children?: ReactNode;
     readonly className?: string;
 }

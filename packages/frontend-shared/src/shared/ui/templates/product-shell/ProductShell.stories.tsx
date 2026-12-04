@@ -1,4 +1,5 @@
 import { Button } from "../../atoms/button";
+import { Logo } from "../../atoms/logo";
 import { Text } from "../../atoms/text";
 import { Dock } from "../../molecules/dock";
 import { ProductShell, type ProductShellProps } from "./ProductShell";
@@ -16,7 +17,7 @@ const meta: StoryMeta<ProductShellProps> = { title: "Layout/ProductShell", compo
 export default meta;
 
 const BASE: ProductShellProps = {
-    brand: "tallyvane",
+    brand: <Logo text="tallyvane" />,
     skipLinkLabel: "Skip to content",
     children: <Text variant="body">The next step.</Text>,
 };

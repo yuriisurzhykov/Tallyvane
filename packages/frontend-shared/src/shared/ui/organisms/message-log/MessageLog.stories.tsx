@@ -15,9 +15,14 @@ interface Story<TProps> {
 const meta: StoryMeta<MessageLogProps> = { title: "Conversation/MessageLog", component: MessageLog };
 export default meta;
 
+/** A bubble colours its own text, so the content sets only a text style and inherits the colour. */
 const exchange = [
-    <MessageBubble key="question" side="bot" author="Assistant">What role are you looking for?</MessageBubble>,
-    <MessageBubble key="answer" side="me" author="You">Frontend engineer, remote.</MessageBubble>,
+    <MessageBubble key="question" side="bot" author="Assistant">
+        <span className="text-body">What role are you looking for?</span>
+    </MessageBubble>,
+    <MessageBubble key="answer" side="me" author="You">
+        <span className="text-body">Frontend engineer, remote.</span>
+    </MessageBubble>,
 ];
 
 export const Short: Story<MessageLogProps> = { args: { label: "Conversation", children: exchange } };
@@ -33,7 +38,7 @@ export const Long: Story<MessageLogProps> = {
         className: "h-[60dvh]",
         children: Array.from({ length: 30 }, (_, index) => (
             <MessageBubble key={ index } side={ index % 2 === 0 ? "bot" : "me" } author={ index % 2 === 0 ? "Assistant" : "You" }>
-                Message { index + 1 }
+                <span className="text-body">Message { index + 1 }</span>
             </MessageBubble>
         )),
     },

@@ -54,6 +54,7 @@
     "./ui/toggle": "./src/shared/ui/atoms/toggle/index.ts",
     "./ui/toggle-group": "./src/shared/ui/molecules/toggle-group/index.ts",
     "./ui/input": "./src/shared/ui/atoms/input/index.ts",
+    "./ui/date-field": "./src/shared/ui/atoms/date-field/index.ts",
     "./ui/text-area": "./src/shared/ui/atoms/text-area/index.ts",
     "./ui/form": "./src/shared/ui/molecules/form/index.ts",
     "./ui/password-field": "./src/shared/ui/molecules/password-field/index.ts",

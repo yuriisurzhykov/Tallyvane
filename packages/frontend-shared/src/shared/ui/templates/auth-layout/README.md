@@ -21,3 +21,8 @@ One file read top to bottom matches the page from top to bottom. Another signed-
 ## SOLID
 
 The template has one reason to change, the placement of a signed-out page. Slots keep it open to new content without edits, and it depends only on atoms, never on an app's dictionary or routes. Its props are the few things that actually differ between callers.
+
+## Footer link size
+
+2026-12-03. The footer links carried no text style and inherited 16px, which the contrast suite cannot judge because no
+text style has that size. They take `text-small`, chosen by the owner.

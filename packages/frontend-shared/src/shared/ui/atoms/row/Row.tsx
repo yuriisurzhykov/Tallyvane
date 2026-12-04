@@ -1,16 +1,7 @@
 import type { ReactNode } from "react";
-import type { SpacingRole } from "../stack";
+import { GAP_CLASS_NAME, type SpacingRole } from "../stack/spacing-role";
 
 export type { SpacingRole };
-
-const GAP_CLASS_NAME: Record<SpacingRole, string> = {
-    "inline-tight": "gap-inline-tight",
-    inline: "gap-inline",
-    "stack-tight": "gap-stack-tight",
-    stack: "gap-stack",
-    "group-gap": "gap-group-gap",
-    "section-gap": "gap-section-gap",
-};
 
 export interface RowProps {
     /** No default — forces a deliberate choice of role at every call site. */

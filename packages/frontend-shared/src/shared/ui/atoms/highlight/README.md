@@ -6,7 +6,7 @@ A phrase marked inside running text in the colour of its category, optionally a 
 
 2026-12-03. The approved screens mark phrases inside a sentence of running text (a place, a project, a technology, a
 result, a mentor, a docs link) and let the reader press one to see what it refers to. The colours per category are
-new theme tokens that the coordinator adds; nothing in the theme has them yet.
+theme tokens (`--ds-color-category-*`, with `-text` and `tint`/`ink` pairs in `theme/generated/tokens.css`).
 
 ## Why nothing existing could be reused
 

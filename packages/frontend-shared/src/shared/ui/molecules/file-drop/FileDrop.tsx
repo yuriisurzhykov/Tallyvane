@@ -23,26 +23,14 @@ export interface FileDropProps {
     readonly file?: File | null;
     /** `sm` is a one-row strip for tight places such as a composer. @default "md" */
     readonly size?: FileDropSize;
-    /** The native `accept` attribute — only narrows what the Browse dialog offers; a drop is not filtered by it. See the README's "Judgment calls" note. */
+    /** The native `accept` attribute — only narrows what the Browse dialog offers; a drop is not filtered by it. See the README's "What is deliberately not here" section. */
     readonly accept?: string;
     readonly disabled?: boolean;
     /** Layout and position only — see `COMPONENTS.md` §11. */
     readonly className?: string;
 }
 
-/**
- * The drag-over override lives in this same string, keyed off
- * `data-[dragging-over]:`, rather than a second class string conditionally
- * swapped in — an attribute-selector variant always wins over the plain
- * class selectors it overrides regardless of which order Tailwind happens
- * to emit them in its generated stylesheet (a plain class string swap has
- * no such guarantee, since both rules would have equal specificity and the
- * winner would depend on source order in the compiled CSS, not on the
- * order these class names appear in this string). The same reasoning
- * `data-[checked]:`/`data-[disabled]:` already rely on throughout this
- * batch's other components, applied to a genuinely hand-rolled state this
- * one has to track itself.
- */
+/** The drag-over state is an attribute variant, so it wins over the base classes whatever the stylesheet order. */
 const CLASS_NAME =
     "flex items-center border-2 border-dashed border-border-default bg-surface-inset transition-hover data-[dragging-over]:border-interactive-primary data-[dragging-over]:bg-interactive-primary-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
 
@@ -154,18 +142,7 @@ export function FileDrop({
                         { ...(accept ? { accept } : {}) }
                         disabled={ disabled }
                         onChange={ (event) => { selectFile(event.target.files?.[0] ?? null); } }
-                        // `HTMLInputElement.click()` dispatches a real, bubbling
-                        // click event — without this, opening the dialog via
-                        // `openFileDialog`'s own `inputRef.current.click()` call
-                        // would re-trigger the drop zone's own `onClick` a second
-                        // time (input → bubbles up through the zone that
-                        // contains it → calls `openFileDialog` again), the exact
-                        // "implementation detail must not reach ancestors"
-                        // problem Base UI's own hidden inputs guard against the
-                        // same way (`CheckboxRoot.js`'s `inputProps.onClick`).
-                        // Found empirically: a first draft of `FileDrop.test.tsx`
-                        // recorded the input's `click()` firing twice per real
-                        // click, not once.
+                        // `openFileDialog` clicks this input; the click bubbles back to the zone, so stop it here.
                         onClick={ (event) => { event.stopPropagation(); } }
                     />
                 }

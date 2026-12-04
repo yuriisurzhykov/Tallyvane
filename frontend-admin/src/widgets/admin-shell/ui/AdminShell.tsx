@@ -47,7 +47,7 @@ export function AdminShell({ groups, title, lead, action, children }: AdminShell
                     <Stack gap="stack-tight">
                         {groups.map((group) => (
                             <Stack key={group.label} gap="stack-tight">
-                                <Text variant="overline" color="muted" className="hidden lg:block">{group.label}</Text>
+                                <Text variant="small" color="muted" className="hidden lg:block">{group.label}</Text>
                                 <SidebarNav items={group.items} label={group.label} />
                             </Stack>
                         ))}

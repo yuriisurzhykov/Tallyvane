@@ -86,7 +86,10 @@ function DrawerPopup({ width = "default", header, className, children, ...rest }
                     {hasHeader ? (
                         <>
                             {header}
-                            <div className="min-h-0 flex-1 overflow-y-auto p-stack">{column}</div>
+                            {/* Focusable, so the keyboard can scroll a body that holds only text. */}
+                            <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-stack focus-visible:focus-ring">
+                                {column}
+                            </div>
                         </>
                     ) : isHalf ? (
                         column

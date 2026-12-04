@@ -56,7 +56,7 @@ export function ResumeSheet() {
             </Surface>
             {resume.skills.length > 0 ? (
                 <Stack gap="stack-tight">
-                    <Text variant="overline" color="secondary">{t("skillsTitle")}</Text>
+                    <Text variant="small" color="secondary">{t("skillsTitle")}</Text>
                     <Row gap="inline" className="flex-wrap">
                         {resume.skills.map((skill) => (
                             <Badge key={skill} tone="neutral">{skill}</Badge>
