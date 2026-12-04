@@ -7,6 +7,7 @@ import io.kotest.matchers.shouldBe
 import tallyvane.experience.application.port.storage.ExperienceEntryRepository
 import tallyvane.experience.domain.entry.ExperienceEntry
 import tallyvane.experience.domain.entry.ExperienceEntryInputChannel
+import tallyvane.experience.domain.entry.ExperienceEntryProcessingState
 import tallyvane.platform.kernel.TransactionRunner
 import tallyvane.platform.kernel.Verdict
 import kotlin.time.Instant
@@ -24,7 +25,7 @@ private fun entry(
     account: Uuid,
     words: String = "I built the payment queue.",
     channel: ExperienceEntryInputChannel = ExperienceEntryInputChannel.Typed,
-) = ExperienceEntry.restore(id, account, words, channel, SAID_AT)
+) = ExperienceEntry.restore(id, account, words, channel, SAID_AT, ExperienceEntryProcessingState.Processed)
 
 /**
  * What every implementation of [ExperienceEntryRepository] must do, whether it keeps rows in Postgres or in memory.
@@ -58,6 +59,15 @@ abstract class ExperienceEntryRepositoryConformance : StringSpec() {
             subject.inOwn { said.forEach { subject.entries.save(it) } }
 
             subject.inOwn { subject.entries.ofAccount(ADA) } shouldContainExactlyInAnyOrder said
+        }
+
+        "keeps that the words were never read" {
+            val subject = fresh()
+            val unread = entry(FIRST, ADA).notProcessed()
+
+            subject.inOwn { subject.entries.save(unread) }
+
+            subject.inOwn { subject.entries.find(FIRST) } shouldBe unread
         }
 
         "finds nothing under an id that was never saved" {

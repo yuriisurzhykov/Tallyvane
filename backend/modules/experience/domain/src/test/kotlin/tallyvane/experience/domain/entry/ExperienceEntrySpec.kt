@@ -12,9 +12,19 @@ private val BOB = Uuid.parse("00000000-0000-7000-8000-0000000000a2")
 private val ENTRY = Uuid.parse("00000000-0000-7000-8000-0000000000b1")
 private val AT = Instant.parse("2026-03-01T10:00:00Z")
 private const val TOLD = "I built the queue. I built the dashboard."
+private const val FIGURES = "Cut 300 payments to 1.5 of 2 000 000, then 00 payments."
 
 class ExperienceEntrySpec : StringSpec() {
-    private val entry = ExperienceEntry.restore(ENTRY, ADA, TOLD, ExperienceEntryInputChannel.Typed, AT)
+    private val entry = said(TOLD)
+
+    private fun said(words: String): ExperienceEntry = ExperienceEntry.restore(
+        ENTRY,
+        ADA,
+        words,
+        ExperienceEntryInputChannel.Typed,
+        AT,
+        ExperienceEntryProcessingState.Processed,
+    )
 
     init {
         "finds where a fragment first stands in the words" {
@@ -30,6 +40,33 @@ class ExperienceEntrySpec : StringSpec() {
         "finds nothing for a blank fragment" {
             entry.positionOf("") shouldBe null
             entry.positionOf(" ") shouldBe null
+        }
+
+        "finds a fragment only where it starts and ends on whole words" {
+            entry.positionOf("uilt the queue") shouldBe null
+            entry.positionOf("I built the dash") shouldBe null
+            said(FIGURES).positionOf("00 payments") shouldBe TextFragmentPosition(43, 54)
+        }
+
+        "finds no fragment whose edge goes through a decimal or a grouped number" {
+            val figures = said(FIGURES)
+
+            figures.positionOf("5 of") shouldBe null
+            figures.positionOf("to 1") shouldBe null
+            figures.positionOf("000 000") shouldBe null
+            figures.positionOf("of 2") shouldBe null
+            figures.positionOf("1.5 of 2 000 000") shouldBe TextFragmentPosition(20, 36)
+        }
+
+        "is read by the model until it is marked as not read" {
+            entry.notProcessed() shouldBe ExperienceEntry.restore(
+                ENTRY,
+                ADA,
+                TOLD,
+                ExperienceEntryInputChannel.Typed,
+                AT,
+                ExperienceEntryProcessingState.NotProcessed,
+            )
         }
 
         "belongs to the account that said it and to no other" {

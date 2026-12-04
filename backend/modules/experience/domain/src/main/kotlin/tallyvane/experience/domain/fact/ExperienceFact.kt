@@ -6,7 +6,8 @@ import kotlin.uuid.Uuid
 /**
  * One thing a person said about their work, with the quotes that prove they said it.
  *
- * Never changed: a correction makes a new fact and marks this one as replaced by it.
+ * What it says never changes: a correction makes a new fact and marks this one as replaced by it. Only a fact kept
+ * with no workplace may be placed at one, once the person says where it was.
  */
 @Suppress("LongParameterList") // The parts of a fact.
 public class ExperienceFact private constructor(
@@ -46,6 +47,22 @@ public class ExperienceFact private constructor(
         skills,
         quotes,
         newId,
+    )
+
+    /**
+     * This fact, hung on the workplace [workplaceId].
+     */
+    public fun placedAt(workplaceId: Uuid): ExperienceFact = ExperienceFact(
+        id,
+        account,
+        workplaceId,
+        category,
+        text,
+        figures,
+        technologies,
+        skills,
+        quotes,
+        replacedBy,
     )
 
     /**

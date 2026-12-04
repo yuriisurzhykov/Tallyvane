@@ -16,6 +16,7 @@ dependencies {
 
     testImplementation(testFixtures(projects.modules.experience.application))
     testImplementation(testFixtures(projects.platform.kernel))
+    testImplementation(testFixtures(projects.platform.llm))
 
     integrationTestImplementation(testFixtures(projects.modules.experience.application))
     integrationTestImplementation(testFixtures(projects.platform.persistence))

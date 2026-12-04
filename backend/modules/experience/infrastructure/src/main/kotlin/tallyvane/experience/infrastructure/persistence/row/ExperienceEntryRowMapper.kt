@@ -4,6 +4,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.jdbc.insert
 import tallyvane.experience.domain.entry.ExperienceEntry
 import tallyvane.experience.domain.entry.ExperienceEntryInputChannel
+import tallyvane.experience.domain.entry.ExperienceEntryProcessingState
 import tallyvane.experience.infrastructure.persistence.table.ExperienceEntryTable
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -28,15 +29,24 @@ internal class ExperienceEntryRowMapper : ExperienceEntry.Record {
         row[ExperienceEntryTable.words],
         ExperienceEntryInputChannel.valueOf(row[ExperienceEntryTable.channel]),
         row[ExperienceEntryTable.saidAt],
+        ExperienceEntryProcessingState.valueOf(row[ExperienceEntryTable.processingState]),
     )
 
-    override fun entry(id: Uuid, account: Uuid, words: String, channel: ExperienceEntryInputChannel, saidAt: Instant) {
+    override fun entry(
+        id: Uuid,
+        account: Uuid,
+        words: String,
+        channel: ExperienceEntryInputChannel,
+        saidAt: Instant,
+        processingState: ExperienceEntryProcessingState,
+    ) {
         ExperienceEntryTable.insert {
             it[ExperienceEntryTable.id] = id
             it[ExperienceEntryTable.accountId] = account
             it[ExperienceEntryTable.words] = words
             it[ExperienceEntryTable.channel] = channel.name
             it[ExperienceEntryTable.saidAt] = saidAt
+            it[ExperienceEntryTable.processingState] = processingState.name
         }
     }
 

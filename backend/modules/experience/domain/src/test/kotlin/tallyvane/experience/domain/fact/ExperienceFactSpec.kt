@@ -39,6 +39,23 @@ class ExperienceFactSpec : StringSpec() {
             replaced shouldNotBe fact
         }
 
+        "can be placed at a workplace and stays itself otherwise" {
+            val placed = fact.placedAt(NEWER)
+
+            placed shouldBe ExperienceFact.restore(
+                FACT,
+                ADA,
+                NEWER,
+                ExperienceFactCategory.Project,
+                "Built a payment queue",
+                emptyList(),
+                listOf("Kotlin"),
+                listOf("kotlin"),
+                listOf(FIRST_QUOTE, SECOND_QUOTE),
+                null,
+            )
+        }
+
         "says the same text whatever the case" {
             fact.says("built a PAYMENT queue") shouldBe true
             fact.says("Built a payment dashboard") shouldBe false
