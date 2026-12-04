@@ -13,7 +13,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { RecoveryCodesPanel, SecondFactors, type RecoveryCodes, type TotpKey } from "@/entities/second-factor";
-import { useStrings } from "@/shared/i18n";
+import { useConsoleStrings } from "@/shared/i18n";
 import { FirstCode } from "../model/FirstCode";
 
 export interface EnableTotpProps {
@@ -39,7 +39,7 @@ type Step =
  * the person to prove who they are first; if they would rather not, the card goes quietly back to rest.
  */
 export function EnableTotp({ again, onFinished }: EnableTotpProps) {
-    const t = useStrings("enableTotp");
+    const t = useConsoleStrings("enableTotp");
     const api = useApi();
     const [step, setStep] = useState<Step>({ name: "resting" });
 
@@ -133,7 +133,7 @@ interface KeyStepProps {
 }
 
 function KeyStep({ totpKey, mistake, working, onConfirm, onEdit, onCancel }: KeyStepProps) {
-    const t = useStrings("enableTotp");
+    const t = useConsoleStrings("enableTotp");
     const [text, setText] = useState("");
     const code = new FirstCode(text);
 

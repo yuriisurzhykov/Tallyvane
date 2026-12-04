@@ -5,7 +5,7 @@
  * A feature holds an `Api` (from `useApi()` in a component) and calls `get`, `post`, `put`, `trigger`,
  * `delete`. Keys, failures and an ended session are handled behind it.
  */
-export { Api, type CallOptions } from "./Api";
+export { Api, type ApiGetAnswer, type ApiPostAnswer, type CallOptions } from "./Api";
 export { ApiProvider, useApi } from "./ApiProvider";
 export { createApi, type ApiOptions } from "./createApi";
 export { ProblemError, type Fault, type ProblemKind } from "./ProblemError";

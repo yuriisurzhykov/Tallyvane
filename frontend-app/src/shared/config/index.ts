@@ -1,0 +1,1 @@
+export { consolePaths } from "./consolePaths";

@@ -91,3 +91,9 @@ describe("SecurityEntry.occurredOn", () => {
         expect(text).toMatch(/\d{1,2}:\d{2}/);
     });
 });
+
+describe("SecurityEntry.occurredAt", () => {
+    it("gives the moment the server reported", () => {
+        expect(entry("signed_in").occurredAt()).toEqual(new Date("2026-10-06T14:32:00Z"));
+    });
+});
