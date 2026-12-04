@@ -8,7 +8,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { SecondFactors } from "@/entities/second-factor";
-import { useStrings } from "@/shared/i18n";
+import { useConsoleStrings } from "@/shared/i18n";
 
 export interface DisableTotpProps {
     /** TOTP is off: the screen reads the standing again. */
@@ -23,7 +23,7 @@ type Step = "resting" | "asking" | "working" | "failed";
  * that confirmation goes back to rest without an error: they said no, nothing broke.
  */
 export function DisableTotp({ onDisabled }: DisableTotpProps) {
-    const t = useStrings("disableTotp");
+    const t = useConsoleStrings("disableTotp");
     const api = useApi();
     const [step, setStep] = useState<Step>("resting");
 
@@ -40,9 +40,9 @@ export function DisableTotp({ onDisabled }: DisableTotpProps) {
 
     if (step === "resting") {
         return (
-            <Row gap="inline">
-                <Button tone="neutral" onClick={() => { setStep("asking"); }}>{t("turnOff")}</Button>
-            </Row>
+            <Button tone="danger" appearance="outline" size="lg" block onClick={() => { setStep("asking"); }}>
+                {t("turnOff")}
+            </Button>
         );
     }
 

@@ -8,7 +8,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { RecoveryCodesPanel, SecondFactors, type RecoveryCodes } from "@/entities/second-factor";
-import { useStrings } from "@/shared/i18n";
+import { useConsoleStrings } from "@/shared/i18n";
 
 export interface ReissueRecoveryCodesProps {
     /** The new codes have been seen, or there turned out to be nothing to reissue: the screen reads the standing again. */
@@ -28,7 +28,7 @@ type Step =
  * prove who they are, and a person who declines goes back to rest without an error.
  */
 export function ReissueRecoveryCodes({ onFinished }: ReissueRecoveryCodesProps) {
-    const t = useStrings("reissueCodes");
+    const t = useConsoleStrings("reissueCodes");
     const api = useApi();
     const [step, setStep] = useState<Step>({ name: "resting" });
 
