@@ -25,7 +25,11 @@ node_modules/
 .turbo/
 dist/
 coverage/
-# `coverage/` above means test coverage reports; a Kotlin package of that name is source code.
+# `build/`, `out/`, `dist/` and `coverage/` above mean tool output. Inside a backend source set a directory of
+# that name is a Kotlin package, so it is source code.
+!backend/**/src/**/build/
+!backend/**/src/**/out/
+!backend/**/src/**/dist/
 !backend/**/src/**/coverage/
 *.tsbuildinfo
 .npm/
