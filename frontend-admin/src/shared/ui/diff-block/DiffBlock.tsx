@@ -21,7 +21,7 @@ export function DiffBlock({ diff }: DiffBlockProps) {
                 {diff.map((line, at) => (
                     <Fragment key={at}>
                         {line.appearAs({
-                            section: (text) => <Text variant="overline" color="muted">{text}</Text>,
+                            section: (text) => <Text variant="small" color="muted">{text}</Text>,
                             removed: (text) => (
                                 <Row gap="inline" className="rounded-control bg-status-danger-subtle px-inline py-inline-tight">
                                     <Text variant="numeric" tone="danger" aria-hidden="true">{t("removedMark")}</Text>

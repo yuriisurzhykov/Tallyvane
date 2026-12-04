@@ -54,7 +54,7 @@ export function ProviderForm({ editing, busy, onSave, onRemove, onCancel }: Prov
                 <Heading level={2} variant="title3">{editing === undefined ? t("addTitle") : t("editTitle", { name: editing.name })}</Heading>
                 {editing === undefined ? (
                     <Stack gap="inline-tight">
-                        <Text variant="overline" color="secondary">{t("startFrom")}</Text>
+                        <Text variant="small" color="secondary">{t("startFrom")}</Text>
                         <Row gap="inline" className="flex-wrap">
                             {PRESETS.map((preset) => (
                                 <Button key={preset.name} tone="neutral" size="sm" onClick={() => { set({ name: preset.name, kind: preset.kind, baseUrl: preset.baseUrl }); }}>

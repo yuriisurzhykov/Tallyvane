@@ -85,7 +85,7 @@ function Body({ client, from, inForce, onClose, onSaved }: BodyProps) {
             </Row>
             <Surface variant="inset" className="p-stack">
                 <Stack gap="stack-tight">
-                    <Text variant="overline" color="muted">{t("result")}</Text>
+                    <Text variant="small" color="muted">{t("result")}</Text>
                     <LifetimeFigures form={form} compact />
                 </Stack>
             </Surface>

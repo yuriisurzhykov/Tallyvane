@@ -20,7 +20,7 @@ export function RouteCard({ home }: { readonly home: Home }) {
     const done = home.route.filter((stop) => stop.level === "confirmed").length;
     return (
         <Stack gap="stack-tight">
-            <Text variant="overline" color="secondary">{t("headingTo", { goal })}</Text>
+            <Text variant="small" color="secondary">{t("headingTo", { goal })}</Text>
             <Track stops={stops} label={t("routeLabel", { goal, done, total: home.route.length })} />
         </Stack>
     );

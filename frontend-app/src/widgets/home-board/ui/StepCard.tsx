@@ -22,9 +22,9 @@ export function StepCard({ home, onChoose, onAnswer }: StepCardProps) {
         <Surface variant="elevated" className="p-group-gap">
             <Stack gap="stack-tight">
                 {home.step === "close_gap" ? (
-                    <Text variant="overline" tone="attention">{t("closeGapEyebrow")}</Text>
+                    <Text variant="small" tone="attention">{t("closeGapEyebrow")}</Text>
                 ) : (
-                    <Text variant="overline" color="secondary">{t("nextStep")}</Text>
+                    <Text variant="small" color="secondary">{t("nextStep")}</Text>
                 )}
                 <Heading level={2} variant="title2">{stepTitle(home, t)}</Heading>
                 {home.step === "close_gap" && home.goalName ? (
