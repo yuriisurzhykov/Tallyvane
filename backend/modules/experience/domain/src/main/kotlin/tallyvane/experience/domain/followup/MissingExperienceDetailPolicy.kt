@@ -3,6 +3,7 @@ package tallyvane.experience.domain.followup
 import tallyvane.experience.domain.entry.TextFragmentPosition
 import tallyvane.experience.domain.fact.ExperienceFact
 import tallyvane.experience.domain.fact.ExperienceFactCategory
+import tallyvane.experience.domain.workplace.WorkMonth
 import tallyvane.experience.domain.workplace.Workplace
 import kotlin.uuid.Uuid
 
@@ -48,10 +49,11 @@ public class MissingExperienceDetailPolicy {
         return companies.any { it.isNotBlank() }
     }
 
+    // A start known only by its year is not enough: the question asks for the month.
     private fun hasStart(workplace: Workplace?): Boolean {
-        val starts = mutableListOf<Any>()
+        val starts = mutableListOf<WorkMonth>()
         workplace?.writeTo { _, _, _, _, period -> starts.addAll(listOfNotNull(period.startedMonth)) }
-        return starts.isNotEmpty()
+        return starts.any { it.month != null }
     }
 
     override fun toString(): String = "MissingExperienceDetailPolicy"

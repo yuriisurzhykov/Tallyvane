@@ -3,15 +3,14 @@ package tallyvane.experience.domain.workplace
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
-import java.time.YearMonth
 import kotlin.uuid.Uuid
 
 private val ADA = Uuid.parse("00000000-0000-7000-8000-0000000000a1")
 private val BOB = Uuid.parse("00000000-0000-7000-8000-0000000000a2")
 private val FIRST = Uuid.parse("00000000-0000-7000-8000-0000000000b1")
 private val SECOND = Uuid.parse("00000000-0000-7000-8000-0000000000b2")
-private val MARCH = YearMonth.of(2020, 3)
-private val MAY = YearMonth.of(2021, 5)
+private val MARCH = WorkMonth.ofMonth(2020, 3)
+private val MAY = WorkMonth.ofMonth(2021, 5)
 private val UNKNOWN = WorkPeriod(null, null)
 
 class WorkplaceSpec : StringSpec() {

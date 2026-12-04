@@ -62,5 +62,17 @@ class PersonalValuesMaskingModelSpec :
 
                 model.ask(call("""{"name":"Ada Lovelace"}""")).shouldBeInstanceOf<ModelReply.OverBudget>()
             }
+
+            "hides the account's own phone number in a writing with dots from the inner model" {
+                val inner = ModelFake().answers("extract_facts@1", "ok")
+                val phone = PersonalValuesProvider {
+                    listOf(PersonalValue(Secret("+12065550100"), PersonalValueKind.Phone))
+                }
+                val model = PersonalValuesMaskingModel(inner, listOf(phone), QUIET)
+
+                model.ask(call("""{"text":"206.555.0100"}"""))
+
+                inner.calls.single().input shouldBe """{"text":"[[phone:1]]"}"""
+            }
         },
     )

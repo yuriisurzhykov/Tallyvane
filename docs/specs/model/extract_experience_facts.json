@@ -1,5 +1,5 @@
 {
-  "spec": "extract_experience_facts@1",
+  "spec": "extract_experience_facts@2",
   "tier": "fast",
   "endpoint": "POST /experience-entries",
   "purpose": "Read the places a person speaks of and the facts about their work. The model translates and quotes; the backend keeps only what the words prove.",
@@ -28,8 +28,8 @@
           "properties": {
             "company": {"type": ["string", "null"], "description": "'Pet project' for an own project, 'Freelance' for self-employment."},
             "position": {"type": ["string", "null"]},
-            "started": {"type": ["string", "null"], "description": "YYYY-MM"},
-            "ended": {"type": ["string", "null"], "description": "YYYY-MM"}
+            "started": {"type": ["string", "null"], "description": "YYYY-MM, or YYYY when only the year is said"},
+            "ended": {"type": ["string", "null"], "description": "YYYY-MM, or YYYY when only the year is said"}
           }
         }
       },
@@ -63,7 +63,8 @@
     "At least one quote stands in the words letter for letter, on whole words and whole numbers; other quotes are dropped.",
     "Every figure is written in digits in one of the kept quotes, else the fact is dropped. Digits straight after a letter are part of a name.",
     "Skills not in the catalog are dropped.",
-    "A date without a month is not kept.",
+    "A date is YYYY-MM or a bare YYYY from 1900 to 2099; any other date, a day included, is not kept, and no month is ever guessed for a year.",
+    "A length of time such as '5 years' or '3-5 years' is never turned into dates.",
     "A place with neither company nor position creates no workplace.",
     "A fact repeating a live fact is dropped; at most 20 facts a recording."
   ]

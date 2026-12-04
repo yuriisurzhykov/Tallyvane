@@ -49,6 +49,44 @@ class ShowWorkExperienceOverviewSpec :
             world.commits() shouldBe commits
         }
 
+        "keeps a start said only as a year, shows it as that year and orders it as January" {
+            val world = ExperienceApplicationWorld()
+            world.workplace("Spring", started = "2021-03")
+            world.workplace("Year", started = "2021")
+
+            val overview = world.overview()
+
+            overview.workplaces.map { it.company } shouldBe listOf("Spring", "Year")
+            overview.workplaces.last().startedMonth shouldBe "2021"
+        }
+
+        "keeps a start said only as a year when the words give no other date" {
+            val world = ExperienceApplicationWorld()
+            world.extractor.answers(
+                ExperienceExtractionOutcome.Extracted(
+                    listOf(place("Acme", fact(BILLING), started = "2020")),
+                    emptyList(),
+                ),
+            )
+            world.record(WORDS)
+
+            world.overview().workplaces.single().startedMonth shouldBe "2020"
+        }
+
+        "fills a start said only as a year with the month of a later telling in that year" {
+            val world = ExperienceApplicationWorld()
+            world.workplace("Acme", started = "2020")
+            world.extractor.answers(
+                ExperienceExtractionOutcome.Extracted(
+                    listOf(place("Acme", fact(BILLING), started = "2020-03")),
+                    emptyList(),
+                ),
+            )
+            world.record(WORDS)
+
+            world.overview().workplaces.single().startedMonth shouldBe "2020-03"
+        }
+
         "shows nothing of another account" {
             val world = ExperienceApplicationWorld()
             world.hearsAt(place("Acme", fact(BILLING)))

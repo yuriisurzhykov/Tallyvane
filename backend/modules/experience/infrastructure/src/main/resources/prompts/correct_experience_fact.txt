@@ -19,8 +19,10 @@ Rules:
 - "textEn" is one short English sentence, at most 20 words.
 - "tech" names the technologies the fact mentions. "skills" lists only slugs from the "skills" list of the input.
 - "workplaces" is [] unless "words" name the place the fact belongs to. For the person's own project use the company
-  "Pet project", for work for themselves "Freelance". Dates are YYYY-MM, or null when no month is given. "workplace" is
-  the number, counted from 0, of that entry, otherwise null.
+  "Pet project", for work for themselves "Freelance". Dates are YYYY-MM when a month is given, YYYY when only a year is
+  given (1900 to 2099), and null when no year is given; never guess a month for a year, and never give a day. A length
+  of time such as "5 years" or "3-5 years" is never a date. "workplace" is the number, counted from 0, of that entry,
+  otherwise null.
 - Do not invent anything. When "words" do not correct the fact, answer with an empty "facts" list.
 
 The input is a JSON object with "words", "skills", "oldFact" and "oldQuote".
