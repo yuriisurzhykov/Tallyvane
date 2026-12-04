@@ -193,7 +193,7 @@ never mutates.
 | `SearchField`                 | `InputGroup` with a magnifier, a clear button and a debounced report of the query.                                                                                                                                                                           | Base UI | client |
 | `FileDrop`                    | Drag-and-drop selection of one file, in two sizes, controlled or not; the upload happens at a higher tier.                                                                                                                                                   | —       | client |
 | `Slider`                      | One value dragged or stepped from a numeric range. Single-thumb only — no dual-thumb range variant until a real call site needs one.                                                                                                                         | Base UI | client |
-| `DateField` / `DateTimeField` | Interview times, posting dates, earliest start. **See open questions** — Base UI ships no date component.                                                                                                                                                    | ?       | client |
+| `DateField` / `DateTimeField` | Interview times, posting dates, earliest start. The native date input, drawn like the other fields.                                                                                                                                                          | —       | server |
 
 ### Surfaces and structure
 
@@ -500,11 +500,9 @@ inline styles or JavaScript animation that the media query cannot reach.
 
 ## 13. Open questions
 
-**Date entry.** Base UI ships no date component, and dates are unavoidable —
-interview times, posting dates, earliest start. Three routes: the native
-`<input type="date">`, which is accessible and free but visually
-unassimilable; React Aria's date components as a second, narrow dependency; or
-building one, which is a genuinely hard accessibility problem. Undecided.
+**Date entry.** Decided 2026-12-03: the native `<input type="date">` and `datetime-local`, styled like the other
+fields (`atoms/date-field/README.md`). The popup calendar stays the browser's. React Aria's date components and a
+component of our own were rejected.
 
 **Icon set.** Still open from the token specification §14: Lucide as the neutral
 standard, or Phosphor, whose weight variants would track the density axis.
