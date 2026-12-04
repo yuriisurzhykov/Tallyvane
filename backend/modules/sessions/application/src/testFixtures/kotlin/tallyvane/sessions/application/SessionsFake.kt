@@ -97,7 +97,8 @@ fun lastUseOf(session: Session): Instant {
                 told += lastActiveAt
             }
 
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) = Unit
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) =
+                Unit
 
             override fun proved(factor: Factor) = Unit
         },
@@ -123,7 +124,8 @@ fun confirmedAtOf(session: Session): Instant {
                 told += confirmedAt
             }
 
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) = Unit
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) =
+                Unit
 
             override fun proved(factor: Factor) = Unit
         },
@@ -147,7 +149,8 @@ fun factorsOf(session: Session): Set<Factor> {
                 lastActiveAt: Instant,
             ) = Unit
 
-            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?) = Unit
+            override fun device(browser: Browser, platform: Platform, mobile: Boolean, name: String?, city: String?) =
+                Unit
 
             override fun proved(factor: Factor) {
                 told += factor

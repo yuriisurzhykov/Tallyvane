@@ -2,6 +2,7 @@ package tallyvane.authentication.application
 
 import tallyvane.authentication.application.port.RecoveryCodeSets
 import tallyvane.authentication.application.port.TotpEnrollments
+import tallyvane.authentication.domain.SecondFactorSummary
 import tallyvane.authentication.domain.TotpStanding
 import tallyvane.identity.contract.AccountId
 import tallyvane.platform.kernel.TransactionRunner
@@ -25,13 +26,13 @@ public interface ShowSecondFactorUseCase : UseCase {
         }
 
         private class Showing : TotpStanding.Report<SecondFactorShown> {
-            override fun off(): SecondFactorShown = SecondFactorShown(SecondFactorShown.Standing.Off, 0)
+            override fun off(): SecondFactorShown = SecondFactorShown(SecondFactorShown.Standing.Off, 0, null)
 
-            override fun active(codesLeft: Int): SecondFactorShown =
-                SecondFactorShown(SecondFactorShown.Standing.Active, codesLeft)
+            override fun active(summary: SecondFactorSummary): SecondFactorShown =
+                SecondFactorShown(SecondFactorShown.Standing.Active, summary.codesLeft, summary)
 
             override fun retired(codesLeft: Int): SecondFactorShown =
-                SecondFactorShown(SecondFactorShown.Standing.Retired, codesLeft)
+                SecondFactorShown(SecondFactorShown.Standing.Retired, codesLeft, null)
         }
     }
 }

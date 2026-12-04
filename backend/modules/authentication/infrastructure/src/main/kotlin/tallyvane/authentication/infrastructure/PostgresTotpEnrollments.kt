@@ -26,12 +26,13 @@ internal class PostgresTotpEnrollments(private val cipher: SecretCipher) : TotpE
     }
 
     override fun keep(account: AccountId, enrollment: TotpEnrollment) {
-        enrollment.writeTo { seed, standing, lastAcceptedStep ->
+        enrollment.writeTo { seed, standing, lastAcceptedStep, confirmedAt ->
             val sealed = cipher.seal(seed)
             val changed = TotpEnrollmentsTable.update({ TotpEnrollmentsTable.accountId eq account.value }) {
                 it[sealedSeed] = sealed
                 it[TotpEnrollmentsTable.standing] = standingWord(standing)
                 it[TotpEnrollmentsTable.lastAcceptedStep] = lastAcceptedStep
+                it[TotpEnrollmentsTable.confirmedAt] = confirmedAt
             }
             if (changed == 0) {
                 TotpEnrollmentsTable.insert {
@@ -39,6 +40,7 @@ internal class PostgresTotpEnrollments(private val cipher: SecretCipher) : TotpE
                     it[sealedSeed] = sealed
                     it[TotpEnrollmentsTable.standing] = standingWord(standing)
                     it[TotpEnrollmentsTable.lastAcceptedStep] = lastAcceptedStep
+                    it[TotpEnrollmentsTable.confirmedAt] = confirmedAt
                 }
             }
         }
@@ -75,6 +77,7 @@ internal class PostgresTotpEnrollments(private val cipher: SecretCipher) : TotpE
                 cipher.open(row[TotpEnrollmentsTable.sealedSeed]),
                 standingFrom(row[TotpEnrollmentsTable.standing]),
                 row[TotpEnrollmentsTable.lastAcceptedStep],
+                row[TotpEnrollmentsTable.confirmedAt],
             )
         }
     }

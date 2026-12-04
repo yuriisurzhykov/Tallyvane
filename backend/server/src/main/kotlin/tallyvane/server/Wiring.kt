@@ -1,5 +1,6 @@
 package tallyvane.server
 
+import tallyvane.catalog.infrastructure.CatalogFactory
 import tallyvane.platform.events.EventBus
 import tallyvane.platform.events.EventPublisher
 import tallyvane.platform.health.HealthRoutes
@@ -39,12 +40,24 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val journal = JournalWiring(platform)
 
+    private val resumeContacts = ResumeContactsWiring(platform)
+
+    // Built here, not when first asked: a wrong speech recognition setting must stop the process at startup.
+    private val speechRecognition = SpeechRecognitionWiring(configuration)
+
     // The keyset that seals TOTP seeds also seals provider keys, under its own associated data.
     private val models = ModelsWiring(platform, identity.admins, configuration.signIn.totpKeyset)
 
-    private val product = ProductWiring(platform, configuration.model, models.records, listOf(identity.personalValues))
+    private val product = ProductWiring(
+        platform,
+        configuration.model,
+        models.records,
+        listOf(identity.personalValues, resumeContacts.personalValues),
+    )
 
     private val jobPreferences = JobPreferencesWiring(platform)
+
+    private val vacancies = VacanciesWiring(platform, product.gateway, CatalogFactory().catalog(), { events })
 
     private val surfaces = Surfaces(configuration.signIn.appOrigin, configuration.signIn.adminOrigin)
 
@@ -65,7 +78,11 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
      * event, an account being deleted, has no way to happen yet; the deletion that adds one takes this
      * from here (ADR-090).
      */
-    public val events: EventPublisher by lazy { EventBus(sessions.subscribers + jobPreferences.subscribers) }
+    public val events: EventPublisher by lazy {
+        EventBus(
+            sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers + vacancies.subscribers,
+        )
+    }
 
     /**
      * Everything mounted, in the shape `platform:http` guarantees.
@@ -84,7 +101,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                     token = ServiceToken(configuration.healthToken.revealed()),
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
-                models.routes + jobPreferences.routes,
+                models.routes + jobPreferences.routes + resumeContacts.routes + vacancies.routes +
+                speechRecognition.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),
             ledger = platform.persistence.ledger,

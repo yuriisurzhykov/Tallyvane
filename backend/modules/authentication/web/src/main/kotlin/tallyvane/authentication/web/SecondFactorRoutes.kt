@@ -8,6 +8,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import tallyvane.authentication.application.SecondFactorShown
 import tallyvane.authentication.application.ShowSecondFactorUseCase
+import tallyvane.authentication.domain.SecondFactorSummary
 import tallyvane.identity.contract.AccountId
 import tallyvane.platform.http.BasePath
 import tallyvane.platform.http.Requester
@@ -37,7 +38,12 @@ internal class SecondFactorRoutes(private val show: ShowSecondFactorUseCase) : R
     private class Telling : SecondFactorShown.Report<SecondFactorState> {
         override fun off(): SecondFactorState = SecondFactorState("off", 0)
 
-        override fun active(recoveryCodesLeft: Int): SecondFactorState = SecondFactorState("active", recoveryCodesLeft)
+        override fun active(summary: SecondFactorSummary): SecondFactorState = SecondFactorState(
+            standing = "active",
+            recoveryCodesRemaining = summary.codesLeft,
+            turnedOnAt = summary.turnedOnAt?.toString(),
+            recoveryCodesTotal = summary.codesTotal,
+        )
 
         override fun retired(recoveryCodesLeft: Int): SecondFactorState =
             SecondFactorState("retired", recoveryCodesLeft)

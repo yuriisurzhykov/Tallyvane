@@ -46,7 +46,9 @@ public class Entry private constructor(
      */
     public fun writeTo(record: Record) {
         record.entry(account, kind, occurredAt, session, firstFromDevice, codesLeft)
-        device?.writeTo { browser, platform, mobile, name -> record.device(browser, platform, mobile, name) }
+        device?.writeTo { browser, platform, mobile, name, city ->
+            record.device(browser, platform, mobile, name, city)
+        }
     }
 
     override fun equals(other: Any?): Boolean = other is Entry &&
@@ -79,7 +81,8 @@ public class Entry private constructor(
         /**
          * Told after [entry], and only when the device is known.
          */
-        public fun device(browser: String, platform: String, mobile: Boolean, name: String?)
+        @Suppress("LongParameterList") // The facts of one device, told to a record all at once.
+        public fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?)
     }
 
     public companion object {

@@ -21,11 +21,15 @@ import kotlin.time.Instant
  * and [provision] only. Not a `data class`, whose `copy` would make an enrolment with a standing nobody
  * reached. It knows nothing of an account, a cipher or a database: who it belongs to is the key it is
  * kept under, and sealing the seed is the keeper's business (ADR-085).
+ *
+ * [confirmedAt] is the moment the first code was accepted. It stays null for an enrolment that was
+ * confirmed before the moment was kept, because that moment is not known and is not guessed.
  */
 public class TotpEnrollment private constructor(
     private val seed: Secret,
     private val standing: Standing,
     private val lastAcceptedStep: Long?,
+    private val confirmedAt: Instant?,
 ) {
     /**
      * Whether this enrolment's codes are a factor: only an active one.
@@ -47,7 +51,8 @@ public class TotpEnrollment private constructor(
      *
      * Right: the enrolment is active and remembers the step. Wrong, or not pending: [CodeVerdict.Wrong].
      */
-    public fun confirm(code: String, now: Instant): CodeVerdict = judged(code, now, Standing.Pending, Standing.Active)
+    public fun confirm(code: String, now: Instant): CodeVerdict =
+        judged(code, now, Standing.Pending, Standing.Active, confirmedAt = now)
 
     /**
      * A code typed to sign in or to confirm a dangerous act.
@@ -55,14 +60,18 @@ public class TotpEnrollment private constructor(
      * Right and unused: the enrolment stays active and remembers the step. Wrong, used, or the
      * enrolment not active: [CodeVerdict.Wrong].
      */
-    public fun check(code: String, now: Instant): CodeVerdict = judged(code, now, Standing.Active, Standing.Active)
+    public fun check(code: String, now: Instant): CodeVerdict =
+        judged(code, now, Standing.Active, Standing.Active, confirmedAt = confirmedAt)
 
     /**
      * This enrolment after a recovery code was spent: an active one is retired, anything else is as it was,
      * since a pending one counted for nothing and a retired one already stopped.
      */
-    public fun retired(): TotpEnrollment =
-        if (standing == Standing.Active) TotpEnrollment(seed, Standing.Retired, lastAcceptedStep) else this
+    public fun retired(): TotpEnrollment = if (standing == Standing.Active) {
+        TotpEnrollment(seed, Standing.Retired, lastAcceptedStep, confirmedAt)
+    } else {
+        this
+    }
 
     /**
      * Tells [provisioned] the key to show a person and the `otpauth://` address that carries it, for
@@ -81,10 +90,11 @@ public class TotpEnrollment private constructor(
      * Tells [record] everything this enrolment holds.
      */
     public fun writeTo(record: Record) {
-        record.kept(seed, standing, lastAcceptedStep)
+        record.kept(seed, standing, lastAcceptedStep, confirmedAt)
     }
 
-    private fun judged(code: String, now: Instant, from: Standing, to: Standing): CodeVerdict {
+    @Suppress("LongParameterList") // The four facts of one judgement; a type would only repeat them.
+    private fun judged(code: String, now: Instant, from: Standing, to: Standing, confirmedAt: Instant?): CodeVerdict {
         if (standing != from) {
             return CodeVerdict.Wrong()
         }
@@ -92,7 +102,7 @@ public class TotpEnrollment private constructor(
         return if (step == null) {
             CodeVerdict.Wrong()
         } else {
-            CodeVerdict.Accepted(TotpEnrollment(seed, to, step))
+            CodeVerdict.Accepted(TotpEnrollment(seed, to, step, confirmedAt))
         }
     }
 
@@ -134,9 +144,11 @@ public class TotpEnrollment private constructor(
     public fun interface Record {
         /**
          * The enrolment holds [seed], is [standing], and has accepted codes up to the time step
-         * [lastAcceptedStep], which is none until the first code was accepted.
+         * [lastAcceptedStep], which is none until the first code was accepted. The first code was accepted
+         * at [confirmedAt], or none is known.
          */
-        public fun kept(seed: Secret, standing: Standing, lastAcceptedStep: Long?)
+        @Suppress("LongParameterList") // The four stored facts of an enrolment, told to a record all at once.
+        public fun kept(seed: Secret, standing: Standing, lastAcceptedStep: Long?, confirmedAt: Instant?)
     }
 
     public companion object {
@@ -150,7 +162,7 @@ public class TotpEnrollment private constructor(
             require(entropy.size >= MIN_SEED_BYTES) {
                 "A TOTP seed needs at least $MIN_SEED_BYTES random bytes, but was given ${entropy.size}."
             }
-            return TotpEnrollment(Secret(BASE32.encode(entropy)), Standing.Pending, null)
+            return TotpEnrollment(Secret(BASE32.encode(entropy)), Standing.Pending, null, null)
         }
 
         /**
@@ -162,7 +174,7 @@ public class TotpEnrollment private constructor(
          */
         public fun restore(replay: (Record) -> Unit): TotpEnrollment {
             val told = mutableListOf<TotpEnrollment>()
-            replay { seed, standing, lastAcceptedStep ->
+            replay { seed, standing, lastAcceptedStep, confirmedAt ->
                 check(told.isEmpty()) { refused("it was told twice") }
                 check(runCatching { BASE32.decode(seed.revealed()) }.isSuccess) {
                     refused("the seed is not base32")
@@ -170,7 +182,7 @@ public class TotpEnrollment private constructor(
                 check((standing == Standing.Pending) == (lastAcceptedStep == null)) {
                     refused("a pending enrolment has accepted no code and any other has accepted one")
                 }
-                told += TotpEnrollment(seed, standing, lastAcceptedStep)
+                told += TotpEnrollment(seed, standing, lastAcceptedStep, confirmedAt)
             }
             return checkNotNull(told.singleOrNull()) { refused("it was never told") }
         }

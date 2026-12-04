@@ -8,6 +8,7 @@ import tallyvane.platform.http.Api
 import tallyvane.platform.http.RouteModule
 import tallyvane.platform.http.Surfaces
 import tallyvane.platform.http.TraceHeader
+import tallyvane.platform.http.city.CloudflareHeaderClientCityResolver
 import tallyvane.platform.http.problems.FailureTranslator
 import tallyvane.platform.idempotency.LedgerFake
 import tallyvane.platform.kernel.ClockFake
@@ -22,7 +23,7 @@ import kotlin.time.Instant
  * `/probe` route that only a signed-in person reaches.
  */
 class Served(val harness: Harness = Harness()) {
-    private val routes = SessionsWebFactory()
+    private val routes = SessionsWebFactory(CloudflareHeaderClientCityResolver())
 
     private val surfaces = Surfaces(APP_ORIGIN, "https://admin.example.test")
 

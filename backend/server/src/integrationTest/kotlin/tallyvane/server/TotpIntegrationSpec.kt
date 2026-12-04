@@ -1,6 +1,8 @@
 package tallyvane.server
 
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
+import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.ktor.http.HttpStatusCode
@@ -9,6 +11,8 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -87,13 +91,19 @@ class TotpIntegrationSpec :
                     begun.statusCode() shouldBe OK
                     val key = Regex(""""key":"([A-Z2-7]+)"""").find(begun.body())!!.groupValues[1]
 
+                    val before = Instant.now().truncatedTo(ChronoUnit.MICROS)
                     val confirmed =
                         request(port, "POST", "/api/v1/totp-confirmations", cookie, """{"code":"${codeFor(key)}"}""")
+                    val after = Instant.now().truncatedTo(ChronoUnit.MICROS).plusSeconds(1)
                     confirmed.statusCode() shouldBe OK
                     Regex("[A-Z2-9]{5}-[A-Z2-9]{5}").findAll(confirmed.body()).count() shouldBe CODES_TOLD
 
-                    request(port, "GET", "/api/v1/second-factor", cookie).body() shouldBe
-                        """{"standing":"active","recovery_codes_remaining":10}"""
+                    val active = request(port, "GET", "/api/v1/second-factor", cookie).body()
+                    active shouldContain """{"standing":"active","recovery_codes_remaining":10,"turned_on_at":"""
+                    active shouldContain """"recovery_codes_total":10}"""
+                    val turnedOnAt = Instant.parse(Regex(""""turned_on_at":"([^"]+)"""").find(active)!!.groupValues[1])
+                    turnedOnAt shouldBeGreaterThanOrEqualTo before
+                    turnedOnAt shouldBeLessThanOrEqualTo after
 
                     request(port, "POST", "/api/v1/totp-enrollments", cookie).statusCode() shouldBe CONFLICT
 

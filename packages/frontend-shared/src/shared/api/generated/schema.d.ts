@@ -526,6 +526,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/security-activity-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How much of the signed-in person's security journal needs their attention, over thirty days
+         * @description The number of entries in the last thirty days that the journal calls notable, which is the number
+         *     the person would want to be told about as it happened. A count only: no entry, no device, no city.
+         *     Nobody's count but the signed-in person's is ever shown. Never cached.
+         */
+        get: operations["showSecurityActivitySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/devices": {
         parameters: {
             query?: never;
@@ -1095,6 +1117,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resume-contact-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The contact details for the résumé header
+         * @description Only the fields the person filled in are present. Nothing is suggested from them.
+         */
+        get: operations["showResumeContactDetails"];
+        /**
+         * Replace the contact details for the résumé header
+         * @description Replaces what was kept, as a whole. A field left out is kept empty. A refusal keeps nothing and names each
+         *     field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; any field (`too_long`) when it is
+         *     longer than 200 characters.
+         */
+        put: operations["saveResumeContactDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a vacancy from its text or from its link
+         * @description Keeps the vacancy a person pasted, or the vacancy on the page a person gave as one web address. The same text sent
+         *     again is answered with the identifier it already has and `already_saved: true`, and nothing is written.
+         *
+         *     `400` for nothing given. `422` for a text longer than the backend keeps, or for a page that cannot be read.
+         */
+        post: operations["saveVacancy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancy-requirement-extractions/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read the requirements of a saved vacancy
+         * @description Asks the model once for the employer and the requirements of the vacancy, and keeps only the requirements whose
+         *     phrase is found word for word in the vacancy text. A vacancy that already has requirements is answered without
+         *     the model. `404` for a vacancy that is not the person's, `422` when no requirement holds in the text, `503` when
+         *     the model is unavailable and `429` when today's allowance is spent. The vacancy stays saved in each case.
+         */
+        post: operations["extractVacancyRequirements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vacancy/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One saved vacancy with its requirements */
+        get: operations["showVacancy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/speech-recognition-configuration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which speech recognition the client uses
+         * @description The client asks here instead of choosing by itself. Today the browser recognizes the speech; the backend does not
+         *     yet. Nothing is stored for the person.
+         */
+        get: operations["showSpeechRecognitionConfiguration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1230,6 +1362,69 @@ export interface components {
             salary_from_cents?: number;
             regions: string[];
             positions: string[];
+        };
+        SpeechRecognitionConfiguration: {
+            /**
+             * @description Who turns the voice into text.
+             * @enum {string}
+             */
+            kind: "built_into_browser" | "through_backend";
+            /** @description Recognition languages, such as ru-RU. */
+            languages: string[];
+            /** @description Where the browser sends the audio. Present only for through_backend. */
+            upload_path?: string;
+            /** @description The audio type the backend takes. Present only for through_backend. */
+            audio_content_type?: string;
+            /** @description The longest recording the backend takes. Present only for through_backend. */
+            maximum_seconds?: number;
+        };
+        ResumeContactDetails: {
+            /** @description The full name as it is written in a résumé header. */
+            name?: string;
+            /** @description A mail address; it must contain an @ sign. */
+            email?: string;
+            phone?: string;
+            city?: string;
+            address?: string;
+            /** @description A GitHub profile address or user name. */
+            github?: string;
+            /** @description A LinkedIn profile address. */
+            linkedin?: string;
+        };
+        SaveVacancyRequest: {
+            /** @description The vacancy text, or the one web address the vacancy is at. */
+            text_or_link: string;
+        };
+        SavedVacancy: {
+            /** Format: uuid */
+            vacancy_id: string;
+            /** @description True when the same text was already kept for the account. */
+            already_saved: boolean;
+        };
+        Vacancy: {
+            /** Format: uuid */
+            id: string;
+            /** @description The employer, when the text names one. */
+            company?: string;
+            /** @description The job title, when the text names one. */
+            position?: string;
+            /** @description The web address the vacancy was read from, when it was given as one. */
+            link?: string;
+            text: string;
+            /** Format: date-time */
+            added_at: string;
+            requirements: components["schemas"]["VacancyRequirement"][];
+        };
+        VacancyRequirement: {
+            /** Format: uuid */
+            id: string;
+            /** @description Copied exactly from the vacancy text, which it equals between start and end. */
+            phrase: string;
+            start: number;
+            end: number;
+            summary: string;
+            /** @enum {string} */
+            priority: "required" | "nice_to_have";
         };
         Resume: {
             skills: string[];
@@ -1394,6 +1589,13 @@ export interface components {
             /** @enum {string} */
             standing: "off" | "active" | "retired";
             recovery_codes_remaining: number;
+            /**
+             * Format: date-time
+             * @description When TOTP was turned on. Only an active one says it, and not when it was not kept.
+             */
+            turned_on_at?: string;
+            /** @description How many recovery codes the set was given. Only an active one says it. */
+            recovery_codes_total?: number;
         };
         TotpStarted: {
             /** @description The seed in base32, to type into an authenticator app. Told once. */
@@ -1460,6 +1662,12 @@ export interface components {
             /** @description How many recovery codes are left. Only on `recovery_code_spent`. */
             codes_left?: number;
         };
+        SecurityActivitySummary: {
+            /** @description How many notable entries the last `days` days hold. */
+            notable_count: number;
+            /** @description The length of the window the count covers, in days. Thirty. */
+            days: number;
+        };
         SecurityEntryDevice: {
             /** @enum {string} */
             browser: "chrome" | "edge" | "firefox" | "opera" | "safari" | "other";
@@ -1468,6 +1676,8 @@ export interface components {
             mobile: boolean;
             /** @description The name the person had given the device when it happened. Absent when they had given none. */
             name?: string;
+            /** @description The city the sign-in came from, as the network named it. Absent when it named none. */
+            city?: string;
         };
         Devices: {
             devices: components["schemas"]["Device"][];
@@ -1492,6 +1702,8 @@ export interface components {
             mobile: boolean;
             /** @description What the person called the device. Absent until they do. */
             name?: string;
+            /** @description The city the sign-in came from, as the network named it. Absent when it named none. */
+            city?: string;
             /**
              * Format: date-time
              * @description When the person proved who they are.
@@ -2224,6 +2436,29 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    showSecurityActivitySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    traceparent: components["headers"]["Traceparent"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityActivitySummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     listDevices: {
         parameters: {
             query?: never;
@@ -2818,6 +3053,170 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showResumeContactDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact details as they are kept. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeContactDetails"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveResumeContactDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeContactDetails"];
+            };
+        };
+        responses: {
+            /** @description The contact details as they are kept now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeContactDetails"];
+                };
+            };
+            /** @description A field is refused. Nothing was kept. */
+            422: {
+                headers: {
+                    traceparent: components["headers"]["Traceparent"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveVacancy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveVacancyRequest"];
+            };
+        };
+        responses: {
+            /** @description The same text was already kept for this account, and nothing was written. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedVacancy"];
+                };
+            };
+            /** @description The vacancy was kept as a new one. */
+            201: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedVacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    extractVacancyRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vacancy with its requirements, read now or before. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showVacancy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The vacancy, with the requirements read from it so far. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showSpeechRecognitionConfiguration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kind of recognition and its languages, and the upload fields when the backend recognizes the audio. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechRecognitionConfiguration"];
                 };
             };
             default: components["responses"]["Problem"];

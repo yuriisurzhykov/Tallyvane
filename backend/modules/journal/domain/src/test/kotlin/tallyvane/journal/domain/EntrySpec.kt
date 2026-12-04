@@ -9,7 +9,7 @@ import kotlin.uuid.Uuid
 private val ACCOUNT = Uuid.parse("0199a000-0000-7000-8000-000000000001")
 private val SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000a1")
 private val AT = Instant.parse("2026-10-06T09:00:00Z")
-private val CHROME_ON_WINDOWS = DeviceLabel("chrome", "windows", false, "Work laptop")
+private val CHROME_ON_WINDOWS = DeviceLabel("chrome", "windows", false, "Work laptop", "Seattle")
 
 /**
  * What an entry tells and which of them are worth telling the person about at once.
@@ -32,13 +32,20 @@ class EntrySpec :
                             told += "entry $kind $session $firstFromDevice $codesLeft"
                         }
 
-                        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
-                            told += "device $browser $platform $mobile $name"
+                        override fun device(
+                            browser: String,
+                            platform: String,
+                            mobile: Boolean,
+                            name: String?,
+                            city: String?,
+                        ) {
+                            told += "device $browser $platform $mobile $name $city"
                         }
                     },
                 )
 
-                told shouldBe listOf("entry SignedIn $SESSION true null", "device chrome windows false Work laptop")
+                told shouldBe
+                    listOf("entry SignedIn $SESSION true null", "device chrome windows false Work laptop Seattle")
             }
 
             "tells no device when none is known" {
@@ -54,7 +61,13 @@ class EntrySpec :
                             codesLeft: Int?,
                         ) = Unit
 
-                        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
+                        override fun device(
+                            browser: String,
+                            platform: String,
+                            mobile: Boolean,
+                            name: String?,
+                            city: String?,
+                        ) {
                             devices++
                         }
                     },

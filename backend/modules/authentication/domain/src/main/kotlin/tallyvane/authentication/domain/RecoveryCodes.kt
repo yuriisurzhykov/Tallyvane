@@ -21,6 +21,11 @@ public class RecoveryCodes private constructor(private val entries: List<Entry>)
     public fun remaining(): Int = entries.count { !it.isSpent() }
 
     /**
+     * How many codes the set was issued with, spent or not.
+     */
+    public fun total(): Int = entries.size
+
+    /**
      * The result of typing the code whose digest is [digest] at [now].
      */
     public fun spend(digest: Digest, now: Instant): SpendVerdict {

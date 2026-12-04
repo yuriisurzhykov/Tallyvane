@@ -1,6 +1,7 @@
 package tallyvane.journal.web
 
 import tallyvane.journal.application.ShowActivityUseCase
+import tallyvane.journal.application.ShowSecurityActivitySummaryUseCase
 import tallyvane.platform.http.RouteModule
 
 /**
@@ -12,6 +13,13 @@ public class JournalRoutesFactory {
      * `GET /security-activity`: the signed-in person's journal.
      */
     public fun activity(show: ShowActivityUseCase): RouteModule = ActivityRoutes(show, EntryWords(), ActivityProblems())
+
+    /**
+     * `GET /security-activity-summary`: how many notable things happened on the signed-in person's account in the
+     * last thirty days.
+     */
+    public fun activitySummary(summary: ShowSecurityActivitySummaryUseCase): RouteModule =
+        SecurityActivitySummaryRoutes(summary)
 
     override fun toString(): String = "JournalRoutesFactory"
 }

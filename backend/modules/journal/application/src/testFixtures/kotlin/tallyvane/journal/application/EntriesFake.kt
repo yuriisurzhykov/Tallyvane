@@ -35,6 +35,10 @@ class EntriesFake : Entries {
         return ActivityPage(shown.map { it.entry }, next)
     }
 
+    override fun since(account: Uuid, from: Instant): List<Entry> = kept
+        .filter { it.seen.account == account && (it.seen.occurredAt?.let { at -> at >= from } == true) }
+        .map { it.entry }
+
     override fun toString(): String = "EntriesFake(kept=${kept.size})"
 
     private class Row(val number: Long, val entry: Entry, val seen: Seen)
@@ -47,6 +51,7 @@ class EntriesFake : Entries {
         var kind: EntryKind? = null
         var session: Uuid? = null
         var device: DeviceLabel? = null
+        var occurredAt: Instant? = null
 
         override fun entry(
             account: Uuid,
@@ -59,10 +64,11 @@ class EntriesFake : Entries {
             this.account = account
             this.kind = kind
             this.session = session
+            this.occurredAt = occurredAt
         }
 
-        override fun device(browser: String, platform: String, mobile: Boolean, name: String?) {
-            device = DeviceLabel(browser, platform, mobile, name)
+        override fun device(browser: String, platform: String, mobile: Boolean, name: String?, city: String?) {
+            device = DeviceLabel(browser, platform, mobile, name, city)
         }
     }
 }

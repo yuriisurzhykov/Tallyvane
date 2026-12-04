@@ -17,12 +17,16 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import tallyvane.authentication.application.AuthenticatorApp
+import tallyvane.authentication.domain.RecoveryCodes
+import tallyvane.authentication.domain.TotpEnrollment
 import tallyvane.platform.http.Caller
 import tallyvane.platform.http.Callers
 import tallyvane.platform.http.fromApp
+import tallyvane.platform.kernel.Digest
 import kotlin.uuid.Uuid
 
 private val SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000e1")
+private val ENTROPY = "12345678901234567890".toByteArray(Charsets.US_ASCII)
 
 private var keys = 0
 
@@ -77,11 +81,31 @@ class TotpRoutesSpec :
                     val key = Regex(""""key":"([A-Z2-7]+)"""").find(begun.bodyAsText())!!.groupValues[1]
                     begun.bodyAsText() shouldContain """"uri":"otpauth://totp/Tallyvane?secret=$key"""
 
-                    val confirmed = confirm(AuthenticatorApp(key).codeAt(served.harness.clock.now()))
+                    val at = served.harness.clock.now()
+                    val confirmed = confirm(AuthenticatorApp(key).codeAt(at))
                     confirmed.status shouldBe HttpStatusCode.OK
                     confirmed.headers[HttpHeaders.CacheControl] shouldBe "no-store"
                     Regex("[A-Z2-9]{5}-[A-Z2-9]{5}").findAll(confirmed.bodyAsText()).count() shouldBe 10
-                    standing() shouldBe """{"standing":"active","recovery_codes_remaining":10}"""
+                    val expected = """{"standing":"active","recovery_codes_remaining":10,""" +
+                        """"turned_on_at":"$at","recovery_codes_total":10}"""
+                    standing() shouldBe expected
+                }
+            }
+
+            "an active seed kept before its moment was kept shows no turned_on_at" {
+                signedInAs(fresh = true) { served ->
+                    val account = checkNotNull(served.harness.accounts.withGoogle("sub-1"))
+                    val undated = TotpEnrollment.restore { record ->
+                        TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _, _ ->
+                            record.kept(seed, TotpEnrollment.Standing.Active, 1L, null)
+                        }
+                    }
+                    served.harness.secondFactors.keep(account, undated)
+                    val codes = RecoveryCodes.issue(listOf(Digest(byteArrayOf(1, 9), 1)))
+                    served.harness.secondFactors.keep(account, codes)
+
+                    standing() shouldBe
+                        """{"standing":"active","recovery_codes_remaining":1,"recovery_codes_total":1}"""
                 }
             }
 

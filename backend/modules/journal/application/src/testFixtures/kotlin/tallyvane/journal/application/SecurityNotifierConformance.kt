@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 private val ME = Uuid.parse("0199a000-0000-7000-8000-000000000001")
 private val SESSION = Uuid.parse("0199a000-0000-7000-8000-0000000000a1")
 private val AT = Instant.parse("2026-10-06T09:00:00Z")
-private val DEVICE = DeviceLabel("chrome", "windows", false, "Work")
+private val DEVICE = DeviceLabel("chrome", "windows", false, "Work", "Seattle")
 
 /**
  * The behaviour every [SecurityNotifier] must show, inherited by the fake and by the adapters, so none of them

@@ -38,11 +38,11 @@ class TotpEnrollmentsConcurrencyIntegrationSpec :
                 try {
                     val enrollments = storageForTests().totpEnrollments()
                     val key = mutableListOf<String>()
-                    TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _ -> key += seed.revealed() }
+                    TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _, _ -> key += seed.revealed() }
                     val code = AuthenticatorApp(key.single()).codeAt(AT)
                     val active = TotpEnrollment.restore { record ->
-                        TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _ ->
-                            record.kept(seed, TotpEnrollment.Standing.Active, 0L)
+                        TotpEnrollment.begin(ENTROPY).writeTo { seed, _, _, _ ->
+                            record.kept(seed, TotpEnrollment.Standing.Active, 0L, AT)
                         }
                     }
                     persistence.transactions.inTransaction {

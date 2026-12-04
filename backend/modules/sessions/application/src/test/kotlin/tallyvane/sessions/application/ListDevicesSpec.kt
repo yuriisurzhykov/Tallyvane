@@ -24,6 +24,23 @@ class ListDevicesSpec :
                     listOf(Platform.Windows to true, Platform.MacOs to false)
             }
 
+            "shows the city each device was signed in from, and none where the network named none" {
+                val harness = Harness()
+                val windows = harness.signedIn(city = "Seattle")
+                harness.signedIn(agent = MAC_CHROME)
+
+                harness.shown(windows).map { it.platform to it.city }.toSet() shouldBe
+                    setOf(Platform.Windows to "Seattle", Platform.MacOs to null)
+            }
+
+            "keeps each session's own city when the same browser signs in again from another city" {
+                val harness = Harness()
+                val first = harness.signedIn(city = "Seattle")
+                harness.signedIn(city = "Portland")
+
+                harness.shown(first).map { it.city }.toSet() shouldBe setOf("Seattle", "Portland")
+            }
+
             "tells Chrome on a Mac from Chrome on Windows in the list" {
                 val harness = Harness()
                 val windows = harness.signedIn()

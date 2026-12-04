@@ -17,6 +17,7 @@ internal class Shown(
     val browser: Browser,
     val platform: Platform,
     val name: String?,
+    val city: String?,
     val lastActiveAt: Instant,
     val current: Boolean,
 )
@@ -24,8 +25,8 @@ internal class Shown(
 internal suspend fun Harness.shown(session: Secret?): List<Shown> {
     val outcome = listDevices.list(session)
     val shown = mutableListOf<Shown>()
-    (outcome as DeviceOutcome.Listed).writeTo { id, browser, platform, _, name, _, lastActiveAt, current ->
-        shown += Shown(id, browser, platform, name, lastActiveAt, current)
+    (outcome as DeviceOutcome.Listed).writeTo { id, browser, platform, _, name, city, _, lastActiveAt, current ->
+        shown += Shown(id, browser, platform, name, city, lastActiveAt, current)
     }
     return shown
 }

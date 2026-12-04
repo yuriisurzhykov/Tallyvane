@@ -37,6 +37,15 @@ abstract class TotpEnrollmentsConformance : StringSpec() {
             subject.inOwnTransaction { subject.enrollments.find(ANN) }?.told() shouldBe active.told()
         }
 
+        "keeps the moment the enrolment was turned on, and reads it back" {
+            val subject = fresh()
+            val turned = turnedOnAt(1, AT)
+            subject.inOwnTransaction { subject.enrollments.keep(ANN, turned) }
+
+            subject.inOwnTransaction { subject.enrollments.find(ANN) }?.told() shouldBe turned.told()
+            subject.inOwnTransaction { subject.enrollments.find(ANN) }?.told()?.last() shouldBe AT.toString()
+        }
+
         "keeps each account's enrolment apart" {
             val subject = fresh()
             subject.inOwnTransaction { subject.enrollments.keep(ANN, activeAt(1)) }
