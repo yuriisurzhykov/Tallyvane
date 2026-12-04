@@ -72,6 +72,8 @@ tags:
     description: The job a person is looking for, kept and shown. Nothing here suggests a vacancy.
   - name: resumecontacts
     description: The contact details a person puts in the header of their résumé. Never sent to the model.
+  - name: speechrecognition
+    description: Which speech recognition the client uses, chosen by the deploy. Nothing is stored.
 paths:
   /health:
     get:
@@ -1558,6 +1560,28 @@ paths:
                 $ref: "#/components/schemas/Problem"
         default:
           $ref: "#/components/responses/Problem"
+  /speech-recognition-configuration:
+    get:
+      tags: [speechrecognition]
+      operationId: showSpeechRecognitionConfiguration
+      summary: Which speech recognition the client uses
+      description: |
+        The client asks here instead of choosing by itself. Today the browser recognizes the speech; the backend does not
+        yet. Nothing is stored for the person.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The kind of recognition and its languages, and the upload fields when the backend recognizes the audio.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpeechRecognitionConfiguration"
+        default:
+          $ref: "#/components/responses/Problem"
 
 components:
   securitySchemes:
@@ -1781,6 +1805,15 @@ components:
           description: The yearly salary wanted, in cents of a dollar. Absent when none was given.
         regions: {type: array, maxItems: 20, items: {type: string, maxLength: 100}}
         positions: {type: array, maxItems: 20, items: {type: string, maxLength: 100}}
+    SpeechRecognitionConfiguration:
+      type: object
+      required: [kind, languages]
+      properties:
+        kind: {type: string, enum: [built_into_browser, through_backend], description: "Who turns the voice into text."}
+        languages: {type: array, minItems: 1, items: {type: string, maxLength: 20}, description: "Recognition languages, such as ru-RU."}
+        upload_path: {type: string, description: "Where the browser sends the audio. Present only for through_backend."}
+        audio_content_type: {type: string, description: "The audio type the backend takes. Present only for through_backend."}
+        maximum_seconds: {type: integer, minimum: 1, description: "The longest recording the backend takes. Present only for through_backend."}
     ResumeContactDetails:
       type: object
       properties:

@@ -106,6 +106,12 @@ modules:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity]
     publishes: []
+  # Which speech recognition the client uses, from the settings of the deploy. Nothing is stored, so it has no
+  # contract and reads nobody; the recognition through the backend is not built yet.
+  speechrecognition:
+    layers: [domain, application, infrastructure, web]
+    reads: []
+    publishes: []
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.
   catalog:

@@ -37,6 +37,7 @@ public class EnvironmentConfiguration(private val environment: Environment) {
                 healthToken = token(faults),
                 signIn = signIn(faults),
                 model = model(faults),
+                speechRecognition = speechRecognition(),
             )
         check(faults.isEmpty()) {
             faults.joinToString(separator = "\n", prefix = "Refusing to start.\n") { "  - $it" }
@@ -54,6 +55,15 @@ public class EnvironmentConfiguration(private val environment: Environment) {
 
     private fun model(faults: MutableList<String>): ModelConfiguration =
         ModelConfiguration(tokensADay = number(MODEL_BUDGET, DEFAULT_BUDGET, MIN_BUDGET..MAX_BUDGET, faults))
+
+    /**
+     * Both optional. The provider built from them refuses a value it does not know when the process
+     * starts, so nothing is checked here.
+     */
+    private fun speechRecognition(): SpeechRecognitionSettingsConfiguration = SpeechRecognitionSettingsConfiguration(
+        kind = environment.read(SPEECH_RECOGNITION_KIND),
+        languages = environment.read(SPEECH_RECOGNITION_LANGUAGES),
+    )
 
     private fun number(name: String, fallback: Int, allowed: IntRange, faults: MutableList<String>): Int {
         val raw = environment.read(name) ?: return fallback
@@ -144,6 +154,10 @@ public class EnvironmentConfiguration(private val environment: Environment) {
         public const val URL: String = "TALLYVANE_DB_URL"
 
         public const val MODEL_BUDGET: String = "TALLYVANE_MODEL_TOKENS_A_DAY"
+
+        public const val SPEECH_RECOGNITION_KIND: String = "TALLYVANE_SPEECH_RECOGNITION_KIND"
+
+        public const val SPEECH_RECOGNITION_LANGUAGES: String = "TALLYVANE_SPEECH_RECOGNITION_LANGUAGES"
 
         private const val DEFAULT_BUDGET = 200_000
         private const val MIN_BUDGET = 1_000

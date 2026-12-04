@@ -41,6 +41,9 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val resumeContacts = ResumeContactsWiring(platform)
 
+    // Built here, not when first asked: a wrong speech recognition setting must stop the process at startup.
+    private val speechRecognition = SpeechRecognitionWiring(configuration)
+
     // The keyset that seals TOTP seeds also seals provider keys, under its own associated data.
     private val models = ModelsWiring(platform, identity.admins, configuration.signIn.totpKeyset)
 
@@ -95,7 +98,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                     token = ServiceToken(configuration.healthToken.revealed()),
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
-                models.routes + jobPreferences.routes + resumeContacts.routes,
+                models.routes + jobPreferences.routes + resumeContacts.routes +
+                speechRecognition.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),
             ledger = platform.persistence.ledger,

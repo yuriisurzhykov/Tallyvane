@@ -48,6 +48,9 @@ x-server: &server-defaults
     TALLYVANE_LOG_LEVEL: ${TALLYVANE_LOG_LEVEL:-INFO}
     # Model providers, keys and models are chosen in Admin, Models; only the daily allowance is set here.
     TALLYVANE_MODEL_TOKENS_A_DAY: ${TALLYVANE_MODEL_TOKENS_A_DAY:-200000}
+    # Speech recognition the client uses (both optional): the kind, and the languages as a comma-separated list.
+    TALLYVANE_SPEECH_RECOGNITION_KIND: ${TALLYVANE_SPEECH_RECOGNITION_KIND:-}
+    TALLYVANE_SPEECH_RECOGNITION_LANGUAGES: ${TALLYVANE_SPEECH_RECOGNITION_LANGUAGES:-}
     # Signing in (ADR-080, 3a/3b). The API answers on the console's own origin (nginx routes
     # `/api/` there), so one address serves as both: it is what the browser's Origin header
     # must equal on every unsafe request, and the base of the redirect URI given to Google.

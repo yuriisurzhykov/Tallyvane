@@ -1121,6 +1121,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/speech-recognition-configuration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which speech recognition the client uses
+         * @description The client asks here instead of choosing by itself. Today the browser recognizes the speech; the backend does not
+         *     yet. Nothing is stored for the person.
+         */
+        get: operations["showSpeechRecognitionConfiguration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1256,6 +1277,21 @@ export interface components {
             salary_from_cents?: number;
             regions: string[];
             positions: string[];
+        };
+        SpeechRecognitionConfiguration: {
+            /**
+             * @description Who turns the voice into text.
+             * @enum {string}
+             */
+            kind: "built_into_browser" | "through_backend";
+            /** @description Recognition languages, such as ru-RU. */
+            languages: string[];
+            /** @description Where the browser sends the audio. Present only for through_backend. */
+            upload_path?: string;
+            /** @description The audio type the backend takes. Present only for through_backend. */
+            audio_content_type?: string;
+            /** @description The longest recording the backend takes. Present only for through_backend. */
+            maximum_seconds?: number;
         };
         ResumeContactDetails: {
             /** @description The full name as it is written in a résumé header. */
@@ -2915,6 +2951,28 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showSpeechRecognitionConfiguration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The kind of recognition and its languages, and the upload fields when the backend recognizes the audio. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechRecognitionConfiguration"];
                 };
             };
             default: components["responses"]["Problem"];

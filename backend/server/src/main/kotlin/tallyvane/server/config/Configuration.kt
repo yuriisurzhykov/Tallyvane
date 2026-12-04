@@ -21,4 +21,6 @@ public class Configuration(
     public val healthToken: Secret,
     public val signIn: SignInConfiguration,
     public val model: ModelConfiguration = ModelConfiguration(TOKENS_A_DAY),
+    public val speechRecognition: SpeechRecognitionSettingsConfiguration =
+        SpeechRecognitionSettingsConfiguration(kind = null, languages = null),
 )
