@@ -63,5 +63,21 @@
         "privacyTitle": "Эти данные не передаются моделям",
         "privacyExplanation": "Имя, почта, телефон, город, адрес и ссылки с этого экрана не отправляются ни в одну модель. В резюме мы подставляем их сами.",
         "privacyUnderstood": "Понятно"
+    },
+    "account": {
+        "signedInWithGoogle": "вход через Google",
+        "contacts": "Мои контакты",
+        "security": "Безопасность",
+        "authenticatorCode": "Код из приложения",
+        "codeIsOn": "Включён",
+        "codeNeedsSetUp": "Настройте заново",
+        "codeIsOff": "Выключен",
+        "devices": "Устройства",
+        "signInJournal": "Журнал входов",
+        "nothingNotable": "Всё спокойно",
+        "somethingNotable": "Есть что проверить",
+        "personalData": "Данные",
+        "signOut": "Выйти из аккаунта",
+        "signOutFailed": "Не удалось выйти. Попробуйте ещё раз."
     }
 }
