@@ -11,7 +11,9 @@ import tallyvane.platform.idempotency.LedgerFake
 import tallyvane.platform.kernel.ClockFake
 import tallyvane.platform.kernel.IdGeneratorFake
 import tallyvane.platform.kernel.TransactionRunnerFake
+import tallyvane.resumecontacts.application.PhoneNumberReaderFake
 import tallyvane.resumecontacts.application.ResumeContactDetailsRepositoryFake
+import tallyvane.resumecontacts.application.model.PhoneNumberReading
 import tallyvane.resumecontacts.application.usecase.save.SaveResumeContactDetailsUseCase
 import tallyvane.resumecontacts.application.usecase.show.ShowResumeContactDetailsUseCase
 import tallyvane.resumecontacts.web.factory.ResumeContactsRoutesFactory
@@ -20,7 +22,7 @@ import kotlin.time.Instant
 /**
  * The contact details routes over the real use cases and an in-memory repository, behind the real edge.
  */
-class ResumeContactDetailsRoutesHarness {
+class ResumeContactDetailsRoutesHarness(phoneAnswers: Map<String, PhoneNumberReading> = emptyMap()) {
     val repository = ResumeContactDetailsRepositoryFake()
 
     private val transactions = TransactionRunnerFake()
@@ -31,7 +33,11 @@ class ResumeContactDetailsRoutesHarness {
         ShowResumeContactDetailsUseCase.ShowResumeContactDetails(repository, transactions)
 
     private val save: SaveResumeContactDetailsUseCase =
-        SaveResumeContactDetailsUseCase.SaveResumeContactDetails(repository, transactions)
+        SaveResumeContactDetailsUseCase.SaveResumeContactDetails(
+            repository,
+            transactions,
+            PhoneNumberReaderFake(phoneAnswers),
+        )
 
     /**
      * Both routes, which share one base path, as the composition root mounts them.

@@ -20,7 +20,7 @@ private const val BILLING = "I wrote the billing system"
 private const val MENTORING = "I mentored two people"
 
 private fun request(topic: String? = null): ExperienceRecordingRequestView =
-    ExperienceRecordingRequestView(ADA, checkNotNull(UntrustedText.of(WORDS)), "voice", topic)
+    ExperienceRecordingRequestView(ADA, checkNotNull(UntrustedText.of(WORDS)), "voice", topic, null)
 
 private suspend fun ExperienceApplicationWorld.keep(openWorkplaceId: Uuid? = null): KeptExperienceRecording =
     flow.keep(flow.prepare(request()), ExperienceRecordingPlacement(openWorkplaceId, null, null))

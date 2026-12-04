@@ -96,8 +96,9 @@ public interface RecordWorkExperienceFromWordsUseCase : UseCase {
         ): RecordWorkExperienceFromWordsOutcome {
             val source = request.source
             val answered = source.answeringDetail?.let { details.detailNamed(it) }
+            val topic = answered?.let(::preparedText)
             val prepared = flow.prepare(
-                ExperienceRecordingRequestView(request.account, words, source.channel, answered?.let(::preparedText)),
+                ExperienceRecordingRequestView(request.account, words, source.channel, topic, source.workplaceId),
             )
             val placement = ExperienceRecordingPlacement(source.workplaceId, source.answeringEntryId, answered)
             val kept = transactions.inTransaction { Verdict.Commit(flow.keep(prepared, placement)) }

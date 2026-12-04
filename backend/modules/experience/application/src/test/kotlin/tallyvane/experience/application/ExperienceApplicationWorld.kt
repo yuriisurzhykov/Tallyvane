@@ -30,11 +30,12 @@ class ExperienceApplicationWorld {
     val workplaces = WorkplaceRepositoryFake()
     val facts = ExperienceFactRepositoryFake()
     val repositories = ExperienceRepositories(entries, workplaces, facts)
+    val declarations = DeclaredMissingExperienceRepositoryFake()
     val extractor = ExperienceFactExtractorFake()
     val questions = FollowUpQuestionWriterFake()
     val events = EventPublisherFake()
     val transactions = TransactionRunnerFake()
-    private val ids = IdGeneratorFake()
+    val ids = IdGeneratorFake()
     private val clock = ClockFake(NOW)
     val flow = ExperienceRecordingFlow(repositories, extractor, SkillCatalogFake(), ids, clock, events)
     val recording = RecordWorkExperienceFromWordsUseCase.RecordWorkExperienceFromWords(

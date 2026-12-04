@@ -19,6 +19,7 @@ import io.ktor.server.testing.testApplication
 import tallyvane.platform.http.Caller
 import tallyvane.platform.http.Callers
 import tallyvane.platform.http.fromApp
+import tallyvane.resumecontacts.application.model.PhoneNumberReading
 import tallyvane.resumecontacts.domain.details.ResumeContactDetails
 import tallyvane.resumecontacts.domain.details.ResumeContactFields
 import kotlin.uuid.Uuid
@@ -113,6 +114,40 @@ class ResumeContactDetailsSavingRoutesSpec :
 
                     answer.status shouldBe HttpStatusCode.Unauthorized
                     answer.headers[HttpHeaders.ContentType] shouldStartWith "application/problem+json"
+                    harness.repository.find(ADA) shouldBe null
+                }
+            }
+
+            "saves a readable phone number in E.164 and answers it in that form" {
+                testApplication {
+                    val harness = ResumeContactDetailsRoutesHarness(
+                        mapOf("(206) 555-0100" to PhoneNumberReading.Read("+12065550100")),
+                    )
+                    application { harness.api(Callers { Caller.Signed(ADA, SESSION) }).install(this) }
+
+                    val body = saving("""{"phone":"(206) 555-0100"}""").bodyAsText()
+
+                    body shouldContain "\"phone\":\"+12065550100\""
+                    harness.repository.find(ADA) shouldBe ResumeContactDetails.of(
+                        ADA,
+                        ResumeContactFields(null, null, "+12065550100", null, null, null, null),
+                    )
+                }
+            }
+
+            "answers 422 saying the phone number cannot be read, with its code, and keeps nothing" {
+                testApplication {
+                    val harness = ResumeContactDetailsRoutesHarness()
+                    application { harness.api(Callers { Caller.Signed(ADA, SESSION) }).install(this) }
+
+                    val answer = saving("""{"phone":"206 555 0100 ext. 12"}""")
+
+                    answer.status shouldBe HttpStatusCode.UnprocessableEntity
+                    answer.headers[HttpHeaders.ContentType] shouldStartWith "application/problem+json"
+                    val body = answer.bodyAsText()
+                    body shouldContain "\"detail\":\"This phone number cannot be read.\""
+                    body shouldContain "\"field\":\"phone\""
+                    body shouldContain "\"code\":\"cannot_be_read\""
                     harness.repository.find(ADA) shouldBe null
                 }
             }

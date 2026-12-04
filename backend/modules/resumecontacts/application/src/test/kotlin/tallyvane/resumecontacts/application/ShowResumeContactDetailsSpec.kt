@@ -54,5 +54,17 @@ class ShowResumeContactDetailsSpec :
                 show.show(ShowResumeContactDetailsRequest(ADA)) shouldBe
                     ShowResumeContactDetailsOutcome.Shown(empty(ADA))
             }
+
+            "shows a phone saved before the reader existed exactly as it was typed" {
+                val repository = ResumeContactDetailsRepositoryFake()
+                val oldForm = ResumeContactDetails.restore(
+                    ADA,
+                    ResumeContactFields(null, null, "(206) 555-0100", null, null, null, null),
+                )
+                repository.save(oldForm)
+                val show = ShowResumeContactDetailsUseCase.ShowResumeContactDetails(repository, TransactionRunnerFake())
+
+                show.show(ShowResumeContactDetailsRequest(ADA)) shouldBe ShowResumeContactDetailsOutcome.Shown(oldForm)
+            }
         },
     )

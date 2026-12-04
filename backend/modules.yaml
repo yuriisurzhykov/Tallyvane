@@ -125,6 +125,12 @@ modules:
     layers: [domain, application, infrastructure, web]
     reads: []
     publishes: []
+  # The application for each saved vacancy: not sent, sent, interview, offer, rejected, or silent. Opened when a vacancy
+  # is saved, erased when an account is deleted. Its `publishes` tell `resume` to freeze a copy when it is sent.
+  jobapplications:
+    layers: [contract, domain, application, infrastructure, web]
+    reads: [identity, vacancies]
+    publishes: [JobApplicationSentEvent, JobApplicationReturnedToNotSentEvent]
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.
   catalog:
@@ -147,10 +153,6 @@ planned:
     layers: [contract, application, infrastructure, web]
     reads: [jobs, identity]
     publishes: []
-  applications:
-    layers: [contract, domain, application, infrastructure, web]
-    reads: [jobs, documents, identity]
-    publishes: [ApplicationSubmitted, StatusAdvanced, InterviewScheduled]
   contacts:
     layers: [contract, domain, application, infrastructure, web]
     reads: [jobs, identity]

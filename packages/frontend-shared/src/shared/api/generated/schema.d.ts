@@ -1132,8 +1132,9 @@ export interface paths {
         /**
          * Replace the contact details for the résumé header
          * @description Replaces what was kept, as a whole. A field left out is kept empty. A refusal keeps nothing and names each
-         *     field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; any field (`too_long`) when it is
-         *     longer than 200 characters.
+         *     field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; `phone` (`cannot_be_read`) when the
+         *     number cannot be read or is not valid, or has an extension; any field (`too_long`) when it is longer than 200
+         *     characters. A phone number is kept in E.164 (`+12065550100`); one without a country code is read as American.
          */
         put: operations["saveResumeContactDetails"];
         post?: never;
@@ -1199,6 +1200,115 @@ export interface paths {
         /** One saved vacancy with its requirements */
         get: operations["showVacancy"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The applications of the person, in three groups
+         * @description Groups: `needs_action` (interview, offer, silent, not sent; the interview first, then offer, silent and not sent),
+         *     `awaiting_reply` (sent) and `closed` (rejected). Inside each group the most recent change comes first, and inside
+         *     `needs_action` the status comes before that. `total` counts all of a group, `items` only the first shown.
+         *     `needsAction`, `awaiting` and `closed` say how many to show; a missing or unreadable number, or one below 1, shows
+         *     5, and one above 200 shows 200. An empty `company` is no filter. Never cached.
+         */
+        get: operations["listJobApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-application/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One application with its history
+         * @description The history is newest first. `404` for an application that is not the person's. Never cached.
+         */
+        get: operations["showJobApplication"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-application-status/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Move an application to another status
+         * @description Answers with the application as it now stands. Marking a sent application as sent again, while the employer has
+         *     been silent, starts its two weeks again; any other repeat of the status writes nothing. `422` for a status that is
+         *     none of the six, `404` for an application that is not the person's. Never cached.
+         */
+        put: operations["changeJobApplicationStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-application-interview/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the interview of an application
+         * @description The status does not change. `422` for a zone the platform does not know, `400` for a time that cannot be read,
+         *     `404` for an application that is not the person's. Never cached.
+         */
+        put: operations["scheduleJobInterview"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-application-company/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Type the company of an application
+         * @description A blank company removes the typed one, and the company of the vacancy shows again. The company of the vacancy is
+         *     never overwritten. `422` for a name longer than 200 characters, `404` for an application that is not the person's.
+         *     Never cached.
+         */
+        put: operations["changeJobApplicationCompany"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1512,6 +1622,89 @@ export interface components {
             summary: string;
             /** @enum {string} */
             priority: "required" | "nice_to_have";
+        };
+        ChangeJobApplicationStatusRequest: {
+            /** @enum {string} */
+            status: "not_sent" | "sent" | "interview" | "offer" | "rejected" | "silent";
+        };
+        ScheduleJobInterviewRequest: {
+            /**
+             * Format: date-time
+             * @description The moment of the interview, ISO 8601 with an offset.
+             */
+            at: string;
+            /** @description The IANA name of the zone the person named, such as Europe/Kyiv. */
+            zone: string;
+        };
+        ChangeJobApplicationCompanyRequest: {
+            /** @description The company the person typed. Blank removes it. */
+            company: string;
+        };
+        JobApplicationSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vacancy_id: string;
+            /** @description The company the person typed, else the one the vacancy names. */
+            company?: string;
+            /** @description The job title the vacancy names, when it names one. */
+            position?: string;
+            /**
+             * @description The status the person sees: `silent` for a sent application that has waited two weeks.
+             * @enum {string}
+             */
+            status: "not_sent" | "sent" | "interview" | "offer" | "rejected" | "silent";
+            /** Format: date-time */
+            interview_at?: string;
+            interview_zone?: string;
+            has_resume: boolean;
+            /**
+             * Format: date-time
+             * @description When the status last changed.
+             */
+            changed_at: string;
+        };
+        JobApplicationGroup: {
+            /** @enum {string} */
+            group: "needs_action" | "awaiting_reply" | "closed";
+            total: number;
+            items: components["schemas"]["JobApplicationSummary"][];
+        };
+        JobApplicationList: {
+            groups: components["schemas"]["JobApplicationGroup"][];
+        };
+        JobApplicationHistoryLine: {
+            /** @enum {string} */
+            kind: "vacancy_added" | "resume_built" | "status_changed" | "interview_scheduled";
+            /** @enum {string} */
+            status?: "not_sent" | "sent" | "interview" | "offer" | "rejected" | "silent";
+            /** Format: date-time */
+            at: string;
+            /**
+             * Format: date-time
+             * @description Set only on an interview_scheduled line.
+             */
+            interview_at?: string;
+            /** @description Set only on an interview_scheduled line. */
+            interview_zone?: string;
+        };
+        JobApplicationDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vacancy_id: string;
+            company?: string;
+            position?: string;
+            /** @enum {string} */
+            status: "not_sent" | "sent" | "interview" | "offer" | "rejected" | "silent";
+            /** Format: date-time */
+            interview_at?: string;
+            interview_zone?: string;
+            has_resume: boolean;
+            /** Format: date-time */
+            changed_at: string;
+            /** @description Newest line first. */
+            history: components["schemas"]["JobApplicationHistoryLine"][];
         };
         /** @enum {string} */
         ExperienceInputChannel: "voice" | "typed" | "document_import" | "requirement_answer" | "fact_correction" | "resume_line_edit";
@@ -3359,6 +3552,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Vacancy"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listJobApplications: {
+        parameters: {
+            query?: {
+                /** @description A part of the company name, ignoring case. Matches the company the person typed when there is one. */
+                company?: string;
+                needsAction?: number;
+                awaiting?: number;
+                closed?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The applications, in the three groups, empty ones included. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showJobApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The application, with the status it shows now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationDetails"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeJobApplicationStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeJobApplicationStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description The application after the change. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationDetails"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    scheduleJobInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleJobInterviewRequest"];
+            };
+        };
+        responses: {
+            /** @description The application with the interview set. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationDetails"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeJobApplicationCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeJobApplicationCompanyRequest"];
+            };
+        };
+        responses: {
+            /** @description The application with the company as it now shows. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationDetails"];
                 };
             };
             default: components["responses"]["Problem"];

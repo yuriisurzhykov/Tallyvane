@@ -58,6 +58,18 @@ abstract class ResumeContactDetailsRepositoryConformance : StringSpec() {
             subject.inOwn { subject.details.find(ADA) } shouldBe second
         }
 
+        "gives back a phone saved in the old form exactly as it was typed" {
+            val subject = fresh()
+            val oldForm = ResumeContactDetails.restore(
+                ADA,
+                ResumeContactFields(null, null, "(206) 555-0100", null, null, null, null),
+            )
+
+            subject.inOwn { subject.details.save(oldForm) }
+
+            subject.inOwn { subject.details.find(ADA) } shouldBe oldForm
+        }
+
         "finds nothing for an account that saved nothing" {
             val subject = fresh()
 

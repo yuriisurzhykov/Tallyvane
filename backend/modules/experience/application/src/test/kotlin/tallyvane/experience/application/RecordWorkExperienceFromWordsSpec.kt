@@ -217,7 +217,38 @@ class RecordWorkExperienceFromWordsSpec :
             world.record("At Acme and Globex.", answeringEntryId = answered.id())
 
             world.places() shouldBe listOf(null)
-            world.events.events shouldHaveSize 1
+            // The two new places are a change of their own.
+            world.events.events shouldHaveSize 2
+        }
+
+        "announces words that only name a new workplace" {
+            val world = ExperienceApplicationWorld()
+            world.hearsAt(place("Acme"))
+
+            world.record("I worked at Acme.").recorded().addedFacts.shouldBeEmpty()
+
+            world.events.events shouldBe listOf(WorkExperienceChangedEvent(ADA, 1, NOW))
+        }
+
+        "announces words that only add dates to a known workplace" {
+            val world = ExperienceApplicationWorld()
+            world.workplace("Acme")
+            world.hearsAt(place("Acme", started = "2020-01"))
+
+            world.record("I joined Acme in January 2020.")
+
+            world.events.events shouldBe listOf(WorkExperienceChangedEvent(ADA, 1, NOW))
+        }
+
+        "announces nothing when the words say nothing new about a workplace" {
+            val world = ExperienceApplicationWorld()
+            world.workplace("Acme", started = "2020-01")
+            world.hearsAt(place("acme", started = "2021-05"))
+
+            world.record("I worked at Acme.")
+
+            world.events.events.shouldBeEmpty()
+            world.facts.revisionOf(ADA) shouldBe 0
         }
 
         "fills the asked workplace with dates heard with no place named" {

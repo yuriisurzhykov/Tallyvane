@@ -6,13 +6,13 @@ import kotlin.uuid.Uuid
 
 /**
  * Where the places of one recording ended up: each proposal with the workplace it belongs to, the workplaces the words
- * named, those spoken of at all, and whether an answer filled the workplace it was about.
+ * named, those spoken of at all, and whether any workplace was created or filled.
  */
 internal class FiledExperienceWorkplaces(
     val proposals: List<Pair<ProposedExperienceFact, Uuid?>>,
     val namedIds: List<Uuid>,
     val mentioned: List<Workplace>,
-    val answerFilledOpenWorkplace: Boolean,
+    val changedWorkplaces: Boolean,
 ) {
     override fun toString(): String = "FiledExperienceWorkplaces(named=${namedIds.size}, proposals=${proposals.size})"
 }

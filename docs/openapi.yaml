@@ -1558,8 +1558,9 @@ paths:
       summary: Replace the contact details for the résumé header
       description: |
         Replaces what was kept, as a whole. A field left out is kept empty. A refusal keeps nothing and names each
-        field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; any field (`too_long`) when it is
-        longer than 200 characters.
+        field it refuses in `errors`: `email` (`not_an_email`) when it has no `@`; `phone` (`cannot_be_read`) when the
+        number cannot be read or is not valid, or has an extension; any field (`too_long`) when it is longer than 200
+        characters. A phone number is kept in E.164 (`+12065550100`); one without a country code is read as American.
       security:
         - sessionCookie: []
       requestBody:
@@ -1685,6 +1686,180 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Vacancy"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /job-applications:
+    get:
+      tags: [jobapplications]
+      operationId: listJobApplications
+      summary: The applications of the person, in three groups
+      description: |
+        Groups: `needs_action` (interview, offer, silent, not sent; the interview first, then offer, silent and not sent),
+        `awaiting_reply` (sent) and `closed` (rejected). Inside each group the most recent change comes first, and inside
+        `needs_action` the status comes before that. `total` counts all of a group, `items` only the first shown.
+        `needsAction`, `awaiting` and `closed` say how many to show; a missing or unreadable number, or one below 1, shows
+        5, and one above 200 shows 200. An empty `company` is no filter. Never cached.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: company
+          in: query
+          required: false
+          schema: {type: string}
+          description: A part of the company name, ignoring case. Matches the company the person typed when there is one.
+        - name: needsAction
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200}
+        - name: awaiting
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200}
+        - name: closed
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 200}
+      responses:
+        "200":
+          description: The applications, in the three groups, empty ones included.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobApplicationList"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /job-application/{id}:
+    get:
+      tags: [jobapplications]
+      operationId: showJobApplication
+      summary: One application with its history
+      description: The history is newest first. `404` for an application that is not the person's. Never cached.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The application, with the status it shows now.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobApplicationDetails"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /job-application-status/{id}:
+    put:
+      tags: [jobapplications]
+      operationId: changeJobApplicationStatus
+      summary: Move an application to another status
+      description: |
+        Answers with the application as it now stands. Marking a sent application as sent again, while the employer has
+        been silent, starts its two weeks again; any other repeat of the status writes nothing. `422` for a status that is
+        none of the six, `404` for an application that is not the person's. Never cached.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeJobApplicationStatusRequest"
+      responses:
+        "200":
+          description: The application after the change.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobApplicationDetails"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /job-application-interview/{id}:
+    put:
+      tags: [jobapplications]
+      operationId: scheduleJobInterview
+      summary: Set the interview of an application
+      description: |
+        The status does not change. `422` for a zone the platform does not know, `400` for a time that cannot be read,
+        `404` for an application that is not the person's. Never cached.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleJobInterviewRequest"
+      responses:
+        "200":
+          description: The application with the interview set.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobApplicationDetails"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /job-application-company/{id}:
+    put:
+      tags: [jobapplications]
+      operationId: changeJobApplicationCompany
+      summary: Type the company of an application
+      description: |
+        A blank company removes the typed one, and the company of the vacancy shows again. The company of the vacancy is
+        never overwritten. `422` for a name longer than 200 characters, `404` for an application that is not the person's.
+        Never cached.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeJobApplicationCompanyRequest"
+      responses:
+        "200":
+          description: The application with the company as it now shows.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobApplicationDetails"
         default:
           $ref: "#/components/responses/Problem"
 
@@ -2105,6 +2280,83 @@ components:
         end: {type: integer, minimum: 0}
         summary: {type: string, maxLength: 200}
         priority: {type: string, enum: [required, nice_to_have]}
+    ChangeJobApplicationStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [not_sent, sent, interview, offer, rejected, silent]}
+    ScheduleJobInterviewRequest:
+      type: object
+      required: [at, zone]
+      properties:
+        at: {type: string, format: date-time, description: "The moment of the interview, ISO 8601 with an offset."}
+        zone: {type: string, description: "The IANA name of the zone the person named, such as Europe/Kyiv."}
+    ChangeJobApplicationCompanyRequest:
+      type: object
+      required: [company]
+      properties:
+        company: {type: string, maxLength: 200, description: "The company the person typed. Blank removes it."}
+    JobApplicationSummary:
+      type: object
+      required: [id, vacancy_id, status, has_resume, changed_at]
+      properties:
+        id: {type: string, format: uuid}
+        vacancy_id: {type: string, format: uuid}
+        company: {type: string, description: "The company the person typed, else the one the vacancy names."}
+        position: {type: string, description: "The job title the vacancy names, when it names one."}
+        status:
+          type: string
+          enum: [not_sent, sent, interview, offer, rejected, silent]
+          description: "The status the person sees: `silent` for a sent application that has waited two weeks."
+        interview_at: {type: string, format: date-time}
+        interview_zone: {type: string}
+        has_resume: {type: boolean}
+        changed_at: {type: string, format: date-time, description: "When the status last changed."}
+    JobApplicationGroup:
+      type: object
+      required: [group, total, items]
+      properties:
+        group: {type: string, enum: [needs_action, awaiting_reply, closed]}
+        total: {type: integer, minimum: 0}
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobApplicationSummary"
+    JobApplicationList:
+      type: object
+      required: [groups]
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobApplicationGroup"
+    JobApplicationHistoryLine:
+      type: object
+      required: [kind, at]
+      properties:
+        kind: {type: string, enum: [vacancy_added, resume_built, status_changed, interview_scheduled]}
+        status: {type: string, enum: [not_sent, sent, interview, offer, rejected, silent]}
+        at: {type: string, format: date-time}
+        interview_at: {type: string, format: date-time, description: "Set only on an interview_scheduled line."}
+        interview_zone: {type: string, description: "Set only on an interview_scheduled line."}
+    JobApplicationDetails:
+      type: object
+      required: [id, vacancy_id, status, has_resume, changed_at, history]
+      properties:
+        id: {type: string, format: uuid}
+        vacancy_id: {type: string, format: uuid}
+        company: {type: string}
+        position: {type: string}
+        status: {type: string, enum: [not_sent, sent, interview, offer, rejected, silent]}
+        interview_at: {type: string, format: date-time}
+        interview_zone: {type: string}
+        has_resume: {type: boolean}
+        changed_at: {type: string, format: date-time}
+        history:
+          type: array
+          description: "Newest line first."
+          items:
+            $ref: "#/components/schemas/JobApplicationHistoryLine"
     ExperienceInputChannel:
       type: string
       enum: [voice, typed, document_import, requirement_answer, fact_correction, resume_line_edit]

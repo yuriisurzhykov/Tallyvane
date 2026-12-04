@@ -9,11 +9,15 @@ import kotlin.uuid.Uuid
 /**
  * What the application layer reads of a fact, taken from it through [ExperienceFact.Record].
  */
+@Suppress("LongParameterList") // The parts of a fact that are read, taken from it at once.
 internal class ExperienceFactSnapshot(
     val id: Uuid,
     val workplaceId: Uuid?,
     val category: ExperienceFactCategory,
     val text: String,
+    val figures: List<Double>,
+    val technologies: List<String>,
+    val skills: List<String>,
     val quotes: List<ExperienceFactQuote>,
 ) {
     override fun toString(): String = "ExperienceFactSnapshot($id)"
@@ -33,7 +37,7 @@ internal class ExperienceFactSnapshot(
             skills: List<String>,
             replacedBy: Uuid?,
         ) {
-            heads.add { ExperienceFactSnapshot(id, workplaceId, category, text, it) }
+            heads.add { ExperienceFactSnapshot(id, workplaceId, category, text, figures, technologies, skills, it) }
         }
 
         override fun quote(entryId: Uuid, fragment: String, position: TextFragmentPosition) {

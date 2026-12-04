@@ -37,6 +37,7 @@ internal class ExperienceWorkplaceFiling(private val workplaces: WorkplaceReposi
         extraction: ExperienceExtractionOutcome.Extracted,
         placement: ExperienceRecordingPlacement,
     ): FiledExperienceWorkplaces {
+        val before = workplaces.ofAccount(account).toSet()
         val open = placement.openWorkplaceId?.let { workplaces.find(it) }?.takeIf { it.isOf(account) }
         val (named, unnamed) = extraction.workplaces.partition { it.company != null || it.position != null }
         val companyAnswered = open?.takeIf { asksCompanyOfPosition(it, placement) }
@@ -52,12 +53,8 @@ internal class ExperienceWorkplaceFiling(private val workplaces: WorkplaceReposi
             .map { it to open?.id() }
         val namedIds = placed.map { (workplace, _) -> workplace.id() }.distinct()
         val mentioned = (listOfNotNull(open?.id()) + namedIds).distinct().mapNotNull { workplaces.find(it) }
-        return FiledExperienceWorkplaces(
-            namedProposals + unnamedProposals,
-            namedIds,
-            mentioned,
-            isAnswer && open != null && workplaces.find(open.id()) != open,
-        )
+        val changed = workplaces.ofAccount(account).toSet() != before
+        return FiledExperienceWorkplaces(namedProposals + unnamedProposals, namedIds, mentioned, changed)
     }
 
     // The question about the company of a place known only by its position fills that place.
