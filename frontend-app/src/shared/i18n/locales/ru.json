@@ -41,5 +41,27 @@
         "positions": "Позиции",
         "addPosition": "Добавить позицию",
         "removeValue": "Убрать: {value}"
+    },
+    "resumeContacts": {
+        "title": "Мои контакты",
+        "backToAccount": "Профиль",
+        "backToResume": "Резюме",
+        "name": "Имя",
+        "email": "Почта",
+        "phone": "Телефон",
+        "city": "Город",
+        "cityPlaceholder": "Город, штат",
+        "address": "Адрес",
+        "addressPlaceholder": "Необязательно",
+        "github": "GitHub",
+        "linkedin": "LinkedIn",
+        "linkPlaceholder": "Ссылка",
+        "save": "Сохранить",
+        "wrongEmail": "Проверьте адрес почты",
+        "tooLong": "Слишком длинно: не больше 200 символов",
+        "privacyQuestion": "Куда уходят эти данные",
+        "privacyTitle": "Эти данные не передаются моделям",
+        "privacyExplanation": "Имя, почта, телефон, город, адрес и ссылки с этого экрана не отправляются ни в одну модель. В резюме мы подставляем их сами.",
+        "privacyUnderstood": "Понятно"
     }
 }
