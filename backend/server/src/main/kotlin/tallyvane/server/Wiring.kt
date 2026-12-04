@@ -82,7 +82,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
      */
     public val events: EventPublisher by lazy {
         EventBus(
-            sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers + vacancies.subscribers,
+            sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers + vacancies.subscribers +
+                experience.subscribers,
         )
     }
 

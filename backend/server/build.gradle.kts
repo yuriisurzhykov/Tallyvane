@@ -66,6 +66,7 @@ dependencies {
     implementation(projects.modules.vacancies.infrastructure)
     implementation(projects.modules.vacancies.web)
     implementation(projects.platform.webpage)
+    implementation(projects.modules.experience.contract)
     implementation(projects.modules.experience.application)
     implementation(projects.modules.experience.infrastructure)
     implementation(projects.modules.experience.web)
