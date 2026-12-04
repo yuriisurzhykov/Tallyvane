@@ -76,3 +76,9 @@ error. Interface segregation: the tone/color discriminated union means a
 caller asking for a status tone is never even offered the `color` prop at
 the type level, rather than being allowed to set it and having it silently
 ignored at runtime.
+
+## `as="span"`
+
+2026-12-03. `DeviceNameEdit` put `body` text inside the button of `InlineEdit`, which may hold only phrasing content,
+and `bodyStrong` draws a `p`. Apps may not write a `span` of their own, so `render={<span />}` was closed to them.
+`as="span"` changes the default tag and nothing else; `render` wins over it.

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ProblemError, useApi } from "frontend-shared/api";
 import { InlineEdit } from "frontend-shared/ui/inline-edit";
 import { Input } from "frontend-shared/ui/input";
-import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { Devices, type Device } from "@/entities/device";
@@ -63,10 +62,10 @@ export function DeviceNameEdit({ device, fallbackLabel, onChanged }: DeviceNameE
                 onError={explain}
                 editLabel={t("rename")}
                 renderValue={(name) => (
-                    <Row gap="inline" className="items-baseline">
-                        <Text variant="bodyStrong">{name === "" ? fallbackLabel : name}</Text>
-                        <Text variant="caption" color="muted">{t("rename")}</Text>
-                    </Row>
+                    <>
+                        <Text variant="bodyStrong" as="span">{name === "" ? fallbackLabel : name}</Text>
+                        <Text variant="caption" color="muted" className="ml-inline">{t("rename")}</Text>
+                    </>
                 )}
                 renderEditor={({ value, onChange }) => (
                     <Input
