@@ -1068,6 +1068,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-search-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The job the person is looking for
+         * @description Empty lists and no salary for a person who saved nothing. Only shown: nothing here suggests a vacancy.
+         */
+        get: operations["showJobSearchPreferences"];
+        /**
+         * Replace the job the person is looking for
+         * @description Replaces what was kept, as a whole. A refusal keeps nothing and names each field it refuses in `errors`:
+         *     `salary_from_cents` (`out_of_range`) when it is below 1 or above 1 000 000 000 cents; `regions` and
+         *     `positions` (`too_many`) when a list has more than 20 items, and (`too_long`) when an item has more than
+         *     100 characters.
+         */
+        put: operations["saveJobSearchPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1194,6 +1221,15 @@ export interface components {
         Goal: {
             /** @description A role track slug of the catalog, like staff-android. */
             role: string;
+        };
+        JobSearchPreferences: {
+            /**
+             * Format: int64
+             * @description The yearly salary wanted, in cents of a dollar. Absent when none was given.
+             */
+            salary_from_cents?: number;
+            regions: string[];
+            positions: string[];
         };
         Resume: {
             skills: string[];
@@ -2724,6 +2760,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelProviders"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showJobSearchPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The job preferences as they are kept. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchPreferences"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveJobSearchPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSearchPreferences"];
+            };
+        };
+        responses: {
+            /** @description The job preferences as they are kept now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchPreferences"];
+                };
+            };
+            /** @description A field is refused. Nothing was kept. */
+            422: {
+                headers: {
+                    traceparent: components["headers"]["Traceparent"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             default: components["responses"]["Problem"];

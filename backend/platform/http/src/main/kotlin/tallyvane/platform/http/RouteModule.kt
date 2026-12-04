@@ -17,6 +17,9 @@ import tallyvane.platform.kernel.Surface
 public interface RouteModule {
     /**
      * Where `app` mounts this module, under the `/api/v1` prefix it adds itself.
+     *
+     * Several modules may share one base path, such as `GET /x` in one and `PUT /x` in another, provided they
+     * have the same [access] and [door] and no HTTP method is registered by two of them.
      */
     public val basePath: BasePath
 

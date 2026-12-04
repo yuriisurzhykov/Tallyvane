@@ -68,6 +68,8 @@ tags:
     description: The model providers an administrator chooses between, and what calls to them cost.
   - name: career
     description: The goal, the one next step, the route and the résumé, chosen by rules from the stories (0 tokens).
+  - name: jobpreferences
+    description: The job a person is looking for, kept and shown. Nothing here suggests a vacancy.
 paths:
   /health:
     get:
@@ -1436,6 +1438,66 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /job-search-preferences:
+    get:
+      tags: [jobpreferences]
+      operationId: showJobSearchPreferences
+      summary: The job the person is looking for
+      description: |
+        Empty lists and no salary for a person who saved nothing. Only shown: nothing here suggests a vacancy.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The job preferences as they are kept.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSearchPreferences"
+        default:
+          $ref: "#/components/responses/Problem"
+    put:
+      tags: [jobpreferences]
+      operationId: saveJobSearchPreferences
+      summary: Replace the job the person is looking for
+      description: |
+        Replaces what was kept, as a whole. A refusal keeps nothing and names each field it refuses in `errors`:
+        `salary_from_cents` (`out_of_range`) when it is below 1 or above 1 000 000 000 cents; `regions` and
+        `positions` (`too_many`) when a list has more than 20 items, and (`too_long`) when an item has more than
+        100 characters.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobSearchPreferences"
+      responses:
+        "200":
+          description: The job preferences as they are kept now.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSearchPreferences"
+        "422":
+          description: A field is refused. Nothing was kept.
+          headers:
+            traceparent:
+              $ref: "#/components/headers/Traceparent"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   securitySchemes:
     attemptCookie:
@@ -1646,6 +1708,18 @@ components:
       required: [role]
       properties:
         role: {type: string, description: "A role track slug of the catalog, like staff-android."}
+    JobSearchPreferences:
+      type: object
+      required: [regions, positions]
+      properties:
+        salary_from_cents:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 1000000000
+          description: The yearly salary wanted, in cents of a dollar. Absent when none was given.
+        regions: {type: array, maxItems: 20, items: {type: string, maxLength: 100}}
+        positions: {type: array, maxItems: 20, items: {type: string, maxLength: 100}}
     Resume:
       type: object
       required: [roles, skills]

@@ -18,6 +18,7 @@ dependencies {
     runtimeOnly(projects.platform.llm)
     runtimeOnly(projects.modules.stories.infrastructure)
     runtimeOnly(projects.modules.career.infrastructure)
+    runtimeOnly(projects.modules.jobpreferences.infrastructure)
     runtimeOnly(libs.postgresql)
     runtimeOnly(libs.flyway.database.postgresql)
 }
