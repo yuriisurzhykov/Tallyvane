@@ -6,9 +6,9 @@ import kotlin.uuid.Uuid
 /**
  * The one way a proposal becomes a fact, and where the rule "nothing is invented" is held.
  *
- * A proposal is accepted only if at least one of its quotes stands in the entry letter for letter, and every
- * figure is written in digits in one of the quotes that do. Quotes the entry does not contain are dropped, and so
- * are skills the product does not know.
+ * A proposal is accepted only if at least one of its quotes stands in the entry letter for letter, on whole words
+ * and whole numbers, and every figure is written in digits in one of the quotes that do. Other quotes are dropped,
+ * and so are skills the product does not know.
  */
 public class FactQuoteVerificationPolicy {
     /**
@@ -43,14 +43,19 @@ public class FactQuoteVerificationPolicy {
 
     private fun accountOf(entry: ExperienceEntry): Uuid {
         val accounts = mutableListOf<Uuid>()
-        entry.writeTo { _, account, _, _, _ -> accounts.add(account) }
+        entry.writeTo { _, account, _, _, _, _ -> accounts.add(account) }
         return accounts.single()
     }
 
-    // Digits only: a number written in words is not accepted. Thousands may be grouped, as in `2 000 000`.
+    // Digits only: a number written in words is not accepted. Thousands may be grouped, as in `2 000 000`. Digits
+    // straight after a letter are part of a name, as in `B2B` or `S3`; letters after them are a unit, as in `300ms`.
     private fun figuresIn(fragment: String): List<Double> {
         val ungrouped = GROUPED.replace(fragment) { grouped -> grouped.value.filter { it.isDigit() } }
-        return NUMBER.findAll(ungrouped).map { it.value.replace(',', '.').toDouble() }.toList()
+        return DIGIT_RUN.findAll(ungrouped)
+            .filterNot { run -> ungrouped.getOrNull(run.range.first - 1)?.isLetter() == true }
+            .flatMap { run -> NUMBER.findAll(run.value) }
+            .map { it.value.replace(',', '.').toDouble() }
+            .toList()
     }
 
     override fun toString(): String = "FactQuoteVerificationPolicy"
@@ -61,6 +66,7 @@ public class FactQuoteVerificationPolicy {
         // One to three digits, then groups of exactly three behind the same separator: a space, a non-breaking
         // space, a narrow one or a comma. So `in 2023 300 users` stays two numbers.
         val GROUPED = Regex("""(?<!\d)(?<!\d[.,])[1-9]\d{0,2}([   ,])\d{3}(?:\1\d{3})*(?!\d)""")
+        val DIGIT_RUN = Regex("""\d+(?:[.,]\d+)*""")
         val NUMBER = Regex("""\d+(?:[.,]\d+)?""")
     }
 }

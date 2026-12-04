@@ -59,6 +59,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val vacancies = VacanciesWiring(platform, product.gateway, CatalogFactory().catalog(), { events })
 
+    private val experience = ExperienceWiring(platform, product.gateway, CatalogFactory().catalog(), { events })
+
     private val surfaces = Surfaces(configuration.signIn.appOrigin, configuration.signIn.adminOrigin)
 
     private val authentication =
@@ -102,7 +104,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
                 models.routes + jobPreferences.routes + resumeContacts.routes + vacancies.routes +
-                speechRecognition.routes,
+                speechRecognition.routes + experience.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),
             ledger = platform.persistence.ledger,

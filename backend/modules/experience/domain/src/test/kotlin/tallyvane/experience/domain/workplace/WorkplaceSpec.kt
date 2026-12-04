@@ -43,8 +43,15 @@ class WorkplaceSpec : StringSpec() {
             nameless.matches(null, "backend developer") shouldBe true
         }
 
-        "does not match a named position against a workplace without one" {
-            Workplace.restore(FIRST, ADA, "Acme Pay", null, UNKNOWN).matches("Acme Pay", "Team Lead") shouldBe false
+        "matches a position named later at a company kept without one" {
+            val unfilled = Workplace.restore(FIRST, ADA, "Acme Pay", null, UNKNOWN)
+
+            unfilled.matches("Acme Pay", "Team Lead") shouldBe true
+            unfilled.matches("Globex", "Team Lead") shouldBe false
+        }
+
+        "does not match a position alone against a company kept without one" {
+            Workplace.restore(FIRST, ADA, "Acme Pay", null, UNKNOWN).matches(null, "Team Lead") shouldBe false
         }
 
         "takes its unknown parts from another and stays itself" {

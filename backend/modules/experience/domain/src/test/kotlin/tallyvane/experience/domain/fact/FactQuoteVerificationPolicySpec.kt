@@ -5,6 +5,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import tallyvane.experience.domain.entry.ExperienceEntry
 import tallyvane.experience.domain.entry.ExperienceEntryInputChannel
+import tallyvane.experience.domain.entry.ExperienceEntryProcessingState
 import tallyvane.experience.domain.entry.TextFragmentPosition
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -21,7 +22,7 @@ private const val TOLD =
         "$2,500,000 saved. In 2023 400 users came. Three teams joined."
 
 class FactQuoteVerificationPolicySpec : StringSpec() {
-    private val entry = ExperienceEntry.restore(ENTRY, ADA, TOLD, ExperienceEntryInputChannel.Typed, AT)
+    private val entry = said(TOLD)
     private val context = FactContext(FACT, WORKPLACE, SKILLS)
 
     init {
@@ -81,6 +82,22 @@ class FactQuoteVerificationPolicySpec : StringSpec() {
             accept(proposal(listOf("2 миллиона рублей"), figures = listOf(2_000_000.0))) shouldBe null
         }
 
+        "refuses a quote cut out of a number" {
+            accept(proposal(listOf("00 payments"), figures = listOf(0.0))) shouldBe null
+            accept(proposal(listOf("000 000 clients"), figures = listOf(0.0))) shouldBe null
+            accept(proposal(listOf("5 TB"), figures = listOf(5.0))) shouldBe null
+        }
+
+        "takes no figure from digits that follow a letter, and does from digits before a unit" {
+            val named = said("We moved B2B uploads to S3 in 300ms.")
+            val quoted = listOf("B2B uploads to S3 in 300ms")
+
+            FactQuoteVerificationPolicy().accept(proposal(quoted, figures = listOf(2.0)), named, context) shouldBe null
+            FactQuoteVerificationPolicy().accept(proposal(quoted, figures = listOf(3.0)), named, context) shouldBe null
+            FactQuoteVerificationPolicy().accept(proposal(quoted, figures = listOf(300.0)), named, context)
+                .shouldNotBeNull()
+        }
+
         "refuses a number written in words" {
             accept(proposal(listOf("Three teams joined"), figures = listOf(3.0))) shouldBe null
         }
@@ -104,6 +121,15 @@ class FactQuoteVerificationPolicySpec : StringSpec() {
 
     private fun accept(proposed: ProposedExperienceFact): ExperienceFact? =
         FactQuoteVerificationPolicy().accept(proposed, entry, context)
+
+    private fun said(words: String): ExperienceEntry = ExperienceEntry.restore(
+        ENTRY,
+        ADA,
+        words,
+        ExperienceEntryInputChannel.Typed,
+        AT,
+        ExperienceEntryProcessingState.Processed,
+    )
 
     @Suppress("LongParameterList") // The parts of a proposal a case varies.
     private fun proposal(

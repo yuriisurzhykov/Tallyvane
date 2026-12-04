@@ -43,6 +43,7 @@ internal class LanguageModelVacancyRequirementExtractor(private val model: Model
                 proposed.filterNotNull(),
             )
         }
+        // An unparseable model reply is expected; its exception may quote the person, so it is not stored or logged.
     } catch (@Suppress("SwallowedException") unreadable: SerializationException) {
         VacancyExtractionOutcome.Unavailable()
     }

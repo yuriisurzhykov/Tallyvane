@@ -19,13 +19,16 @@ public class Workplace private constructor(
 
     /**
      * Whether words naming [company] and [position] speak of this workplace. Case and extra spaces do not count,
-     * and a blank name is no name. A position nobody named matches any position at the same company.
+     * and a blank name is no name. A position nobody named matches any position at the same company, and so does a
+     * named position where this workplace has a company and no position yet.
      */
     public fun matches(company: String?, position: String?): Boolean {
         val namedCompany = comparable(company)
         val namedPosition = comparable(position)
         val named = namedCompany != null || namedPosition != null
-        val samePosition = namedPosition == null || namedPosition == comparable(this.position)
+        val ownPosition = comparable(this.position)
+        val unfilled = ownPosition == null && namedCompany != null
+        val samePosition = namedPosition == null || namedPosition == ownPosition || unfilled
         return named && namedCompany == comparable(this.company) && samePosition
     }
 

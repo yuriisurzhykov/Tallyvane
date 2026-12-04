@@ -9,6 +9,7 @@ import tallyvane.experience.application.port.storage.ExperienceFactRepository
 import tallyvane.experience.application.port.storage.WorkplaceRepository
 import tallyvane.experience.domain.entry.ExperienceEntry
 import tallyvane.experience.domain.entry.ExperienceEntryInputChannel
+import tallyvane.experience.domain.entry.ExperienceEntryProcessingState
 import tallyvane.experience.domain.entry.TextFragmentPosition
 import tallyvane.experience.domain.fact.ExperienceFact
 import tallyvane.experience.domain.fact.ExperienceFactCategory
@@ -64,6 +65,15 @@ private fun bareFact(id: Uuid, account: Uuid, entry: Uuid) = ExperienceFact.rest
     null,
 )
 
+private fun typed(id: Uuid, account: Uuid) = ExperienceEntry.restore(
+    id,
+    account,
+    WORDS,
+    ExperienceEntryInputChannel.Typed,
+    SAID_AT,
+    ExperienceEntryProcessingState.Processed,
+)
+
 /**
  * What every implementation of [ExperienceFactRepository] must do, whether it keeps rows in Postgres or in memory.
  *
@@ -83,10 +93,9 @@ abstract class ExperienceFactRepositoryConformance : StringSpec() {
 
     private suspend fun prepared(): Subject {
         val subject = fresh()
-        val typed = ExperienceEntryInputChannel.Typed
         subject.inOwn {
-            subject.entries.save(ExperienceEntry.restore(ADA_ENTRY, ADA, WORDS, typed, SAID_AT))
-            subject.entries.save(ExperienceEntry.restore(OTHER_ENTRY, OTHER, WORDS, typed, SAID_AT))
+            subject.entries.save(typed(ADA_ENTRY, ADA))
+            subject.entries.save(typed(OTHER_ENTRY, OTHER))
             subject.workplaces.save(Workplace.restore(ADA_WORKPLACE, ADA, "Acme", null, WorkPeriod(null, null)))
         }
         return subject
@@ -117,6 +126,16 @@ abstract class ExperienceFactRepositoryConformance : StringSpec() {
             subject.inOwn { subject.facts.save(both) }
 
             subject.inOwn { subject.facts.liveOfAccount(ADA) } shouldContainExactlyInAnyOrder both
+        }
+
+        "keeps the workplace a fact was placed at later" {
+            val subject = prepared()
+            val unplaced = bareFact(SMALLER, ADA, ADA_ENTRY)
+            subject.inOwn { subject.facts.save(listOf(unplaced)) }
+
+            subject.inOwn { subject.facts.save(listOf(unplaced.placedAt(ADA_WORKPLACE))) }
+
+            subject.inOwn { subject.facts.find(SMALLER) } shouldBe unplaced.placedAt(ADA_WORKPLACE)
         }
 
         "keeps a replaced fact findable and no longer live" {
