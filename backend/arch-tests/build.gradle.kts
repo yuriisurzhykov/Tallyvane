@@ -13,8 +13,8 @@ tasks.withType<Test>().configureEach {
 
     // Konsist parses every source file under the root and keeps the result of each scan alive while a spec
     // runs; the default 512 MB of a Gradle test worker was spent by `ExceptionBudgetSpec` once the backend
-    // reached the size of slice 5b.
-    maxHeapSize = "1g"
+    // reached the size of slice 5b, and 1 GB by the `resumecontacts` module.
+    maxHeapSize = "2g"
 
     systemProperty("konsist.root", backendRoot.absolutePath)
     systemProperty("repo.root", repoRoot.absolutePath)
