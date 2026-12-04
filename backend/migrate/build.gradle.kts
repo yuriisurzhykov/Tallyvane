@@ -17,6 +17,7 @@ dependencies {
     runtimeOnly(projects.modules.sessions.infrastructure)
     runtimeOnly(projects.platform.llm)
     runtimeOnly(projects.modules.stories.infrastructure)
+    runtimeOnly(projects.modules.experience.infrastructure)
     runtimeOnly(projects.modules.career.infrastructure)
     runtimeOnly(projects.modules.jobpreferences.infrastructure)
     runtimeOnly(projects.modules.resumecontacts.infrastructure)
