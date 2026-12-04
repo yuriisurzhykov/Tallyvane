@@ -26,26 +26,26 @@ describe("JobPreferencesApi", () => {
     });
 
     it("saves the whole preferences with PUT", async () => {
-        const { api, requests } = scriptedApi({ salary_from_cents: 15000000, regions: ["Москва"], positions: ["Backend"] });
+        const { api, requests } = scriptedApi({ salary_from_cents: 15000000, regions: ["Seattle"], positions: ["Backend"] });
 
-        await new JobPreferencesApi(api).save({ minimumSalaryCents: 15000000, regions: ["Москва"], positions: ["Backend"] });
+        await new JobPreferencesApi(api).save({ minimumSalaryCents: 15000000, regions: ["Seattle"], positions: ["Backend"] });
 
         expect(requests[0]).toEqual({
             method: "PUT",
             url: "/api/v1/job-search-preferences",
-            body: { salary_from_cents: 15000000, regions: ["Москва"], positions: ["Backend"] },
+            body: { salary_from_cents: 15000000, regions: ["Seattle"], positions: ["Backend"] },
         });
     });
 
     it("saves without a salary field when no salary is named", async () => {
-        const { api, requests } = scriptedApi({ regions: ["Москва"], positions: [] });
+        const { api, requests } = scriptedApi({ regions: ["Seattle"], positions: [] });
 
-        await new JobPreferencesApi(api).save({ minimumSalaryCents: null, regions: ["Москва"], positions: [] });
+        await new JobPreferencesApi(api).save({ minimumSalaryCents: null, regions: ["Seattle"], positions: [] });
 
         expect(requests[0]).toEqual({
             method: "PUT",
             url: "/api/v1/job-search-preferences",
-            body: { regions: ["Москва"], positions: [] },
+            body: { regions: ["Seattle"], positions: [] },
         });
     });
 });

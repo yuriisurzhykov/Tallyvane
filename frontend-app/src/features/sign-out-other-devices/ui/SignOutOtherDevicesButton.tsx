@@ -26,7 +26,7 @@ export function SignOutOtherDevicesButton({ others, onSignedOut, onFailed }: Sig
     const t = useConsoleStrings("signedInDevices");
     const api = useApi();
     const [step, setStep] = useState<Step>("resting");
-    const devices = selectPluralForm(others, { one: t("deviceOne"), few: t("deviceMany"), many: t("deviceMany") });
+    const devices = selectPluralForm(others, { one: t("deviceOne"), other: t("deviceOther") });
 
     const signOutOthers = async () => {
         setStep("signing-out");
