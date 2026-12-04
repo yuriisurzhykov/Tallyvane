@@ -30,5 +30,16 @@
         "wordsKeptForLater": "Слова сохранены, но разобрать их сейчас не получилось.",
         "dailyLimitReached": "Слова сохранены. Разберём их, когда обновится дневной лимит.",
         "sendFailed": "Не удалось отправить. Попробуйте ещё раз."
+    },
+    "jobPreferences": {
+        "title": "Предпочтения",
+        "minimumSalary": "Зарплата от",
+        "salaryPlaceholder": "Сумма",
+        "salaryUnit": "$ в год",
+        "regions": "Регионы",
+        "addRegion": "Добавить регион",
+        "positions": "Позиции",
+        "addPosition": "Добавить позицию",
+        "removeValue": "Убрать: {value}"
     }
 }
