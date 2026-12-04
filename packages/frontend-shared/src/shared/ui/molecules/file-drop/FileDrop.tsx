@@ -23,6 +23,11 @@ export interface FileDropProps {
     readonly file?: File | null;
     /** `sm` is a one-row strip for tight places such as a composer. @default "md" */
     readonly size?: FileDropSize;
+    /**
+     * `pill` is for a parent that is itself a pill, such as a composer: one 40px row with round ends and round
+     * buttons, and no line around a chosen file. It overrides `size`. @default "box"
+     */
+    readonly shape?: "box" | "pill";
     /** The native `accept` attribute — only narrows what the Browse dialog offers; a drop is not filtered by it. See the README's "What is deliberately not here" section. */
     readonly accept?: string;
     readonly disabled?: boolean;
@@ -32,12 +37,14 @@ export interface FileDropProps {
 
 /** The drag-over state is an attribute variant, so it wins over the base classes whatever the stylesheet order. */
 const CLASS_NAME =
-    "flex items-center border-2 border-dashed border-border-default bg-surface-inset transition-hover data-[dragging-over]:border-interactive-primary data-[dragging-over]:bg-interactive-primary-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
+    "flex items-center border-2 bg-surface-inset transition-hover data-[dragging-over]:border-interactive-primary data-[dragging-over]:bg-interactive-primary-subtle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
 
 const SIZE_CLASS: Record<FileDropSize, string> = {
     md: "flex-col justify-center gap-stack-tight rounded-card p-section-gap text-center",
     sm: "h-(--control-height-lg) flex-row gap-inline rounded-control-large px-stack",
 };
+
+const PILL_CLASS = "h-(--control-height-md) flex-row gap-inline rounded-pill pl-stack pr-inline-tight";
 
 /**
  * Tier 0 — the drop zone and file selection only, single file. Upload
@@ -78,6 +85,7 @@ export function FileDrop({
                              onFileChange,
                              file,
                              size = "md",
+                             shape = "box",
                              accept,
                              disabled = false,
                              className
@@ -122,9 +130,14 @@ export function FileDrop({
         },
     );
 
+    const pill = shape === "pill";
+    const rowSize = pill ? "sm" : size;
+    // The dashed line invites a file; around one already chosen inside a pill it is only a second frame.
+    const lineClass = pill && selectedFile ? "border-transparent" : "border-dashed border-border-default";
+
     return (
         <div
-            className={ [CLASS_NAME, SIZE_CLASS[size], className].filter(Boolean).join(" ") }
+            className={ [CLASS_NAME, lineClass, pill ? PILL_CLASS : SIZE_CLASS[size], className].filter(Boolean).join(" ") }
             { ...(disabled ? { "data-disabled": "", "aria-disabled": "true" as const } : {}) }
             { ...(isDraggingOver ? { "data-dragging-over": "" } : {}) }
             onClick={ openFileDialog }
@@ -148,16 +161,17 @@ export function FileDrop({
                 }
             />
             { selectedFile ? (
-                <SelectedFileView size={ size } file={ selectedFile } clearLabel={ clearLabel } disabled={ disabled } onClear={ handleClear } />
+                <SelectedFileView size={ rowSize } pill={ pill } file={ selectedFile } clearLabel={ clearLabel } disabled={ disabled } onClear={ handleClear } />
             ) : (
-                <BrowsePrompt size={ size } label={ label } browseLabel={ browseLabel } disabled={ disabled } onBrowse={ openFileDialog } />
+                <BrowsePrompt size={ rowSize } pill={ pill } label={ label } browseLabel={ browseLabel } disabled={ disabled } onBrowse={ openFileDialog } />
             ) }
         </div>
     );
 }
 
-function SelectedFileView({ size, file, clearLabel, disabled, onClear }: {
+function SelectedFileView({ size, pill, file, clearLabel, disabled, onClear }: {
     readonly size: FileDropSize;
+    readonly pill: boolean;
     readonly file: File;
     readonly clearLabel: string;
     readonly disabled: boolean;
@@ -175,7 +189,7 @@ function SelectedFileView({ size, file, clearLabel, disabled, onClear }: {
                         </Text>
                     </Truncate>
                 </div>
-                <IconButton label={ clearLabel } tone="ghost" size="sm" disabled={ disabled } onClick={ onClear }>
+                <IconButton label={ clearLabel } shape={ pill ? "round" : "square" } tone="ghost" size="sm" disabled={ disabled } onClick={ onClear }>
                     <Icon name="close"/>
                 </IconButton>
             </div>
@@ -183,8 +197,9 @@ function SelectedFileView({ size, file, clearLabel, disabled, onClear }: {
     );
 }
 
-function BrowsePrompt({ size, label, browseLabel, disabled, onBrowse }: {
+function BrowsePrompt({ size, pill, label, browseLabel, disabled, onBrowse }: {
     readonly size: FileDropSize;
+    readonly pill: boolean;
     readonly label: string;
     readonly browseLabel: string;
     readonly disabled: boolean;
@@ -207,6 +222,7 @@ function BrowsePrompt({ size, label, browseLabel, disabled, onBrowse }: {
             <Button
                 tone="neutral"
                 size="sm"
+                shape={ pill ? "pill" : "control" }
                 disabled={ disabled }
                 onClick={ (event) => {
                     // The button sits inside the drop zone `<div>`, whose own

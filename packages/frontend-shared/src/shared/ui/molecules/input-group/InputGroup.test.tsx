@@ -39,6 +39,12 @@ describe("InputGroup", () => {
         expect(screen.getByRole("textbox", { name: "Tall" }).parentElement).toHaveClass("rounded-control-large", "max-w-full");
     });
 
+    it("gives a button in the frame the corner that fits inside it", () => {
+        render(<InputGroup aria-label="Region" trailing={ <button type="button">Add</button> }/>);
+
+        expect(screen.getByRole("textbox", { name: "Region" }).parentElement).toHaveClass("[&_button]:rounded-chip");
+    });
+
     it("frames a control that is not the package's Input", () => {
         render(
             <InputFrame trailing="kg">

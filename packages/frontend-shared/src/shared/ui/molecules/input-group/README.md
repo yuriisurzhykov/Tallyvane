@@ -35,3 +35,10 @@ stand wherever an `Input` stood.
 wiring has to be the rendered element, and nesting `Input` inside it registers the value in a form twice.
 `InputFrame` is the frame with the control as `children`; `InputGroup` is now `InputFrame` around `Input`, so there
 is still one definition of the frame. A disabled input is dimmed once, by the frame.
+
+## Corners of buttons in a field
+
+2026-12-03. A button's corner follows its parent's (owner): the parent's radius less the button's inset. In
+`InputFrame` that is the chip radius at all three sizes (12 less 4 at `sm` and `md`, 16 less 8 at `lg`), set on the
+frame so that a caller's own action gets it too. The `MultiSelect` box does the same. Inside a pill the buttons are
+circles: see `Composer`. The `NumberField` steppers stand beside the field and keep its own corner.

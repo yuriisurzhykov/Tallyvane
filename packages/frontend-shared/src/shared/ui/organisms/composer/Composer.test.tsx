@@ -53,6 +53,14 @@ describe("Composer", () => {
     });
 });
 
+describe("Composer shape", () => {
+    it("rounds its buttons with the pill", () => {
+        setup("hello");
+
+        expect(screen.getByRole("button", { name: "Send" })).toHaveClass("rounded-pill");
+    });
+});
+
 describe("Composer text mode buttons", () => {
     const base = { label: "Message", placeholder: "Write", submitLabel: "Send" } as const;
 

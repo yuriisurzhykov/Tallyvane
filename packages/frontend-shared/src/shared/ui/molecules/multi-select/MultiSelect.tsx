@@ -63,7 +63,7 @@ function InputGroup({ children, size = "md", className, ...rest }: MultiSelectIn
     return (
         <BaseCombobox.InputGroup
             className={ [
-                "flex w-full flex-wrap items-center gap-inline-tight rounded-control border border-border-default bg-surface-elevated px-inline py-inline-tight transition-hover focus-within:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60",
+                "flex w-full flex-wrap items-center gap-inline-tight rounded-control border border-border-default bg-surface-elevated px-inline py-inline-tight transition-hover focus-within:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60 [&_button]:rounded-chip",
                 MIN_HEIGHT_CLASS[size],
                 className,
             ]

@@ -116,7 +116,7 @@ export function Composer(props: ComposerProps) {
             ) : (
                 <TextContent { ...props } onEnter={ submit }/>
             ) }
-            <IconButton type="submit" tone="primary" label={ submitLabel } disabled={ !sendable }>
+            <IconButton type="submit" shape="round" tone="primary" label={ submitLabel } disabled={ !sendable }>
                 <Icon name="arrowUp"/>
             </IconButton>
         </form>
@@ -134,7 +134,7 @@ function TextContent(props: ComposerTextProps & { readonly onEnter: Submit }) {
     return (
         <>
             { props.onAttach ? (
-                <IconButton tone="ghost" label={ props.attachLabel } onClick={ props.onAttach }>
+                <IconButton shape="round" tone="ghost" label={ props.attachLabel } onClick={ props.onAttach }>
                     <Icon name="attach"/>
                 </IconButton>
             ) : null }
@@ -153,7 +153,7 @@ function TextContent(props: ComposerTextProps & { readonly onEnter: Submit }) {
                 className="field-sizing-content max-h-[40dvh] min-h-(--control-height-md) min-w-0 flex-1 resize-none bg-transparent py-inline text-body text-text-primary outline-none placeholder:text-text-muted"
             />
             { props.onVoice ? (
-                <IconButton tone="ghost" label={ props.voiceLabel } onClick={ props.onVoice }>
+                <IconButton shape="round" tone="ghost" label={ props.voiceLabel } onClick={ props.onVoice }>
                     <Icon name="mic"/>
                 </IconButton>
             ) : null }
@@ -163,7 +163,7 @@ function TextContent(props: ComposerTextProps & { readonly onEnter: Submit }) {
 
 function CancelButton({ label, onCancel }: { readonly label: string; readonly onCancel: () => void }) {
     return (
-        <IconButton tone="ghost" label={ label } onClick={ onCancel }>
+        <IconButton shape="round" tone="ghost" label={ label } onClick={ onCancel }>
             <Icon name="close"/>
         </IconButton>
     );
@@ -185,6 +185,7 @@ function FileContent({ file, onFileChange, dropLabel, browseLabel, clearLabel, a
             <CancelButton label={ cancelLabel } onCancel={ onCancel }/>
             <FileDrop
                 size="sm"
+                shape="pill"
                 file={ file }
                 onFileChange={ onFileChange }
                 label={ dropLabel }

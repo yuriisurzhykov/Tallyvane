@@ -42,6 +42,16 @@ describe("FileDrop", () => {
         expect(screen.getByRole("button", { name: "Browse files" })).toBeInTheDocument();
     });
 
+    it("follows a pill parent, with no line around a chosen file", () => {
+        const { container } = render(
+            <FileDrop label="Drop a file" browseLabel="Browse files" clearLabel="Remove selected file" shape="pill" file={ makeFile("resume.pdf") }/>,
+        );
+
+        expect(container.firstElementChild).toHaveClass("rounded-pill", "border-transparent");
+        expect(container.firstElementChild).not.toHaveClass("border-dashed");
+        expect(screen.getByRole("button", { name: "Remove selected file" })).toHaveClass("rounded-pill");
+    });
+
     it("exposes a real, focusable file input as the keyboard-equivalent path", () => {
         renderFileDrop();
 

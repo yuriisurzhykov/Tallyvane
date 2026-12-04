@@ -9,12 +9,12 @@ const FRAME_SIZE: Record<InputSize, string> = {
 
 /**
  * The frame draws what a lone field draws (line, fill, corner, focus, invalid, disabled) and takes it all off the
- * input inside. The input's focus ring is removed only because the frame shows it.
+ * input inside. The input's focus ring is removed only because the frame shows it. A button in the frame takes the corner that fits inside the frame's.
  */
 const FRAME_CLASS =
     "flex w-full items-center border border-border-default bg-surface-elevated transition-hover " +
     "has-[input:focus-visible]:focus-ring has-[input[aria-invalid=true]]:border-status-danger has-[input[data-invalid]]:border-status-danger " +
-    "has-[input:disabled]:opacity-60 [&_input:disabled]:opacity-100 " +
+    "has-[input:disabled]:opacity-60 [&_input:disabled]:opacity-100 [&_button]:rounded-chip " +
     "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:border-0 [&_input]:bg-transparent [&_input:focus-visible]:outline-none";
 
 export interface InputFrameProps {
