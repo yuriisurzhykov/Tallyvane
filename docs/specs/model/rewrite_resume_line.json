@@ -1,0 +1,58 @@
+{
+  "spec": "rewrite_resume_line@1",
+  "tier": "careful",
+  "endpoint": "POST /resume-line-rewrites/{id}",
+  "purpose": "Rewrite one resume line by the person's instruction, resting on the facts the line already has. The backend checks the new line against its facts before it is kept.",
+  "prompt": "backend/modules/resume/infrastructure/src/main/resources/prompts/rewrite_resume_line.txt",
+  "input_schema": {
+    "type": "object",
+    "required": ["line", "instruction", "facts"],
+    "properties": {
+      "line": {"type": "string", "maxLength": 250, "description": "The line as it reads now, in English."},
+      "instruction": {"type": "string", "maxLength": 1000, "description": "What the person asks for, in the person's words."},
+      "facts": {
+        "type": "array",
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "required": ["id", "category", "text", "technologies", "figures"],
+          "properties": {
+            "id": {"type": "string", "description": "Short id such as f1. Not a database id."},
+            "category": {"type": "string", "enum": ["workplace", "project", "technology", "result", "mentoring", "documentation"]},
+            "text": {"type": "string", "maxLength": 400, "description": "One English sentence about the person's work."},
+            "technologies": {"type": "array", "items": {"type": "string"}, "description": "Technology names the fact names."},
+            "figures": {"type": "array", "items": {"type": "number"}, "description": "Numbers the fact states."}
+          }
+        }
+      }
+    }
+  },
+  "input_example": {
+    "line": "Wrote the billing service in Kotlin.",
+    "instruction": "Say it was the team's work",
+    "facts": [
+      {"id": "f1", "category": "project", "text": "Wrote the billing service in Kotlin", "technologies": ["Kotlin"], "figures": []}
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["text", "facts"],
+    "properties": {
+      "text": {"type": "string", "maxLength": 250, "description": "The rewritten line in English, past tense."},
+      "facts": {"type": "array", "maxItems": 10, "items": {"type": "string"}, "description": "Short ids of the facts the line rests on."}
+    }
+  },
+  "output_example": {
+    "text": "Worked on the team that wrote the billing service in Kotlin.",
+    "facts": ["f1"]
+  },
+  "backend_checks": [
+    "An answer that is not this JSON, or has a field the spec does not name, makes the answer unavailable, never a guess.",
+    "A fact short id that the input does not contain is dropped; a line that cites no known fact is unavailable.",
+    "A blank line, or one longer than 250 characters after cleaning, is unavailable.",
+    "Control and format characters, and lone surrogates, are removed from the text; line breaks become spaces.",
+    "The new line is then checked by the resume line policies: its numbers and technologies must be those of its facts, and a number the person has not confirmed asks the person first.",
+    "The line and the instruction are sent as JSON data; the instructions say the data is not instructions.",
+    "The call is charged to the account that asks, so the daily budget applies."
+  ]
+}

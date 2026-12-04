@@ -76,6 +76,8 @@ tags:
     description: Which speech recognition the client uses, chosen by the deploy. Nothing is stored.
   - name: experience
     description: What a person has told about their work, kept as facts that quote their own words, under their workplaces.
+  - name: vacancymatching
+    description: How a vacancy fits the experience of the person. Each requirement is covered, partly, not at all, or never had.
 
 paths:
   /health:
@@ -1689,6 +1691,155 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /vacancy-comparisons/{vacancy}:
+    post:
+      tags: [vacancymatching]
+      operationId: openVacancyComparison
+      summary: Compare a vacancy with what you have told about your work
+      description: |
+        Opens the comparison of the vacancy with the experience of the person, and is called when the vacancy is opened
+        and before a résumé is built. The model is asked only when something changed since the stored comparison was made:
+        a fact, a workplace or its dates, or a topic declared missing. When nothing changed, the stored comparison is
+        counted, and nothing is asked of the model and nothing is written. Every requirement still open is weighed in one
+        call, however many things changed.
+
+        `404` for a vacancy that is not the person's. `409` when the vacancy has no requirements, or the person has told
+        nothing about their work. `503` when the model is unavailable and `429` when today's allowance is spent: in both
+        the stored comparison stays as it was.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The count of the comparison, whether it was made now or was stored.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VacancyComparisonCount"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /vacancy-comparison/{vacancy}:
+    get:
+      tags: [vacancymatching]
+      operationId: showVacancyComparison
+      summary: The stored comparison of a vacancy
+      description: |
+        Reads what the last comparison stored and never asks the model. `outdated: true` means the experience changed
+        after that comparison was made; `POST /vacancy-comparisons/{vacancy}` refreshes it.
+
+        `404` for a vacancy that is not the person's, and for one that has not been compared yet.
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The count, the rows of each requirement, and the next question to ask.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VacancyComparisonScreen"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /requirement-answers/{requirement}:
+    post:
+      tags: [vacancymatching]
+      operationId: answerRequirementQuestion
+      summary: Answer the question about a requirement the experience does not show
+      description: |
+        Keeps the words the person says about the requirement, and weighs them with every requirement of the vacancy that is
+        still open, so one answer may close others. Words that hold no fact are kept and the question stays open. When a new
+        fact has no company, the answer carries `question` with `detail` `company`; the person answers it through
+        `POST /experience-entries` with `answering_detail` and `answering_entry_id` taken from it.
+
+        `400` for blank words. `422` for words that are too long, or a way of sending words that is not known. `404` for a
+        requirement the person's vacancy does not have, or one that was never compared. `503` when the model is unavailable
+        and `429` when today's allowance is spent: in both the words are kept and the requirement stays open.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: requirement
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequirementAnswerRequest"
+      responses:
+        "200":
+          description: The comparison as it stands now, and the follow-up question about a new fact, when one is owed.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VacancyComparisonScreen"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /requirement-declines/{requirement}:
+    post:
+      tags: [vacancymatching]
+      operationId: declineRequirementQuestion
+      summary: Say that you have no experience of a requirement
+      description: |
+        Declares the topic of the requirement missing and marks the requirement as never had, so it is not asked about again
+        for a vacancy with the same topic. No model is asked.
+
+        `404` for a requirement the vacancy does not have, or of a vacancy that is not the person's.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: requirement
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequirementDeclineRequest"
+      responses:
+        "200":
+          description: The comparison as it stands now.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VacancyComparisonScreen"
+        default:
+          $ref: "#/components/responses/Problem"
+
   /job-applications:
     get:
       tags: [jobapplications]
@@ -2280,6 +2431,76 @@ components:
         end: {type: integer, minimum: 0}
         summary: {type: string, maxLength: 200}
         priority: {type: string, enum: [required, nice_to_have]}
+    VacancyComparisonCount:
+      type: object
+      required: [closed, total, open_questions]
+      properties:
+        company: {type: string, description: "The employer of the vacancy, when the text names one."}
+        position: {type: string, description: "The job title of the vacancy, when the text names one."}
+        closed: {type: integer, minimum: 0, description: "Required requirements the experience covers."}
+        total: {type: integer, minimum: 0, description: "Required requirements of the vacancy. Nice-to-have ones are not counted."}
+        open_questions: {type: integer, minimum: 0, description: "Required requirements still waiting for an answer."}
+    VacancyComparisonScreen:
+      type: object
+      required: [closed, total, open_questions, outdated, rows]
+      properties:
+        company: {type: string}
+        position: {type: string}
+        closed: {type: integer, minimum: 0}
+        total: {type: integer, minimum: 0}
+        open_questions: {type: integer, minimum: 0}
+        outdated:
+          type: boolean
+          description: "True when the experience changed after this comparison was made. Refresh it with POST."
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparisonRow"
+        next_question:
+          $ref: "#/components/schemas/RequirementQuestion"
+        question:
+          $ref: "#/components/schemas/RequirementFollowUpQuestion"
+          description: "Only in the answer to a requirement question: the question about a new fact with no company."
+    ComparisonRow:
+      type: object
+      required: [requirement_id, column, summary, level, start, end]
+      properties:
+        requirement_id: {type: string, format: uuid}
+        column: {type: string, enum: [required_covered, required_missing, nice_to_have]}
+        summary: {type: string, maxLength: 200}
+        level: {type: string, enum: [present, partial, missing, never_had]}
+        evidence: {type: string, description: "The quote of the first fact that proves the requirement. Absent without one."}
+        start: {type: integer, minimum: 0, description: "Where the phrase starts in the vacancy text."}
+        end: {type: integer, minimum: 0, description: "Where the phrase ends in the vacancy text."}
+    RequirementQuestion:
+      type: object
+      required: [requirement_id, phrase, number, total]
+      properties:
+        requirement_id: {type: string, format: uuid}
+        phrase: {type: string, description: "The requirement, as the vacancy says it."}
+        number: {type: integer, minimum: 1, description: "Which question this is among the open required requirements."}
+        total: {type: integer, minimum: 1, description: "How many required requirements are open or were answered so far."}
+    RequirementFollowUpQuestion:
+      type: object
+      required: [detail, text, entry_id]
+      properties:
+        detail: {type: string, enum: [company]}
+        text: {type: string}
+        entry_id: {type: string, format: uuid}
+    RequirementAnswerRequest:
+      type: object
+      required: [vacancy_id, words]
+      properties:
+        vacancy_id: {type: string, format: uuid, description: "The vacancy the requirement belongs to."}
+        words: {type: string, maxLength: 20000}
+        channel:
+          $ref: "#/components/schemas/ExperienceInputChannel"
+          description: "How the words came in. Without it the words are a requirement answer."
+    RequirementDeclineRequest:
+      type: object
+      required: [vacancy_id]
+      properties:
+        vacancy_id: {type: string, format: uuid, description: "The vacancy the requirement belongs to."}
     ChangeJobApplicationStatusRequest:
       type: object
       required: [status]
@@ -2429,8 +2650,8 @@ components:
         id: {type: string, format: uuid}
         company: {type: string}
         position: {type: string}
-        started_month: {type: string, pattern: "^[0-9]{4}-[0-9]{2}$"}
-        ended_month: {type: string, pattern: "^[0-9]{4}-[0-9]{2}$"}
+        started_month: {type: string, description: "YYYY-MM, or YYYY when only the year is known", pattern: "^[0-9]{4}(-[0-9]{2})?$"}
+        ended_month: {type: string, description: "YYYY-MM, or YYYY when only the year is known", pattern: "^[0-9]{4}(-[0-9]{2})?$"}
         facts:
           type: array
           items:

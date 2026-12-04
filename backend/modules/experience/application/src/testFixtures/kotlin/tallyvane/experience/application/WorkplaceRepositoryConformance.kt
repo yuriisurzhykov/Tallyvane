@@ -5,18 +5,18 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import tallyvane.experience.application.port.storage.WorkplaceRepository
+import tallyvane.experience.domain.workplace.WorkMonth
 import tallyvane.experience.domain.workplace.WorkPeriod
 import tallyvane.experience.domain.workplace.Workplace
 import tallyvane.platform.kernel.TransactionRunner
 import tallyvane.platform.kernel.Verdict
-import java.time.YearMonth
 import kotlin.uuid.Uuid
 
 private val ADA: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000a1")
 private val OTHER: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000a2")
 private val ACME: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000b1")
 private val GLOBEX: Uuid = Uuid.parse("00000000-0000-7000-8000-0000000000b2")
-private val PERIOD = WorkPeriod(YearMonth.of(2022, 3), YearMonth.of(2025, 11))
+private val PERIOD = WorkPeriod(WorkMonth.ofMonth(2022, 3), WorkMonth.ofMonth(2025, 11))
 private val UNKNOWN_PERIOD = WorkPeriod(null, null)
 
 /**

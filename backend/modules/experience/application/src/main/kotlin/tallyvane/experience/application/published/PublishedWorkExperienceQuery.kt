@@ -9,6 +9,7 @@ import tallyvane.experience.contract.model.ExperienceFactView
 import tallyvane.experience.contract.model.WorkExperienceView
 import tallyvane.experience.contract.model.WorkplaceView
 import tallyvane.experience.contract.query.WorkExperienceQuery
+import tallyvane.experience.domain.workplace.WorkMonthText
 import java.time.YearMonth
 import kotlin.uuid.Uuid
 
@@ -24,6 +25,7 @@ public class PublishedWorkExperienceQuery(
     private val declarations: DeclaredMissingExperienceRepository,
 ) : WorkExperienceQuery {
     private val views = ExperienceFactViews()
+    private val months = WorkMonthText()
 
     override fun experienceOf(account: Uuid): WorkExperienceView = WorkExperienceView(
         workplacesOf(account),
@@ -37,12 +39,12 @@ public class PublishedWorkExperienceQuery(
     private fun workplacesOf(account: Uuid): List<WorkplaceView> = repositories.workplaces.ofAccount(account)
         .map { WorkplaceSnapshot.of(it) }
         .sortedWith(
-            compareByDescending<WorkplaceSnapshot, YearMonth?>(nullsFirst()) { it.period.startedMonth }
+            compareByDescending<WorkplaceSnapshot, YearMonth?>(nullsFirst()) { it.period.startSortKey() }
                 .thenBy { it.id.toString() },
         )
         .map {
-            val started = it.period.startedMonth?.toString()
-            WorkplaceView(it.id, it.company, it.position, started, it.period.endedMonth?.toString())
+            val started = it.period.startedMonth?.let(months::write)
+            WorkplaceView(it.id, it.company, it.position, started, it.period.endedMonth?.let(months::write))
         }
 
     // A fact was said when the entry of its first quote was.

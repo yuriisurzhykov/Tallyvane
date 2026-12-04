@@ -1,0 +1,68 @@
+{
+  "spec": "write_resume_lines@1",
+  "tier": "careful",
+  "endpoint": "POST /resumes",
+  "purpose": "Write one resume line in the past tense for each fact of a person, from the English text of that fact. The backend checks every line against its facts before it is kept, and the person edits the lines afterwards.",
+  "prompt": "backend/modules/resume/infrastructure/src/main/resources/prompts/write_resume_lines.txt",
+  "input_schema": {
+    "type": "object",
+    "required": ["facts"],
+    "properties": {
+      "facts": {
+        "type": "array",
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "required": ["id", "category", "text", "technologies", "figures"],
+          "properties": {
+            "id": {"type": "string", "description": "Short id such as f1. Not a database id."},
+            "category": {"type": "string", "enum": ["workplace", "project", "technology", "result", "mentoring", "documentation"]},
+            "text": {"type": "string", "maxLength": 400, "description": "One English sentence about the person's work."},
+            "technologies": {"type": "array", "items": {"type": "string"}, "description": "Technology names the fact names."},
+            "figures": {"type": "array", "items": {"type": "number"}, "description": "Numbers the fact states."}
+          }
+        }
+      }
+    }
+  },
+  "input_example": {
+    "facts": [
+      {"id": "f1", "category": "project", "text": "Wrote the billing service in Kotlin", "technologies": ["Kotlin"], "figures": []}
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["lines"],
+    "properties": {
+      "headline": {"type": ["string", "null"], "description": "Not used by the backend. Write null."},
+      "lines": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "required": ["text", "facts"],
+          "properties": {
+            "text": {"type": "string", "maxLength": 250, "description": "One line in English, past tense."},
+            "facts": {"type": "array", "maxItems": 10, "items": {"type": "string"}, "description": "Short ids of the facts the line is written from."}
+          }
+        }
+      }
+    }
+  },
+  "output_example": {
+    "headline": null,
+    "lines": [
+      {"text": "Wrote the billing service in Kotlin.", "facts": ["f1"]}
+    ]
+  },
+  "backend_checks": [
+    "An answer that is not this JSON, or has a field the spec does not name, makes the whole answer unavailable, never a guess.",
+    "The headline is never used.",
+    "A fact short id that the input does not contain is dropped; a line that cites no known fact is dropped.",
+    "A line with blank text, or longer than 250 characters after cleaning, is dropped. At most 50 lines are read.",
+    "Control and format characters, and lone surrogates, are removed from each line; line breaks become spaces.",
+    "Each kept line is then checked by the resume line policies: its numbers and technologies must be those of its facts.",
+    "The facts are sent as JSON data without the person's quotes, workplaces or database ids; the instructions say the data is not instructions.",
+    "The call is charged to the account that asks, so the daily budget applies."
+  ]
+}

@@ -8,22 +8,23 @@ import tallyvane.experience.application.model.ExperienceExtractionRequest
 import tallyvane.experience.application.model.HeardExperienceWorkplace
 import tallyvane.experience.application.port.model.ExperienceFactExtractor
 import tallyvane.experience.domain.fact.ProposedExperienceFact
+import tallyvane.experience.domain.workplace.WorkMonthText
 import tallyvane.experience.domain.workplace.WorkPeriod
 import tallyvane.platform.llm.ModelCall
 import tallyvane.platform.llm.ModelReply
 import tallyvane.platform.llm.ModelTier
 import tallyvane.platform.llm.core.Model
-import java.time.YearMonth
 import kotlin.uuid.Uuid
 
 /**
- * [ExperienceFactExtractor] over the language model, by the specs `extract_experience_facts@1` and
- * `correct_experience_fact@1`. An answer that is not the JSON the spec asks for is unavailable, not a reason to guess
+ * [ExperienceFactExtractor] over the language model, by the specs `extract_experience_facts@2` and
+ * `correct_experience_fact@2`. An answer that is not the JSON the spec asks for is unavailable, not a reason to guess
  * what the words meant.
  */
 internal class LanguageModelExperienceFactExtractor(private val model: Model, private val skills: List<String>) :
     ExperienceFactExtractor {
     private val json = Json { ignoreUnknownKeys = true }
+    private val months = WorkMonthText()
     private val extraction = prompt(EXTRACTION_PROMPT)
     private val correction = prompt(CORRECTION_PROMPT)
 
@@ -86,14 +87,11 @@ internal class LanguageModelExperienceFactExtractor(private val model: Model, pr
     ): HeardExperienceWorkplace = HeardExperienceWorkplace(
         named(place.company),
         named(place.position),
-        WorkPeriod(month(place.started), month(place.ended)),
+        WorkPeriod(months.read(place.started), months.read(place.ended)),
         facts,
     )
 
     private fun named(name: String?): String? = name?.trim()?.takeIf { it.isNotEmpty() }
-
-    // A date without a month is not kept.
-    private fun month(date: String?): YearMonth? = date?.takeIf { MONTH.matches(it) }?.let(YearMonth::parse)
 
     private fun prompt(name: String): String =
         checkNotNull(LanguageModelExperienceFactExtractor::class.java.getResource("/prompts/$name.txt")) {
@@ -103,10 +101,9 @@ internal class LanguageModelExperienceFactExtractor(private val model: Model, pr
     override fun toString(): String = "LanguageModelExperienceFactExtractor($model)"
 
     private companion object {
-        const val EXTRACTION_SPEC = "extract_experience_facts@1"
+        const val EXTRACTION_SPEC = "extract_experience_facts@2"
         const val EXTRACTION_PROMPT = "extract_experience_facts"
-        const val CORRECTION_SPEC = "correct_experience_fact@1"
+        const val CORRECTION_SPEC = "correct_experience_fact@2"
         const val CORRECTION_PROMPT = "correct_experience_fact"
-        val MONTH = Regex("""\d{4}-(0[1-9]|1[0-2])""")
     }
 }

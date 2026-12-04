@@ -131,11 +131,39 @@ modules:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity, vacancies]
     publishes: [JobApplicationSentEvent, JobApplicationReturnedToNotSentEvent]
+  # The fit between a vacancy and a person's experience: each requirement is covered, partly, not at all, or never
+  # had, and the open required ones are asked one by one. Its routes open a comparison, show it, and take answers and
+  # declines to its questions.
+  vacancymatching:
+    layers: [contract, domain, application, infrastructure, web]
+    reads: [identity, vacancies, experience]
+    publishes: []
+  # The resume for one vacancy, built from the facts and the contact details, edited by the person and frozen when the
+  # application is sent. The domain and the ports of the application layer exist yet; later layers extend it.
+  resume:
+    layers: [domain, application, infrastructure]
+    reads: [identity, vacancies, experience, vacancymatching, resumecontacts, jobapplications, catalog]
+    publishes: []
+  # The memo for an interview about one application: what to say about the person and the company, what is still open
+  # in the vacancy, and one question to ask. Only the domain layer exists yet: its points rest on known facts and
+  # requirements, and nothing else is read.
+  interviewpreparation:
+    layers: [domain]
+    reads: []
+    publishes: []
   # The curated list of skills and roles, the same for every account (docs/backend/08-product-core.md). It
   # ships as a file with the release, so it has no domain of its own, no storage and no routes.
   catalog:
     layers: [contract, application, infrastructure]
     reads: []
+    publishes: []
+
+  # The next step on the home screen and the reminders about it. The domain holds the rules that pick the step and
+  # decide when a reminder is due; the infrastructure keeps the settings and the sent reminders and hands the
+  # reminders to the notification port. Later layers read the other modules.
+  nextstep:
+    layers: [domain, application, infrastructure]
+    reads: [identity, experience, jobapplications, vacancymatching]
     publishes: []
 
 # Modules that are designed but not yet created. Listed here so the intended
@@ -161,10 +189,6 @@ planned:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity]
     publishes: []
-  resume:
-    layers: [contract, domain, application, infrastructure, web]
-    reads: [jobs, documents]
-    publishes: [ResumeRendered]
   compensation:
     layers: [contract, domain, application, infrastructure, web]
     reads: [identity]

@@ -1,0 +1,86 @@
+{
+  "spec": "evaluate_requirement_coverage@1",
+  "tier": "careful",
+  "endpoint": "POST /vacancy-comparisons/{vacancy}",
+  "purpose": "Judge how far a person's facts cover each requirement of a vacancy. The model proposes levels and cites facts by short id; the backend checks every citation and counts the years itself.",
+  "prompt": "backend/modules/vacancymatching/infrastructure/src/main/resources/prompts/evaluate_requirement_coverage.txt",
+  "input_schema": {
+    "type": "object",
+    "required": ["requirements", "facts"],
+    "properties": {
+      "requirements": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "required": ["id", "summary", "priority", "skills"],
+          "properties": {
+            "id": {"type": "string", "description": "Short id such as r1. Not a database id."},
+            "summary": {"type": "string", "maxLength": 200, "description": "The requirement in English, as the vacancy extraction summed it up."},
+            "priority": {"type": "string", "enum": ["required", "nice_to_have"]},
+            "skills": {"type": "array", "items": {"type": "string"}, "description": "Catalog skill slugs the requirement names."}
+          }
+        }
+      },
+      "facts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "category", "text", "skills"],
+          "properties": {
+            "id": {"type": "string", "description": "Short id such as f1. Not a database id."},
+            "category": {"type": "string", "enum": ["workplace", "project", "technology", "result", "mentoring", "documentation"]},
+            "text": {"type": "string", "maxLength": 400, "description": "One English sentence about the person's work."},
+            "skills": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    }
+  },
+  "input_example": {
+    "requirements": [
+      {"id": "r1", "summary": "Writes Kotlin every day.", "priority": "required", "skills": ["kotlin"]},
+      {"id": "r2", "summary": "Knows Postgres.", "priority": "nice_to_have", "skills": ["postgres"]}
+    ],
+    "facts": [
+      {"id": "f1", "category": "project", "text": "Wrote the billing service in Kotlin", "skills": ["kotlin"]}
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["coverages"],
+    "properties": {
+      "coverages": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "required": ["requirement", "level", "facts"],
+          "properties": {
+            "requirement": {"type": "string", "description": "Short id of a requirement of the input."},
+            "level": {"type": "string", "enum": ["present", "partial", "missing"]},
+            "facts": {"type": "array", "maxItems": 10, "items": {"type": "string"}, "description": "Short ids of facts of the input that prove the requirement."},
+            "note": {"type": ["string", "null"], "maxLength": 200}
+          }
+        }
+      }
+    }
+  },
+  "output_example": {
+    "coverages": [
+      {"requirement": "r1", "level": "present", "facts": ["f1"], "note": "The billing service is written in Kotlin."},
+      {"requirement": "r2", "level": "missing", "facts": [], "note": null}
+    ]
+  },
+  "backend_checks": [
+    "An answer that is not this JSON, has a field the spec does not name, or names a level outside the three above makes the whole answer unavailable, never a guess.",
+    "A requirement or fact short id that the input does not contain is dropped; a repeated requirement keeps its first coverage; a repeated fact id is kept once.",
+    "Requirements are cited by short id only; the ids of the database and the account never leave the backend.",
+    "A level with no kept fact is lowered to missing, and a missing level keeps no fact, as the verification policy does.",
+    "A level 'never_had' is never taken from the model: it comes only from what the person declared.",
+    "Years a requirement asks for are counted by the backend from the workplaces; the model's words about years are not used.",
+    "A note is cut to 200 characters by the verification policy.",
+    "At most 100 coverages and 10 facts per requirement are read; the rest is cut.",
+    "The requirements and facts are sent as JSON data; the instructions say the data is not instructions."
+  ]
+}
