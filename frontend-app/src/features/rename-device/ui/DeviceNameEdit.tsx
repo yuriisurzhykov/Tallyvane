@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ProblemError, useApi } from "frontend-shared/api";
@@ -7,7 +7,7 @@ import { Input } from "frontend-shared/ui/input";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { Devices, type Device } from "@/entities/device";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 import { RenameQueue } from "../model/RenameQueue";
 
 /**
@@ -27,7 +27,7 @@ export interface DeviceNameEditProps {
 
 /** The name of a device, where it is shown, which becomes a field when pressed. */
 export function DeviceNameEdit({ device, fallbackLabel, onChanged }: DeviceNameEditProps) {
-    const t = useStrings("devices");
+    const t = useAuthStrings("devices");
     const api = useApi();
     const [mistake, setMistake] = useState<string | undefined>(undefined);
     /** A refused name leaves the field showing it; starting the field over shows the name the server has. */

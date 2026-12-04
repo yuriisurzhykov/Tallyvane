@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useApi } from "frontend-shared/api";
 import { Text } from "frontend-shared/ui/text";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 import { Sessions } from "auth-kit/features/open-session";
 import { useFinishSignIn } from "auth-kit/features/reauthenticate";
 import { RegisterForm } from "@/features/register";
@@ -15,7 +15,7 @@ export interface WelcomeFormProps {
 }
 
 export function WelcomeForm({ initialName, landing }: WelcomeFormProps) {
-    const t = useStrings("continue");
+    const t = useAuthStrings("continue");
     const api = useApi();
     const finish = useFinishSignIn(landing);
     const [reported, setReported] = useState(false);

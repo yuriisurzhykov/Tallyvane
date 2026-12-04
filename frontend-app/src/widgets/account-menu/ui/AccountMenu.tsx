@@ -1,15 +1,15 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { Button } from "frontend-shared/ui/button";
 import { Menu } from "frontend-shared/ui/menu";
 import { useViewer } from "auth-kit/entities/viewer";
 import { SignOutMenuItem } from "@/features/sign-out";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
 /** The signed-in person's name in the top bar, with what can be done as them. */
 export function AccountMenu() {
-    const t = useStrings("account");
+    const t = useAuthStrings("account");
     const viewer = useViewer();
     return (
         <Menu.Root>

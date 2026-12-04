@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ProblemError, StepUpDeclined, useApi } from "frontend-shared/api";
@@ -13,7 +13,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { RecoveryCodesPanel, SecondFactors, type RecoveryCodes, type TotpKey } from "@/entities/second-factor";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useConsoleStringLookup } from "@/shared/i18n";
 import { FirstCode } from "../model/FirstCode";
 
 export interface EnableTotpProps {
@@ -39,7 +39,7 @@ type Step =
  * the person to prove who they are first; if they would rather not, the card goes quietly back to rest.
  */
 export function EnableTotp({ again, onFinished }: EnableTotpProps) {
-    const t = useConsoleStrings("enableTotp");
+    const strings = useConsoleStringLookup();
     const api = useApi();
     const [step, setStep] = useState<Step>({ name: "resting" });
 
@@ -78,13 +78,13 @@ export function EnableTotp({ again, onFinished }: EnableTotpProps) {
         case "resting":
             return (
                 <Row gap="inline">
-                    <Button tone="primary" onClick={() => void start()}>{again ? t("setUpAgain") : t("turnOn")}</Button>
+                    <Button tone="primary" onClick={() => void start()}>{again ? strings("enableTotp.setUpAgain") : strings("enableTotp.turnOn")}</Button>
                 </Row>
             );
         case "starting":
             return (
                 <Row gap="inline">
-                    <Button tone="primary" loading disabled>{again ? t("setUpAgain") : t("turnOn")}</Button>
+                    <Button tone="primary" loading disabled>{again ? strings("enableTotp.setUpAgain") : strings("enableTotp.turnOn")}</Button>
                 </Row>
             );
         case "key":
@@ -104,18 +104,18 @@ export function EnableTotp({ again, onFinished }: EnableTotpProps) {
         case "lost":
             return (
                 <Stack gap="stack">
-                    <Callout tone="attention">{t("lost")}</Callout>
+                    <Callout tone="attention">{strings("enableTotp.lost")}</Callout>
                     <Row gap="inline">
-                        <Button tone="neutral" onClick={onFinished}>{t("lostContinue")}</Button>
+                        <Button tone="neutral" onClick={onFinished}>{strings("enableTotp.lostContinue")}</Button>
                     </Row>
                 </Stack>
             );
         case "failed":
             return (
                 <Stack gap="stack">
-                    <Callout tone="danger">{t("failed")}</Callout>
+                    <Callout tone="danger">{strings("enableTotp.failed")}</Callout>
                     <Row gap="inline">
-                        <Button tone="neutral" onClick={() => { setStep({ name: "resting" }); }}>{t("tryAgain")}</Button>
+                        <Button tone="neutral" onClick={() => { setStep({ name: "resting" }); }}>{strings("enableTotp.tryAgain")}</Button>
                     </Row>
                 </Stack>
             );
@@ -133,27 +133,27 @@ interface KeyStepProps {
 }
 
 function KeyStep({ totpKey, mistake, working, onConfirm, onEdit, onCancel }: KeyStepProps) {
-    const t = useConsoleStrings("enableTotp");
+    const strings = useConsoleStringLookup();
     const [text, setText] = useState("");
     const code = new FirstCode(text);
 
     return (
         <Stack gap="stack">
             <Stack gap="stack-tight">
-                <Text variant="bodyStrong">{t("scanTitle")}</Text>
-                <Text variant="small" color="secondary">{t("scanLead")}</Text>
+                <Text variant="bodyStrong">{strings("enableTotp.scanTitle")}</Text>
+                <Text variant="small" color="secondary">{strings("enableTotp.scanLead")}</Text>
             </Stack>
-            <QrCode value={totpKey.link()} label={t("qrLabel")} />
+            <QrCode value={totpKey.link()} label={strings("enableTotp.qrLabel")} />
             <Stack gap="stack-tight">
-                <Text variant="small" color="secondary">{t("orType")}</Text>
+                <Text variant="small" color="secondary">{strings("enableTotp.orType")}</Text>
                 <Text variant="numeric">{totpKey.spaced()}</Text>
-                <Link href={totpKey.link()}>{t("openInApp")}</Link>
+                <Link href={totpKey.link()}>{strings("enableTotp.openInApp")}</Link>
             </Stack>
             <Form onFormSubmit={() => { if (code.isComplete() && !working) onConfirm(code); }}>
                 <Field
-                    label={t("codeLabel")}
-                    description={t("codeHint")}
-                    {...(mistake === "wrong" ? { error: t("wrongCode") } : {})}
+                    label={strings("enableTotp.codeLabel")}
+                    description={strings("enableTotp.codeHint")}
+                    {...(mistake === "wrong" ? { error: strings("enableTotp.wrongCode") } : {})}
                 >
                     <Input
                         name="code"
@@ -165,10 +165,10 @@ function KeyStep({ totpKey, mistake, working, onConfirm, onEdit, onCancel }: Key
                         disabled={working}
                     />
                 </Field>
-                {mistake === "failed" ? <Callout tone="danger">{t("failed")}</Callout> : null}
+                {mistake === "failed" ? <Callout tone="danger">{strings("enableTotp.failed")}</Callout> : null}
                 <Row gap="inline" className="flex-wrap">
-                    <Button type="submit" tone="primary" loading={working} disabled={!code.isComplete() && !working}>{t("confirm")}</Button>
-                    <Button type="button" tone="ghost" disabled={working} onClick={onCancel}>{t("cancel")}</Button>
+                    <Button type="submit" tone="primary" loading={working} disabled={!code.isComplete() && !working}>{strings("enableTotp.confirm")}</Button>
+                    <Button type="button" tone="ghost" disabled={working} onClick={onCancel}>{strings("enableTotp.cancel")}</Button>
                 </Row>
             </Form>
         </Stack>

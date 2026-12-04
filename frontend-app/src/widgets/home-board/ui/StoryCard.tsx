@@ -1,18 +1,18 @@
-import { Badge } from "frontend-shared/ui/badge";
+﻿import { Badge } from "frontend-shared/ui/badge";
 import { Row } from "frontend-shared/ui/row";
 import { Heading } from "frontend-shared/ui/heading";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import type { Story } from "@/entities/story";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
 /**
  * One story, with the facts taken from it and the words each fact quotes. The quote under a fact is the
  * product's first law made visible: nothing is kept that the person did not say.
  */
 export function StoryCard({ story, title }: { readonly story: Story; readonly title?: string }) {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     const period = [story.started, story.ended].filter(Boolean).join("–");
     const where = [story.company, period].filter(Boolean).join(" · ");
     return (

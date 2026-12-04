@@ -1,5 +1,5 @@
-import { Link } from "frontend-shared/ui/link";
-import { useStrings } from "@/shared/i18n";
+﻿import { Link } from "frontend-shared/ui/link";
+import { useAuthStrings } from "@/shared/i18n/auth";
 import { AuthFrame } from "@/widgets/auth-frame";
 import { WelcomeForm } from "./WelcomeForm";
 
@@ -11,7 +11,7 @@ export interface WelcomePageProps {
 }
 
 export function WelcomePage({ name, email, landing }: WelcomePageProps) {
-    const t = useStrings("welcome");
+    const t = useAuthStrings("welcome");
     return (
         <AuthFrame title={t("title")} lead={t("signedInAs", { email })}>
             <WelcomeForm initialName={name} landing={landing} />

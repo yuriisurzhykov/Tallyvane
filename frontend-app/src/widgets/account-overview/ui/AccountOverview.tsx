@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Icon } from "frontend-shared/ui/icon";
 import { List } from "frontend-shared/ui/list";
@@ -6,7 +6,7 @@ import { Section } from "frontend-shared/ui/section";
 import { Stack } from "frontend-shared/ui/stack";
 import { SignOutButton } from "@/features/sign-out";
 import { consolePaths } from "@/shared/config";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useStrings } from "@/shared/i18n";
 import { AccountPersonHeader } from "./AccountPersonHeader";
 import { AccountSettingLink } from "./AccountSettingLink";
 import { AuthenticatorCodeStatus } from "./AuthenticatorCodeStatus";
@@ -15,36 +15,35 @@ import { SignInJournalVerdict } from "./SignInJournalVerdict";
 
 /** The person, and every setting of the account with its present value. */
 export function AccountOverview() {
-    const t = useConsoleStrings("account");
-    return (
+        return (
         <Stack gap="section-gap">
             <AccountPersonHeader />
-            <List label={t("contacts")}>
-                <AccountSettingLink href={consolePaths.resumeContacts} title={t("contacts")} icon={<Icon name="user" />} />
+            <List label={useStrings("account.contacts")}>
+                <AccountSettingLink href={consolePaths.resumeContacts} title={useStrings("account.contacts")} icon={<Icon name="user" />} />
             </List>
-            <Section title={t("security")}>
-                <List label={t("security")}>
+            <Section title={useStrings("account.security")}>
+                <List label={useStrings("account.security")}>
                     <AccountSettingLink
                         href={consolePaths.authenticatorCode}
-                        title={t("authenticatorCode")}
+                        title={useStrings("account.authenticatorCode")}
                         icon={<Icon name="shield" />}
                         currentValue={<AuthenticatorCodeStatus />}
                     />
                     <AccountSettingLink
                         href={consolePaths.signedInDevices}
-                        title={t("devices")}
+                        title={useStrings("account.devices")}
                         icon={<Icon name="laptop" />}
                         currentValue={<SignedInDeviceCount />}
                     />
                     <AccountSettingLink
                         href={consolePaths.signInJournal}
-                        title={t("signInJournal")}
+                        title={useStrings("account.signInJournal")}
                         icon={<Icon name="history" />}
                         currentValue={<SignInJournalVerdict />}
                     />
                 </List>
             </Section>
-            <Section title={t("personalData")}>
+            <Section title={useStrings("account.personalData")}>
                 <SignOutButton />
             </Section>
         </Stack>

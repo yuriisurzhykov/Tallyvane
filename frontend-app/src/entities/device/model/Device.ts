@@ -1,11 +1,10 @@
 import type { components } from "frontend-shared/api";
+import { formatRelativeTime } from "@/shared/lib";
 import { DeviceLabel, type DeviceWords } from "./DeviceLabel";
 
 type Wire = components["schemas"]["Device"];
 
 const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
 
 /** The server keeps the last activity to the minute, so "now" cannot mean less than this. */
 const ACTIVE_NOW_MS = 2 * MINUTE_MS;
@@ -62,17 +61,14 @@ export class Device {
         return now.getTime() - this.lastActive().getTime() < ACTIVE_NOW_MS;
     }
 
+    /** The exact last activity time, formatted by the console i18n API. */
+    public lastActiveAt(): Date {
+        return this.lastActive();
+    }
+
     /** "3 hours ago". For a device active a moment ago this is still a time, so ask [isActiveAt] first. */
     public lastActiveAgo(now: Date, locale: string): string {
-        const elapsed = Math.max(0, now.getTime() - this.lastActive().getTime());
-        const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-        if (elapsed < HOUR_MS) {
-            return format.format(-Math.floor(elapsed / MINUTE_MS), "minute");
-        }
-        if (elapsed < DAY_MS) {
-            return format.format(-Math.floor(elapsed / HOUR_MS), "hour");
-        }
-        return format.format(-Math.floor(elapsed / DAY_MS), "day");
+        return formatRelativeTime(this.lastActive(), now, locale);
     }
 
     /** The exact time, for the place a person hovers to be sure. */

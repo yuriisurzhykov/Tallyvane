@@ -1,0 +1,5 @@
+{
+    "i18n-ally.localesPaths": ["frontend-app/src/shared/i18n/locales/console"],
+    "i18n-ally.keystyle": "nested",
+    "i18n-ally.sourceLanguage": "en"
+}

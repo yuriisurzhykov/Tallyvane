@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ProblemError, StepUpDeclined, useApi } from "frontend-shared/api";
@@ -8,7 +8,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { RecoveryCodesPanel, SecondFactors, type RecoveryCodes } from "@/entities/second-factor";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useConsoleStringLookup } from "@/shared/i18n";
 
 export interface ReissueRecoveryCodesProps {
     /** The new codes have been seen, or there turned out to be nothing to reissue: the screen reads the standing again. */
@@ -28,8 +28,8 @@ type Step =
  * prove who they are, and a person who declines goes back to rest without an error.
  */
 export function ReissueRecoveryCodes({ onFinished }: ReissueRecoveryCodesProps) {
-    const t = useConsoleStrings("reissueCodes");
-    const api = useApi();
+    const strings = useConsoleStringLookup();
+        const api = useApi();
     const [step, setStep] = useState<Step>({ name: "resting" });
 
     const reissue = async () => {
@@ -51,7 +51,7 @@ export function ReissueRecoveryCodes({ onFinished }: ReissueRecoveryCodesProps) 
         case "resting":
             return (
                 <Row gap="inline">
-                    <Button tone="neutral" onClick={() => { setStep({ name: "asking" }); }}>{t("ask")}</Button>
+                    <Button tone="neutral" onClick={() => { setStep({ name: "asking" }); }}>{strings("reissueCodes.ask")}</Button>
                 </Row>
             );
         case "codes":
@@ -61,11 +61,11 @@ export function ReissueRecoveryCodes({ onFinished }: ReissueRecoveryCodesProps) 
         case "failed":
             return (
                 <Stack gap="stack-tight">
-                    {step.name === "failed" ? <Callout tone="danger">{t("failed")}</Callout> : null}
-                    <Text variant="body">{t("warning")}</Text>
+                    {step.name === "failed" ? <Callout tone="danger">{strings("reissueCodes.failed")}</Callout> : null}
+                    <Text variant="body">{strings("reissueCodes.warning")}</Text>
                     <Row gap="inline" className="flex-wrap items-center">
-                        <Button tone="primary" size="sm" loading={step.name === "working"} onClick={() => void reissue()}>{t("confirm")}</Button>
-                        <Button tone="ghost" size="sm" disabled={step.name === "working"} onClick={() => { setStep({ name: "resting" }); }}>{t("cancel")}</Button>
+                        <Button tone="primary" size="sm" loading={step.name === "working"} onClick={() => void reissue()}>{strings("reissueCodes.confirm")}</Button>
+                        <Button tone="ghost" size="sm" disabled={step.name === "working"} onClick={() => { setStep({ name: "resting" }); }}>{strings("reissueCodes.cancel")}</Button>
                     </Row>
                 </Stack>
             );

@@ -1,4 +1,4 @@
-import { Button } from "frontend-shared/ui/button";
+﻿import { Button } from "frontend-shared/ui/button";
 import { Icon } from "frontend-shared/ui/icon";
 import { Row } from "frontend-shared/ui/row";
 import { Heading } from "frontend-shared/ui/heading";
@@ -6,12 +6,12 @@ import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import type { Story } from "@/entities/story";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 import { StoryCard } from "./StoryCard";
 
 /** Shown right after the person tells something: what was kept from it, before anything else asks for more. */
 export function Understood({ story, onDone }: { readonly story: Story; readonly onDone: () => void }) {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     return (
         <Stack gap="stack">
             <Surface variant="elevated" className="p-group-gap">

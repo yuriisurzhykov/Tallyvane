@@ -90,6 +90,8 @@
         "signOutOthers": "Sign out everywhere else",
         "confirmSignOut": "Sign out {count} other {devices}?",
         "deviceOne": "device",
+        "deviceFew": "devices",
+        "deviceMany": "devices",
         "deviceOther": "devices",
         "confirmYes": "Sign out",
         "confirmCancel": "Cancel"
@@ -107,6 +109,8 @@
         "nothingUnusual": "Nothing unusual in the last {days} {dayWord}",
         "somethingUnusual": "Check the marked events from the last {days} {dayWord}",
         "dayOne": "day",
+        "dayFew": "days",
+        "dayMany": "days",
         "dayOther": "days",
         "noEntries": "No entries yet",
         "showMore": "Show more",
@@ -180,5 +184,19 @@
         "confirm": "Replace codes",
         "cancel": "Cancel",
         "failed": "That didn't work. Try again in a moment."
+    },
+    "language": {
+        "title": "Language",
+        "options": "Console language",
+        "browser": "Use browser preference",
+        "english": "English",
+        "russian": "Russian",
+        "saveFailed": "We couldn't save your language choice. Try again."
+    },
+    "dates": {
+        "today": "today",
+        "yesterday": "yesterday",
+        "tomorrow": "tomorrow",
+        "now": "present"
     }
 }

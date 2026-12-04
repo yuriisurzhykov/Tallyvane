@@ -1,17 +1,16 @@
-"use client";
+﻿"use client";
 
 import { useApi } from "frontend-shared/api";
 import { Button } from "frontend-shared/ui/button";
 import { Icon } from "frontend-shared/ui/icon";
 import { Stack } from "frontend-shared/ui/stack";
 import { useServerRequest } from "@/shared/api/client";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useStrings } from "@/shared/i18n";
 import { RequestFailureNotice } from "@/shared/ui";
 
 /** Ends the session on the server and leaves for the sign-in page. */
 export function SignOutButton() {
-    const t = useConsoleStrings("account");
-    const api = useApi();
+        const api = useApi();
     const signingOut = useServerRequest();
 
     const signOut = () =>
@@ -22,7 +21,7 @@ export function SignOutButton() {
 
     return (
         <Stack gap="inline">
-            <RequestFailureNotice request={signingOut} message={t("signOutFailed")} />
+            <RequestFailureNotice request={signingOut} message={useStrings("account.signOutFailed")} />
             <Button
                 tone="neutral"
                 size="lg"
@@ -31,7 +30,7 @@ export function SignOutButton() {
                 loading={signingOut.isPending}
                 onClick={() => void signOut()}
             >
-                {t("signOut")}
+                {useStrings("account.signOut")}
             </Button>
         </Stack>
     );

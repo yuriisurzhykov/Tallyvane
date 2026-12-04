@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProblemError, useApi } from "frontend-shared/api";
 import { Career, type Home } from "@/entities/career";
 import { Stories, type Story } from "@/entities/story";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
 export interface HomeBoardState {
     readonly home: Home | null;
@@ -24,7 +24,7 @@ export interface HomeBoardState {
 
 /** Loads the home and the stories, and carries what the person types and sends. */
 export function useHomeBoard(): HomeBoardState {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     const api = useApi();
     const career = useMemo(() => new Career(api), [api]);
     const stories = useMemo(() => new Stories(api), [api]);

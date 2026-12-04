@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useApi } from "frontend-shared/api";
@@ -10,11 +10,11 @@ import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import { Career, type Resume } from "@/entities/career";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
 /** The résumé the server selected from the person's own facts: every line traces to their words. */
 export function ResumeSheet() {
-    const t = useStrings("resume");
+    const t = useAuthStrings("resume");
     const api = useApi();
     const career = useMemo(() => new Career(api), [api]);
     const [resume, setResume] = useState<Resume | null>(null);

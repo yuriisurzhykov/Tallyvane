@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Icon } from "frontend-shared/ui/icon";
 import { IconButton } from "frontend-shared/ui/icon-button";
-import { useConsoleStrings } from "@/shared/i18n";
+import { getServerConsoleI18n } from "@/shared/i18n/server";
 
 /** Leaves the screen for the one it stands over. */
-export function CloseScreenLink({ href }: { readonly href: string }) {
-    const t = useConsoleStrings("common");
+export async function CloseScreenLink({ href }: { readonly href: string }) {
+    const { strings } = await getServerConsoleI18n();
     return (
-        <IconButton tone="soft" label={t("closeScreen")} render={<Link href={href} />}>
+        <IconButton tone="soft" label={strings("common.closeScreen")} render={<Link href={href} />}>
             <Icon name="close" />
         </IconButton>
     );

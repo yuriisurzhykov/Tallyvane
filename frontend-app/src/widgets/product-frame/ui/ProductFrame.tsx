@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "frontend-shared/ui/icon";
 import { IconButton } from "frontend-shared/ui/icon-button";
 import { Logo } from "frontend-shared/ui/logo";
 import { ProductShell } from "frontend-shared/ui/product-shell";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
 export interface ProductFrameProps {
     readonly children: ReactNode;
@@ -22,8 +22,8 @@ export interface ProductFrameProps {
  * way back when the page is one step inside another. There is no sidebar; see `ProductShell`.
  */
 export function ProductFrame({ children, account, dock, back = false, width }: ProductFrameProps) {
-    const t = useStrings("frame");
-    const brand = useStrings("auth");
+    const t = useAuthStrings("frame");
+    const brand = useAuthStrings("auth");
     return (
         <ProductShell
             skipLinkLabel={t("skip")}

@@ -1,7 +1,7 @@
 import { PageHeader } from "frontend-shared/ui/page-header";
 import { ConsoleFrame } from "@/widgets/console-frame";
 import { consolePaths } from "@/shared/config";
-import { useConsoleStrings } from "@/shared/i18n";
+import { getServerConsoleI18n } from "@/shared/i18n/server";
 import { ContactsPrivacyDialog } from "./ContactsPrivacyDialog";
 import { SavedResumeContacts } from "./SavedResumeContacts";
 
@@ -16,16 +16,16 @@ export async function ResumeContactsPage({ searchParams }: ResumeContactsPagePro
     return <ResumeContactsScreen vacancyId={vacancy ?? null} />;
 }
 
-function ResumeContactsScreen({ vacancyId }: { readonly vacancyId: string | null }) {
-    const t = useConsoleStrings("resumeContacts");
+async function ResumeContactsScreen({ vacancyId }: { readonly vacancyId: string | null }) {
+    const { strings } = await getServerConsoleI18n();
     const back =
         vacancyId === null
-            ? { href: consolePaths.account, label: t("backToAccount") }
-            : { href: consolePaths.tailoredResume(encodeURIComponent(vacancyId)), label: t("backToResume") };
+            ? { href: consolePaths.account, label: strings("resumeContacts.backToAccount") }
+            : { href: consolePaths.tailoredResume(encodeURIComponent(vacancyId)), label: strings("resumeContacts.backToResume") };
 
     return (
         <ConsoleFrame navigation={{ kind: "screen", closeHref: consolePaths.home, back }}>
-            <PageHeader title={t("title")} action={<ContactsPrivacyDialog />} />
+            <PageHeader title={strings("resumeContacts.title")} action={<ContactsPrivacyDialog />} />
             <SavedResumeContacts returnHref={back.href} />
         </ConsoleFrame>
     );

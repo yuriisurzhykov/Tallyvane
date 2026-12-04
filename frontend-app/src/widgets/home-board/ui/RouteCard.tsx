@@ -1,12 +1,12 @@
-import { Stack } from "frontend-shared/ui/stack";
+﻿import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import { Track, type TrackStop } from "frontend-shared/ui/track";
 import type { Home } from "@/entities/career";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
 /** What the route shows: the skills confirmed so far, the next gap, what is ahead, and the role at the end. */
 export function RouteCard({ home }: { readonly home: Home }) {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     if (home.route.length === 0) return null;
     const goal = home.goalName ?? "";
     // The stop the main step asks about, as the server chose it, not the first open one in catalog order.

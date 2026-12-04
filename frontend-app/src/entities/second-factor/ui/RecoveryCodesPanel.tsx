@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Button } from "frontend-shared/ui/button";
@@ -9,7 +9,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useConsoleStringLookup } from "@/shared/i18n";
 import type { RecoveryCodes } from "../model/RecoveryCodes";
 import { TextFile } from "../model/TextFile";
 
@@ -28,7 +28,7 @@ type Copy = "idle" | "copied" | "failed";
  * not in a log, and gone when the person leaves the page. The way on is blocked until they say they have them.
  */
 export function RecoveryCodesPanel({ codes, onSaved }: RecoveryCodesPanelProps) {
-    const t = useConsoleStrings("recoveryCodes");
+    const strings = useConsoleStringLookup();
     const [copy, setCopy] = useState<Copy>("idle");
     const [saved, setSaved] = useState(false);
 
@@ -42,8 +42,8 @@ export function RecoveryCodesPanel({ codes, onSaved }: RecoveryCodesPanelProps) 
     return (
         <Stack gap="stack">
             <Stack gap="stack-tight">
-                <Text variant="bodyStrong">{t("title")}</Text>
-                <Text variant="small" color="secondary">{t("lead")}</Text>
+                <Text variant="bodyStrong">{strings("recoveryCodes.title")}</Text>
+                <Text variant="small" color="secondary">{strings("recoveryCodes.lead")}</Text>
             </Stack>
             <Surface variant="inset" className="p-stack">
                 <Grid columns={2} gap="stack-tight">
@@ -54,19 +54,19 @@ export function RecoveryCodesPanel({ codes, onSaved }: RecoveryCodesPanelProps) 
             </Surface>
             <Row gap="inline" className="flex-wrap items-center">
                 <Button tone="neutral" size="sm" onClick={copyCodes}>
-                    {copy === "copied" ? t("copied") : t("copy")}
+                    {copy === "copied" ? strings("recoveryCodes.copied") : strings("recoveryCodes.copy")}
                 </Button>
                 <Button tone="neutral" size="sm" onClick={() => { new TextFile(FILE_NAME, codes.asText()).save(); }}>
-                    {t("download")}
+                    {strings("recoveryCodes.download")}
                 </Button>
             </Row>
-            {copy === "failed" ? <Callout tone="attention">{t("copyFailed")}</Callout> : null}
+            {copy === "failed" ? <Callout tone="attention">{strings("recoveryCodes.copyFailed")}</Callout> : null}
             <Row gap="inline" className="items-start">
                 <Checkbox aria-labelledby="codes-saved-text" checked={saved} onCheckedChange={setSaved} />
-                <Text id="codes-saved-text" variant="small" color="secondary">{t("saved")}</Text>
+                <Text id="codes-saved-text" variant="small" color="secondary">{strings("recoveryCodes.saved")}</Text>
             </Row>
             <Row gap="inline">
-                <Button tone="primary" disabled={!saved} onClick={onSaved}>{t("done")}</Button>
+                <Button tone="primary" disabled={!saved} onClick={onSaved}>{strings("recoveryCodes.done")}</Button>
             </Row>
         </Stack>
     );

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef, type ReactNode } from "react";
 import { Callout } from "frontend-shared/ui/callout";
@@ -7,7 +7,7 @@ import { Heading } from "frontend-shared/ui/heading";
 import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import type { Story } from "@/entities/story";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 import { useHomeBoard } from "../model/useHomeBoard";
 import { RouteCard } from "./RouteCard";
 import { StepCard } from "./StepCard";
@@ -24,7 +24,7 @@ export interface HomeBoardProps {
  * the field pinned below. Nothing here suggests a vacancy (ADR-040).
  */
 export function HomeBoard({ frame }: HomeBoardProps) {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     const board = useHomeBoard();
     const field = useRef<HTMLTextAreaElement>(null);
     const { home, kept } = board;
@@ -64,7 +64,7 @@ export function HomeBoard({ frame }: HomeBoardProps) {
 }
 
 function StoryList({ told }: { readonly told: readonly Story[] }) {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     return (
         <Stack gap="stack">
             <Stack gap="inline-tight">

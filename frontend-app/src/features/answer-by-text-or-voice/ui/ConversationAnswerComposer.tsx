@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import { Callout } from "frontend-shared/ui/callout";
 import { Composer } from "frontend-shared/ui/composer";
 import { Stack } from "frontend-shared/ui/stack";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useConsoleStringLookup } from "@/shared/i18n";
+import type { ConsoleStringKey } from "@/shared/i18n/consoleI18n";
 import { formatRecordingTime } from "../model/formatRecordingTime";
 import { useAnswerInput, type AnswerInputMode, type AnswerInputProblem, type ConversationAnswer } from "../model/useAnswerInput";
 
@@ -18,43 +19,43 @@ export interface ConversationAnswerComposerProps {
 const MAX_ANSWER_LENGTH = 20_000;
 
 const PROBLEM_KEY = {
-    "speech-unavailable": "speechUnavailable",
-    "microphone-refused": "microphoneRefused",
-    "nothing-heard": "nothingHeard",
-} as const satisfies Record<AnswerInputProblem, string>;
+    "speech-unavailable": "conversation.speechUnavailable",
+    "microphone-refused": "conversation.microphoneRefused",
+    "nothing-heard": "conversation.nothingHeard",
+} as const satisfies Record<AnswerInputProblem, ConsoleStringKey>;
 
 /** The bar the person answers in: a text field, or a recording with its waveform and time. */
 export function ConversationAnswerComposer({ initialMode = "text", isBusy, onAnswer }: ConversationAnswerComposerProps) {
-    const t = useConsoleStrings("conversation");
+    const strings = useConsoleStringLookup();
     const input = useAnswerInput(initialMode, onAnswer);
 
     return (
         <Stack gap="inline">
-            {input.problem === null ? null : <Callout tone="attention">{t(PROBLEM_KEY[input.problem])}</Callout>}
+            {input.problem === null ? null : <Callout tone="attention">{strings(PROBLEM_KEY[input.problem])}</Callout>}
             {input.mode === "voice" ? (
                 <Composer
                     mode="voice"
                     levels={input.recording.levels}
-                    waveformLabel={t("recordingLevel")}
+                    waveformLabel={strings("conversation.recordingLevel")}
                     elapsed={formatRecordingTime(input.recording.elapsedSeconds)}
                     onCancel={input.cancelRecording}
-                    cancelLabel={t("cancelRecording")}
+                    cancelLabel={strings("conversation.cancelRecording")}
                     onSubmit={input.sendRecording}
-                    submitLabel={t("sendRecording")}
+                    submitLabel={strings("conversation.sendRecording")}
                     busy={isBusy}
                 />
             ) : (
                 <Composer
-                    label={t("answerField")}
-                    placeholder={t("answerField")}
+                    label={strings("conversation.answerField")}
+                    placeholder={strings("conversation.answerField")}
                     value={input.draft}
                     onChange={input.setDraft}
                     maxLength={MAX_ANSWER_LENGTH}
                     fieldRef={input.fieldRef}
                     onVoice={input.startRecording}
-                    voiceLabel={t("answerByVoice")}
+                    voiceLabel={strings("conversation.answerByVoice")}
                     onSubmit={input.sendDraft}
-                    submitLabel={t("sendAnswer")}
+                    submitLabel={strings("conversation.sendAnswer")}
                     busy={isBusy}
                 />
             )}

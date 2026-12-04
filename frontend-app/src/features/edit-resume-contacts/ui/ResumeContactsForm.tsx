@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useApi } from "frontend-shared/api";
@@ -8,7 +8,7 @@ import { Panel } from "frontend-shared/ui/panel";
 import { Stack } from "frontend-shared/ui/stack";
 import { RESUME_CONTACT_FIELDS, ResumeContactsApi, type ResumeContacts } from "@/entities/resume-contact";
 import { useServerRequest } from "@/shared/api/client";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useStrings } from "@/shared/i18n";
 import { RequestFailureNotice } from "@/shared/ui";
 import { selectContactFieldErrorKey } from "../model/selectContactFieldErrorKey";
 import { ResumeContactInput } from "./ResumeContactInput";
@@ -20,11 +20,11 @@ export interface ResumeContactsFormProps {
 
 /** The person's contact details, saved together by one button. */
 export function ResumeContactsForm({ savedContacts, onSaved }: ResumeContactsFormProps) {
-    const t = useConsoleStrings("resumeContacts");
-    const common = useConsoleStrings("common");
     const api = useApi();
     const [contacts, setContacts] = useState(savedContacts);
     const saving = useServerRequest();
+    const saveFailed = useStrings("common.saveFailed");
+    const saveLabel = useStrings("resumeContacts.save");
     const hasFieldError = RESUME_CONTACT_FIELDS.some((field) => selectContactFieldErrorKey(saving.failure, field) !== null);
 
     const saveContacts = () =>
@@ -47,8 +47,8 @@ export function ResumeContactsForm({ savedContacts, onSaved }: ResumeContactsFor
                         />
                     ))}
                 </Stack>
-                {hasFieldError ? null : <RequestFailureNotice request={saving} message={common("saveFailed")} />}
-                <Button type="submit" tone="primary" size="lg" block loading={saving.isPending}>{t("save")}</Button>
+                {hasFieldError ? null : <RequestFailureNotice request={saving} message={saveFailed} />}
+                <Button type="submit" tone="primary" size="lg" block loading={saving.isPending}>{saveLabel}</Button>
             </Form>
         </Panel>
     );
