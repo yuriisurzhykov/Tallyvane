@@ -161,8 +161,8 @@ modules:
   # The next step on the home screen and the reminders about it. Only the domain exists yet: the rules that pick
   # the step and decide when a reminder is due. Later layers read the other modules.
   nextstep:
-    layers: [domain]
-    reads: []
+    layers: [domain, application]
+    reads: [identity, experience, jobapplications, vacancymatching]
     publishes: []
 
 # Modules that are designed but not yet created. Listed here so the intended
