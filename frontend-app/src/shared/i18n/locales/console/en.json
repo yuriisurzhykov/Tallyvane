@@ -242,6 +242,35 @@
         "corrected": "Corrected.",
         "nothingToCorrect": "We can't tell from these words what to correct. Say it another way."
     },
+    "jobApplications": {
+        "title": "Vacancies and applications",
+        "searchByCompany": "Search by company",
+        "clearSearch": "Clear the search",
+        "needsAction": "Needs your action",
+        "awaitingReply": "Waiting for a reply",
+        "closed": "Closed",
+        "showMore": "Show more",
+        "showClosed": "Show closed",
+        "hideClosed": "Hide closed",
+        "nothingFound": "Nothing found",
+        "unnamedCompany": "Company not named",
+        "changeStatus": "{company}: {status}. Change the status"
+    },
+    "newVacancy": {
+        "title": "New vacancy",
+        "linkOrText": "Link or text of the vacancy",
+        "next": "Next",
+        "notReadable": "We couldn't read this vacancy. Paste its text."
+    },
+    "applicationStatus": {
+        "chooserLabel": "Application status",
+        "notSent": "Not sent",
+        "sent": "Sent",
+        "interview": "Interview",
+        "offer": "Offer",
+        "rejected": "Rejected",
+        "silent": "No reply"
+    },
     "dates": {
         "today": "today",
         "yesterday": "yesterday",

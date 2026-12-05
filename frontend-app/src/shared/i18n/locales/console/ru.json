@@ -242,6 +242,35 @@
         "corrected": "Поправил.",
         "nothingToCorrect": "Из этих слов не видно, что поправить. Скажите иначе."
     },
+    "jobApplications": {
+        "title": "Вакансии и отклики",
+        "searchByCompany": "Поиск по компании",
+        "clearSearch": "Очистить поиск",
+        "needsAction": "Требуют действия",
+        "awaitingReply": "Ждём ответа",
+        "closed": "Закрытые",
+        "showMore": "Показать ещё",
+        "showClosed": "Показать закрытые",
+        "hideClosed": "Скрыть закрытые",
+        "nothingFound": "Ничего не найдено",
+        "unnamedCompany": "Компания не указана",
+        "changeStatus": "{company}: {status}. Изменить статус"
+    },
+    "newVacancy": {
+        "title": "Новая вакансия",
+        "linkOrText": "Ссылка или текст вакансии",
+        "next": "Дальше",
+        "notReadable": "Не удалось прочитать вакансию. Вставьте её текст."
+    },
+    "applicationStatus": {
+        "chooserLabel": "Статус отклика",
+        "notSent": "Не отправлено",
+        "sent": "Отправлено",
+        "interview": "Интервью",
+        "offer": "Оффер",
+        "rejected": "Отказ",
+        "silent": "Молчат"
+    },
     "dates": {
         "today": "сегодня",
         "yesterday": "вчера",
