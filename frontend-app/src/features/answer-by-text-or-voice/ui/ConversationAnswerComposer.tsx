@@ -5,6 +5,7 @@ import { Composer } from "frontend-shared/ui/composer";
 import { Stack } from "frontend-shared/ui/stack";
 import { useConsoleStringLookup } from "@/shared/i18n";
 import type { ConsoleStringKey } from "@/shared/i18n/consoleI18n";
+import { useSentMessages } from "@/shared/lib";
 import { formatRecordingTime } from "../model/formatRecordingTime";
 import { useAnswerInput, type AnswerInputMode, type AnswerInputProblem, type ConversationAnswer } from "../model/useAnswerInput";
 
@@ -28,6 +29,7 @@ const PROBLEM_KEY = {
 export function ConversationAnswerComposer({ initialMode = "text", isBusy, onAnswer }: ConversationAnswerComposerProps) {
     const strings = useConsoleStringLookup();
     const input = useAnswerInput(initialMode, onAnswer);
+    const sentMessages = useSentMessages();
 
     return (
         <Stack gap="inline">
@@ -52,6 +54,7 @@ export function ConversationAnswerComposer({ initialMode = "text", isBusy, onAns
                     onChange={input.setDraft}
                     maxLength={MAX_ANSWER_LENGTH}
                     fieldRef={input.fieldRef}
+                    sentMessages={sentMessages}
                     onVoice={input.startRecording}
                     voiceLabel={strings("conversation.answerByVoice")}
                     onSubmit={input.sendDraft}

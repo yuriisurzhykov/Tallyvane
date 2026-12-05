@@ -6,6 +6,7 @@ import { IconButton } from "../../atoms/icon-button";
 import { Numeric } from "../../atoms/numeric";
 import { Waveform } from "../../atoms/waveform";
 import { FileDrop } from "../../molecules/file-drop";
+import { useSentMessageRecall } from "./use-sent-message-recall";
 
 interface ComposerFrameProps {
     readonly onSubmit: () => void;
@@ -39,6 +40,8 @@ export type ComposerTextProps = ComposerFrameProps &
         readonly maxLength?: number;
         /** The text area itself, for a screen that moves the cursor here when the person chooses to answer. */
         readonly fieldRef?: Ref<HTMLTextAreaElement>;
+        /** Messages sent earlier, oldest first. ArrowUp in an empty field brings them back. */
+        readonly sentMessages?: readonly string[];
     };
 
 export type ComposerVoiceProps = ComposerFrameProps & {
@@ -72,6 +75,8 @@ export type ComposerProps = ComposerTextProps | ComposerVoiceProps | ComposerFil
 
 type Submit = (event: SyntheticEvent) => void;
 
+const NOTHING_SENT: readonly string[] = [];
+
 function hasSomethingToSend(props: ComposerProps): boolean {
     if (props.mode === "voice") return true;
     if (props.mode === "file") return props.file !== null;
@@ -79,11 +84,12 @@ function hasSomethingToSend(props: ComposerProps): boolean {
 }
 
 /**
- * Tier 1 — the one frame pinned to the bottom of a screen: say what is new, then send. A pill, because it is
- * the single thing on the screen that is always there, and nothing else is pill-shaped.
+ * Tier 1 — the one frame pinned to the bottom of a screen: say what is new, then send. A pill while it is one
+ * line high, because it is the single thing on the screen that is always there; a taller field keeps the same
+ * corner radius and straightens its sides.
  *
- * `mode` picks what fills the frame: a text field, a voice recording or a file. In text, Enter sends and
- * Shift+Enter starts a new line. Nothing is sent while there is nothing to send or a send is under way. All state
+ * `mode` picks what fills the frame: a text field, a voice recording or a file. In text, Enter sends,
+ * Shift+Enter starts a new line and ArrowUp recalls what was sent. Nothing is sent while there is nothing to send or a send is under way. All state
  * is the caller's; this component records nothing and keeps no timer.
  */
 export function Composer(props: ComposerProps) {
@@ -100,9 +106,10 @@ export function Composer(props: ComposerProps) {
         <form
             onSubmit={ submit }
             className={ [
-                "flex gap-inline rounded-pill border border-border-default bg-surface-elevated py-inline pr-inline shadow-elevation1",
+                // Half of the one-line height, not `rounded-pill`: a pill's radius grows with the text into a bubble.
+                "flex gap-inline rounded-[calc(var(--control-height-lg)/2)] border border-border-default bg-surface-elevated py-inline pr-inline shadow-elevation1",
                 isText ? "items-end" : "items-center",
-                // A bare field needs room from the pill's curve; a leading button sits as close as the send button.
+                // A bare field needs room from the rounded end; a leading button sits as close as the send button.
                 isText && !props.onAttach ? "pl-group-gap" : "pl-inline",
                 className,
             ]
@@ -124,11 +131,13 @@ export function Composer(props: ComposerProps) {
 }
 
 function TextContent(props: ComposerTextProps & { readonly onEnter: Submit }) {
-    const { label, placeholder, value, onChange, maxLength, fieldRef, onEnter } = props;
+    const { label, placeholder, value, onChange, maxLength, fieldRef, onEnter, sentMessages = NOTHING_SENT } = props;
     const id = useId();
+    const recall = useSentMessageRecall(sentMessages, value, onChange);
 
     const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) onEnter(event);
+        else recall(event);
     };
 
     return (

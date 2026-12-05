@@ -41,3 +41,18 @@ of its own.
 2026-12-03. Corners follow the pill (owner). Send, attach, voice and cancel are circles (`shape="round"`), and the
 file mode uses `FileDrop` with `shape="pill"`. Its dashed 16px box had read as a second frame set against the pill,
 and its 56px height made the file mode taller than the others.
+
+## 2026-12-04: a fixed radius instead of the pill's
+
+The frame had `rounded-pill` (9999px), which rounds by half of whatever the height is, so a long message turned
+the field into a bubble with the text running into its curve (owner). The radius is now half of the one-line
+height, `calc(var(--control-height-lg) / 2)`: one line looks as before and stays concentric with the round send
+button, and a taller field only has rounded corners. `radius-surface` (24px) was not used, because it would have
+left a flat stretch on the ends of the one-line field. "Pill" above means that one-line shape.
+
+## 2026-12-04: ArrowUp brings back sent messages
+
+Text mode takes an optional `sentMessages`, oldest first (owner). `useSentMessageRecall` holds only where in that
+list the field is; which messages are kept, and how many, is the caller's. A recalled message counts as recalled
+only while it is unedited, and the arrows walk the list only while the cursor stays at its end, so a long message
+can still be edited line by line after one move of the cursor. Typed words are never replaced.

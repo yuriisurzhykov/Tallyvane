@@ -8,6 +8,7 @@ import { Stack } from "frontend-shared/ui/stack";
 import { Text } from "frontend-shared/ui/text";
 import type { Story } from "@/entities/story";
 import { useAuthStrings } from "@/shared/i18n/auth";
+import { useSentMessages } from "@/shared/lib";
 import { useHomeBoard } from "../model/useHomeBoard";
 import { RouteCard } from "./RouteCard";
 import { StepCard } from "./StepCard";
@@ -27,6 +28,7 @@ export function HomeBoard({ frame }: HomeBoardProps) {
     const t = useAuthStrings("home");
     const board = useHomeBoard();
     const field = useRef<HTMLTextAreaElement>(null);
+    const sentMessages = useSentMessages();
     const { home, kept } = board;
 
     const dock = (
@@ -37,6 +39,7 @@ export function HomeBoard({ frame }: HomeBoardProps) {
             maxLength={20000}
             busy={board.busy}
             fieldRef={field}
+            sentMessages={sentMessages}
             submitLabel={t("send")}
             onChange={board.setWords}
             onSubmit={() => void board.send()}
