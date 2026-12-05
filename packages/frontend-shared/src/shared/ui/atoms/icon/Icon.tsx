@@ -1,5 +1,5 @@
 import {
-    ArrowDown, ArrowUp, Briefcase, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Download, Eye, EyeOff,
+    ArrowDown, ArrowRight, ArrowUp, Briefcase, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Download, Eye, EyeOff,
     FileText, FolderOpen, Globe, History, Laptop, LayoutTemplate, LogOut, Mail, Mic, Minus, Monitor, Moon, Palette,
     Paperclip, Pencil, Play, Plus, Search, Shield, SlidersHorizontal, Smartphone, Sun, Upload, User, X, type LucideIcon,
 } from "lucide-react";
@@ -8,6 +8,7 @@ import { CONTROL_ICON_CLASS } from "../../../lib/control-icon-class";
 
 const GLYPH = {
     arrowDown: ArrowDown,
+    arrowRight: ArrowRight,
     arrowUp: ArrowUp,
     attach: Paperclip,
     back: ChevronLeft,
