@@ -224,6 +224,24 @@
         "learned": "Чему новому научились?",
         "correction": "Что в опыте пора поправить?"
     },
+    "workplaceWords": {
+        "backToExperience": "Мой опыт",
+        "saidWhenAndHow": "{day}, {channel}",
+        "voice": "голосом",
+        "typed": "текстом",
+        "documentImport": "из DOCX",
+        "requirementAnswer": "ответ на вопрос по вакансии",
+        "factCorrection": "правка",
+        "resumeLineEdit": "правка резюме"
+    },
+    "experienceConversations": {
+        "tellingTitle": "Рассказ об опыте",
+        "wordsKept": "Записал. Можно добавить ещё или закрыть.",
+        "correctionTitle": "Правка опыта",
+        "whatToCorrect": "Что поправить в «{words}»?",
+        "corrected": "Поправил.",
+        "nothingToCorrect": "Из этих слов не видно, что поправить. Скажите иначе."
+    },
     "dates": {
         "today": "сегодня",
         "yesterday": "вчера",

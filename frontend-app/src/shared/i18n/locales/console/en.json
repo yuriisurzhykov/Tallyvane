@@ -224,6 +224,24 @@
         "learned": "What new things did you learn?",
         "correction": "What in your experience needs correcting?"
     },
+    "workplaceWords": {
+        "backToExperience": "My experience",
+        "saidWhenAndHow": "{day}, {channel}",
+        "voice": "by voice",
+        "typed": "typed",
+        "documentImport": "from DOCX",
+        "requirementAnswer": "answer to a vacancy question",
+        "factCorrection": "correction",
+        "resumeLineEdit": "résumé edit"
+    },
+    "experienceConversations": {
+        "tellingTitle": "About your experience",
+        "wordsKept": "Got it. You can add more or close.",
+        "correctionTitle": "Correct your experience",
+        "whatToCorrect": "What should we correct in “{words}”?",
+        "corrected": "Corrected.",
+        "nothingToCorrect": "We can't tell from these words what to correct. Say it another way."
+    },
     "dates": {
         "today": "today",
         "yesterday": "yesterday",
