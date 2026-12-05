@@ -28,7 +28,7 @@
         "microphoneRefused": "We can't use the microphone. Allow it in your browser, or type your answer.",
         "nothingHeard": "We didn't catch any words. Record again, or type your answer.",
         "wordsKeptForLater": "Your words are saved, but we couldn't work through them just now.",
-        "dailyLimitReached": "Your words are saved. We'll work through them when the daily limit resets.",
+        "dailyLimitReached": "Your words are saved, but they weren't sorted into facts.",
         "sendFailed": "We couldn't send that. Try again."
     },
     "jobPreferences": {
