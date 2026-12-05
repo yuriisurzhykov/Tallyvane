@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useApi } from "frontend-shared/api";
 import { useConversationTranscript, type ConversationMessage } from "@/entities/conversation";
-import { ExperienceWordsApi, type ExperienceFollowUpQuestion } from "@/entities/work-experience";
+import { ExperienceWordsApi, selectQuestionStillOwed, type ExperienceFollowUpQuestion } from "@/entities/work-experience";
 import { selectAnswerFailureKey, type ConversationAnswer } from "@/features/answer-by-text-or-voice";
 import { useServerRequest } from "@/shared/api/client";
 import { useConsoleStringLookup } from "@/shared/i18n";
-import { selectQuestionStillOwed } from "./selectQuestionStillOwed";
 
 export interface ExperienceTellingConversation {
     readonly messages: readonly ConversationMessage[];

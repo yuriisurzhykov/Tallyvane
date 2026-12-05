@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createApi } from "frontend-shared/api";
-import type { ExperienceFollowUpQuestion } from "@/entities/work-experience";
+import type { ExperienceFollowUpQuestion } from "./ExperienceFollowUpQuestion";
 import { selectQuestionStillOwed } from "./selectQuestionStillOwed";
 
 /** The failure `Api` throws when the server answers with this status. */

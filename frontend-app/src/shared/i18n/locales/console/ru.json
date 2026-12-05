@@ -321,6 +321,15 @@
         "compareAgain": "Сравнить заново",
         "compareAgainFailed": "Не получилось сравнить. Попробуйте ещё раз."
     },
+    "requirementQuestions": {
+        "title": "Вопросы по вакансии",
+        "progress": "Вопрос {number} из {total}",
+        "question": "В вакансии: «{phrase}». Делали что-то похожее?",
+        "neverHad": "Такого опыта не было",
+        "keptAndNext": "Записал. Следующее. {question}",
+        "keptAndAllAnswered": "Записал. На всё обязательное есть ответ.",
+        "kept": "Записал."
+    },
     "dates": {
         "today": "сегодня",
         "yesterday": "вчера",

@@ -321,6 +321,15 @@
         "compareAgain": "Compare again",
         "compareAgainFailed": "The comparison didn't work. Try again."
     },
+    "requirementQuestions": {
+        "title": "Questions about the vacancy",
+        "progress": "Question {number} of {total}",
+        "question": "The vacancy says: “{phrase}”. Have you done something like that?",
+        "neverHad": "I've never had that experience",
+        "keptAndNext": "Got it. Next one. {question}",
+        "keptAndAllAnswered": "Got it. Everything required has an answer.",
+        "kept": "Got it."
+    },
     "dates": {
         "today": "today",
         "yesterday": "yesterday",
