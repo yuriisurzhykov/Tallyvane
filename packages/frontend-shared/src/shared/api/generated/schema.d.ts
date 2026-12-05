@@ -1525,10 +1525,239 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resumes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build the résumé of a vacancy from your experience
+         * @description Builds the résumé of the vacancy from the facts the comparison selected. The model writes the lines; a fact the
+         *     model does not write gets a templated line. Rebuilding keeps the lines the person edited, and a refusal keeps
+         *     nothing.
+         *
+         *     `404` for a vacancy that is not the person's. `409` when the vacancy was never compared or the comparison is
+         *     outdated, when open questions remain, when the experience holds nothing to show, or when the résumé is frozen.
+         *     `503` when the model cannot write it, and `429` when today's allowance is spent.
+         */
+        post: operations["buildTailoredResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tailored-resume/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The résumé of a vacancy as it is kept
+         * @description Only reads. A frozen résumé is shown as it was sent. `404` when no résumé was built for the vacancy yet.
+         */
+        get: operations["showTailoredResume"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-line/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the text of one line of the résumé
+         * @description Keeps the text when every number and every known name in it is in the facts of the person. Otherwise
+         *     `saved` is false, `unconfirmed` names what must be confirmed first, and nothing is kept.
+         *
+         *     `400` for blank text, `422` for text longer than 250 characters, `404` for a line the person does not have, and
+         *     `409` when the résumé is frozen.
+         */
+        put: operations["editTailoredResumeLine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-line-rewrites/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rewrite one line of the résumé by an instruction
+         * @description The model rewrites the line by the instruction, and the result is kept under the same rule as an edit. `503`
+         *     when the model cannot answer and `429` when today's allowance is spent: the line is kept as it was.
+         */
+        post: operations["rewriteTailoredResumeLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-line-confirmations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep the words as new experience and save the line with them
+         * @description The words are kept as new experience and the line is saved with the facts they gave. Words that give no new fact
+         *     are refused with `409`. When the model fails the words are kept as not yet read, and the line does not change.
+         *
+         *     `400` for blank text, `422` for text longer than 250 characters, `404` for a line the person does not have, `409`
+         *     when the résumé is frozen, `503` when the model cannot answer and `429` when today's allowance is spent.
+         */
+        post: operations["confirmTailoredResumeLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-template/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the layout of the résumé
+         * @description Answers with the key of the template chosen. `422` for a template that is not known, `404` when no résumé was
+         *     built for the vacancy yet, and `409` when the résumé is frozen.
+         */
+        put: operations["chooseTailoredResumeTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-file/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the résumé of a vacancy as a file
+         * @description Makes the file on each request; nothing is kept. A sent résumé is downloaded as it was sent, with its copy. The
+         *     file is an attachment named after the person. It is sent with `Cache-Control: no-store` and
+         *     `X-Content-Type-Options: nosniff`. A PDF is read back before it is sent, so a file whose text cannot be found is
+         *     never handed out.
+         *
+         *     `404` when no résumé was built for the vacancy yet, or the vacancy is not the person's. `422` for a format that
+         *     is not known. `503` when the file cannot be made right now; try again later.
+         */
+        get: operations["downloadTailoredResumeFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TailoredResume: {
+            headline: string;
+            skills: string[];
+            sections: components["schemas"]["TailoredResumeSection"][];
+            templates: components["schemas"]["TailoredResumeTemplateChoice"][];
+            /** @description True once the application was sent. Nothing of the résumé can change after that. */
+            frozen: boolean;
+        };
+        TailoredResumeSection: {
+            /** Format: uuid */
+            id: string;
+            heading: string;
+            period: string;
+            lines: components["schemas"]["TailoredResumeLine"][];
+        };
+        TailoredResumeLine: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            /**
+             * @description How the line was written. A line that was edited by the person is never rewritten by the model.
+             * @enum {string}
+             */
+            style: "verbatim" | "rewritten_by_model" | "templated" | "edited_by_person";
+            sources: components["schemas"]["TailoredResumeSource"][];
+        };
+        TailoredResumeSource: {
+            /** @description The person's own words the line rests on. */
+            quote: string;
+            /** Format: date-time */
+            said_at: string;
+        };
+        TailoredResumeTemplateChoice: {
+            /** @enum {string} */
+            name: "accent" | "plain" | "compact";
+            /** @description True only for the plain template, which applicant tracking systems read reliably. */
+            suits_ats: boolean;
+            chosen: boolean;
+        };
+        TailoredResumeLineChange: {
+            saved: boolean;
+            /** @description Only when saved is true: the line as it is kept now. */
+            line?: components["schemas"]["TailoredResumeLine"];
+            /** @description The numbers and known names the text says that no fact gives. Empty when saved is true. */
+            unconfirmed: string[];
+        };
+        TailoredResumeChosenTemplate: {
+            /** @enum {string} */
+            template: "accent" | "plain" | "compact";
+        };
+        TailoredResumeBuildRequest: {
+            /**
+             * Format: uuid
+             * @description The vacancy whose résumé is built.
+             */
+            vacancy_id: string;
+        };
+        TailoredResumeLineTextRequest: {
+            text: string;
+        };
+        TailoredResumeLineInstructionRequest: {
+            instruction: string;
+        };
+        TailoredResumeTemplateRequest: {
+            /** @enum {string} */
+            template: "accent" | "plain" | "compact";
+        };
         ModelProviders: {
             providers: components["schemas"]["ModelProvider"][];
             costs: components["schemas"]["ModelCost"][];
@@ -4089,6 +4318,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpeechRecognitionConfiguration"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    buildTailoredResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailoredResumeBuildRequest"];
+            };
+        };
+        responses: {
+            /** @description The résumé as it is kept now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResume"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    showTailoredResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The résumé as it is kept. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResume"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    editTailoredResumeLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailoredResumeLineTextRequest"];
+            };
+        };
+        responses: {
+            /** @description The answer about the change, kept or not. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeLineChange"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    rewriteTailoredResumeLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailoredResumeLineInstructionRequest"];
+            };
+        };
+        responses: {
+            /** @description The answer about the rewrite, kept or not. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeLineChange"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    confirmTailoredResumeLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailoredResumeLineTextRequest"];
+            };
+        };
+        responses: {
+            /** @description The line as it is kept now. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeLineChange"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    chooseTailoredResumeTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailoredResumeTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description The template now chosen. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeChosenTemplate"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    downloadTailoredResumeFile: {
+        parameters: {
+            query: {
+                format: "pdf" | "word";
+            };
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The résumé as a file to save. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    /** @description An attachment named after the person, with the extension of the format. */
+                    "Content-Disposition"?: string;
+                    "X-Content-Type-Options"?: "nosniff";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
                 };
             };
             default: components["responses"]["Problem"];

@@ -23,4 +23,9 @@ public class Configuration(
     public val model: ModelConfiguration = ModelConfiguration(TOKENS_A_DAY),
     public val speechRecognition: SpeechRecognitionSettingsConfiguration =
         SpeechRecognitionSettingsConfiguration(kind = null, languages = null),
+    public val resume: ResumeConfiguration =
+        ResumeConfiguration(
+            linesPerWorkplace = ResumeConfiguration.DEFAULT_LINES_PER_WORKPLACE,
+            typstProgram = null,
+        ),
 )

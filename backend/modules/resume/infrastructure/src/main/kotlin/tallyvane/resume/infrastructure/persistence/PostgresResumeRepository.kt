@@ -23,15 +23,20 @@ import kotlin.uuid.Uuid
  * read in one query each, not one query per row.
  */
 internal class PostgresResumeRepository : ResumeRepository {
+    // The row is locked until the transaction of the caller ends: a save of the same resume waits for it, so a change
+    // made meanwhile (a freeze, for one) is never overwritten by a save that read the resume before it.
     override fun find(account: Uuid, vacancyId: Uuid): Resume? = ResumeTable.selectAll()
         .where { (ResumeTable.accountId eq account) and (ResumeTable.vacancyId eq vacancyId) }
+        .forUpdate()
         .singleOrNull()
         ?.let { restored(it) }
 
+    // Only the resume of [account] is locked: a line of another account's resume is found, but its row is not held.
     override fun findByLine(account: Uuid, lineId: Uuid): Resume? = resumeIdOf(lineId)
         ?.let { resumeId ->
             ResumeTable.selectAll()
                 .where { (ResumeTable.id eq resumeId) and (ResumeTable.accountId eq account) }
+                .forUpdate()
                 .singleOrNull()
         }
         ?.let { restored(it) }

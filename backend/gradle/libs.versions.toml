@@ -50,6 +50,9 @@ libphonenumber = "9.0.45"
 # Apache POI: reads and writes DOCX. Only platform:worddocument names it.
 apachePoi = "6.0.0"
 
+# PDFBox: reads the text of a rendered PDF to check its lines. Only resume infrastructure names it.
+pdfbox = "3.0.8"
+
 # Logging
 slf4j = "2.0.18"
 logback = "1.6.3"
@@ -144,6 +147,9 @@ libphonenumber = { group = "com.googlecode.libphonenumber", name = "libphonenumb
 
 # Apache POI. See the `apachePoi` version comment above.
 apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "apachePoi" }
+
+# PDFBox. See the `pdfbox` version comment above.
+pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
 
 # slf4j.
 # -api:  the facade modules compile against.

@@ -3,12 +3,19 @@ package tallyvane.resume.application.subscriber
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
 import tallyvane.identity.contract.AccountDeleted
 import tallyvane.identity.contract.AccountId
+import tallyvane.resume.application.port.storage.FrozenResumeSnapshotRepositoryFake
 import tallyvane.resume.application.port.storage.ResumeRepositoryFake
 import tallyvane.resume.domain.resume.Resume
 import tallyvane.resume.domain.resume.ResumeContent
 import tallyvane.resume.domain.resume.ResumeKey
+import tallyvane.resume.domain.resume.ResumeTemplate
+import tallyvane.resume.domain.snapshot.FrozenResumeSnapshot
+import tallyvane.resume.domain.snapshot.ResumeDocument
+import tallyvane.resume.domain.snapshot.ResumeHeaderContacts
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -26,15 +33,46 @@ class EraseResumesOnAccountDeletedSubscriberSpec : StringSpec() {
             resumes.save(resumeOf(ADA_RESUME, ADA))
             resumes.save(resumeOf(EVE_RESUME, EVE))
 
-            EraseResumesOnAccountDeletedSubscriber(resumes).on(AccountDeleted(AccountId(ADA), AT))
+            subscriber(resumes, FrozenResumeSnapshotRepositoryFake()).on(AccountDeleted(AccountId(ADA), AT))
 
             resumes.ofAccount(ADA).shouldBeEmpty()
             resumes.ofAccount(EVE).shouldHaveSize(1)
         }
+
+        "forgets the sent copies of the deleted account and keeps the copies of the others" {
+            val resumes = ResumeRepositoryFake()
+            val snapshots = FrozenResumeSnapshotRepositoryFake()
+            val eves = copyOf(EVE)
+            snapshots.save(copyOf(ADA))
+            snapshots.save(eves)
+
+            subscriber(resumes, snapshots).on(AccountDeleted(AccountId(ADA), AT))
+
+            snapshots.find(ADA, VACANCY).shouldBeNull()
+            snapshots.find(EVE, VACANCY) shouldBe eves
+        }
     }
+
+    private fun subscriber(
+        resumes: ResumeRepositoryFake,
+        snapshots: FrozenResumeSnapshotRepositoryFake,
+    ): EraseResumesOnAccountDeletedSubscriber = EraseResumesOnAccountDeletedSubscriber(resumes, snapshots)
 
     private fun resumeOf(id: Uuid, account: Uuid): Resume {
         val content = ResumeContent("Senior Developer", emptyList(), emptyList())
         return Resume.built(ResumeKey(id, account, VACANCY), content, AT)
     }
+
+    private fun copyOf(account: Uuid): FrozenResumeSnapshot = FrozenResumeSnapshot.made(
+        account,
+        VACANCY,
+        ResumeDocument(
+            ResumeHeaderContacts(null, null, null, null, null, null, null),
+            "Senior Developer",
+            emptyList(),
+            emptyList(),
+            ResumeTemplate.Plain,
+        ),
+        AT,
+    )
 }
