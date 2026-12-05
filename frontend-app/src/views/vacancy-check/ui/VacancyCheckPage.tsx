@@ -1,5 +1,5 @@
 import { ConsoleFrame } from "@/widgets/console-frame";
-import { NewVacancyCheck } from "@/widgets/vacancy-check";
+import { NewVacancyCheck } from "@/widgets/vacancy-flow/vacancy-check";
 import { consolePaths } from "@/shared/config";
 
 export interface VacancyCheckPageProps {

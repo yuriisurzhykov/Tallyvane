@@ -1,5 +1,5 @@
 import { ConsoleFrame } from "@/widgets/console-frame";
-import { RequirementQuestionsOfVacancy } from "@/widgets/requirement-questions";
+import { RequirementQuestionsOfVacancy } from "@/widgets/vacancy-flow/requirement-questions";
 import { consolePaths } from "@/shared/config";
 
 export interface RequirementQuestionsPageProps {

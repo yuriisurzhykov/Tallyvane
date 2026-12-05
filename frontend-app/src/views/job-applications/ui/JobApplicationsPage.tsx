@@ -3,7 +3,7 @@ import { NewVacancyPanel } from "@/features/save-new-vacancy";
 import { consolePaths } from "@/shared/config";
 import { getServerConsoleI18n } from "@/shared/i18n/server";
 import { ConsoleFrame } from "@/widgets/console-frame";
-import { JobApplicationGroups } from "@/widgets/job-application-groups";
+import { JobApplicationGroups } from "@/widgets/vacancy-flow/job-application-groups";
 
 /** Every vacancy the person has brought and where each application stands. */
 export async function JobApplicationsPage() {

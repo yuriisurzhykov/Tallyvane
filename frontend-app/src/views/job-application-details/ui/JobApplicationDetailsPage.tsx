@@ -1,7 +1,7 @@
 import { consolePaths } from "@/shared/config";
 import { getServerConsoleI18n } from "@/shared/i18n/server";
 import { ConsoleFrame } from "@/widgets/console-frame";
-import { JobApplicationPanels } from "@/widgets/job-application-details";
+import { JobApplicationPanels } from "@/widgets/vacancy-flow/job-application-details";
 
 export interface JobApplicationDetailsPageProps {
     readonly params: Promise<{ readonly applicationId: string }>;

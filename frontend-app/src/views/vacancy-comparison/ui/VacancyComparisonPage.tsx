@@ -1,5 +1,5 @@
 import { ConsoleFrame } from "@/widgets/console-frame";
-import { VacancyComparisonBoard } from "@/widgets/vacancy-comparison-board";
+import { VacancyComparisonBoard } from "@/widgets/vacancy-flow/vacancy-comparison-board";
 import { consolePaths } from "@/shared/config";
 import { getServerConsoleI18n } from "@/shared/i18n/server";
 
