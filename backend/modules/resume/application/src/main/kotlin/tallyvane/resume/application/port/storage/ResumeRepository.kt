@@ -6,8 +6,10 @@ import kotlin.uuid.Uuid
 /**
  * Where the resumes of people are kept: one per account and vacancy, with its sections and lines in their order.
  *
- * Methods run inside the transaction of whoever calls them and open none of their own. Every answer concerns the
- * account asked about; no method reaches another account's resume.
+ * Methods run inside the transaction of whoever calls them and open none of their own. A resume that [find] or
+ * [findByLine] returns is held until that transaction ends, so no other transaction changes it in between: a read
+ * and a write of the same resume in one transaction never lose a change another transaction made meanwhile. Every
+ * answer concerns the account asked about; no method reaches another account's resume.
  */
 public interface ResumeRepository {
     /**
