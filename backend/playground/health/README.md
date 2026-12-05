@@ -104,8 +104,9 @@ docker run --rm -d --name tallyvane-health -p 5441:5432 \
 ./gradlew :playground:health:run
 ```
 
-The console phase runs first and prints the same three reports as before; then the menu lists the
-requests worth making. Verbatim from the run, headers trimmed to what carries information:
+The console phase prints three reports, then the menu lists the requests to try. Set
+`HEALTH_SPIKE_TOKEN` in your shell to the local fixture token shown by the menu. The transcript
+below omits headers unrelated to the example.
 
 ```
 $ curl.exe -i localhost:9031/api/v1/health
@@ -116,7 +117,7 @@ Content-Type: application/json
 
 {"status":"down"}
 
-$ curl.exe localhost:9031/api/v1/health -H "x-service-token: spike-service-token"
+$ curl.exe localhost:9031/api/v1/health -H "x-service-token: $HEALTH_SPIKE_TOKEN"
 {"status":"down","ready":false,"checks":[
   {"name":"database","status":"up","took_ms":5},
   {"name":"schema","status":"up","took_ms":100},
