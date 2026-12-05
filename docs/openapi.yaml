@@ -2152,6 +2152,273 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /resumes:
+    post:
+      tags: [resume]
+      operationId: buildTailoredResume
+      summary: Build the résumé of a vacancy from your experience
+      description: |
+        Builds the résumé of the vacancy from the facts the comparison selected. The model writes the lines; a fact the
+        model does not write gets a templated line. Rebuilding keeps the lines the person edited, and a refusal keeps
+        nothing.
+
+        `404` for a vacancy that is not the person's. `409` when the vacancy was never compared or the comparison is
+        outdated, when open questions remain, when the experience holds nothing to show, or when the résumé is frozen.
+        `503` when the model cannot write it, and `429` when today's allowance is spent.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TailoredResumeBuildRequest"
+      responses:
+        "200":
+          description: The résumé as it is kept now.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailoredResume"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /tailored-resume/{vacancy}:
+    get:
+      tags: [resume]
+      operationId: showTailoredResume
+      summary: The résumé of a vacancy as it is kept
+      description: |
+        Only reads. A frozen résumé is shown as it was sent. `404` when no résumé was built for the vacancy yet.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The résumé as it is kept.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailoredResume"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /resume-line/{id}:
+    put:
+      tags: [resume]
+      operationId: editTailoredResumeLine
+      summary: Replace the text of one line of the résumé
+      description: |
+        Keeps the text when every number and every known name in it is in the facts of the person. Otherwise
+        `saved` is false, `unconfirmed` names what must be confirmed first, and nothing is kept.
+
+        `400` for blank text, `422` for text longer than 250 characters, `404` for a line the person does not have, and
+        `409` when the résumé is frozen.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TailoredResumeLineTextRequest"
+      responses:
+        "200":
+          description: The answer about the change, kept or not.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailoredResumeLineChange"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /resume-line-rewrites/{id}:
+    post:
+      tags: [resume]
+      operationId: rewriteTailoredResumeLine
+      summary: Rewrite one line of the résumé by an instruction
+      description: |
+        The model rewrites the line by the instruction, and the result is kept under the same rule as an edit. `503`
+        when the model cannot answer and `429` when today's allowance is spent: the line is kept as it was.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TailoredResumeLineInstructionRequest"
+      responses:
+        "200":
+          description: The answer about the rewrite, kept or not.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailoredResumeLineChange"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /resume-line-confirmations/{id}:
+    post:
+      tags: [resume]
+      operationId: confirmTailoredResumeLine
+      summary: Keep the words as new experience and save the line with them
+      description: |
+        The words are kept as new experience and the line is saved with the facts they gave. Words that give no new fact
+        are refused with `409`. When the model fails the words are kept as not yet read, and the line does not change.
+
+        `400` for blank text, `422` for text longer than 250 characters, `404` for a line the person does not have, `409`
+        when the résumé is frozen, `503` when the model cannot answer and `429` when today's allowance is spent.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TailoredResumeLineTextRequest"
+      responses:
+        "200":
+          description: The line as it is kept now.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailoredResumeLineChange"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /resume-template/{vacancy}:
+    put:
+      tags: [resume]
+      operationId: chooseTailoredResumeTemplate
+      summary: Choose the layout of the résumé
+      description: |
+        Answers with the key of the template chosen. `422` for a template that is not known, `404` when no résumé was
+        built for the vacancy yet, and `409` when the résumé is frozen.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TailoredResumeTemplateRequest"
+      responses:
+        "200":
+          description: The template now chosen.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailoredResumeChosenTemplate"
+        default:
+          $ref: "#/components/responses/Problem"
+
+  /resume-file/{vacancy}:
+    get:
+      tags: [resume]
+      operationId: downloadTailoredResumeFile
+      summary: Download the résumé of a vacancy as a file
+      description: |
+        Makes the file on each request; nothing is kept. A sent résumé is downloaded as it was sent, with its copy. The
+        file is an attachment named after the person. It is sent with `Cache-Control: no-store` and
+        `X-Content-Type-Options: nosniff`. A PDF is read back before it is sent, so a file whose text cannot be found is
+        never handed out.
+
+        `404` when no résumé was built for the vacancy yet, or the vacancy is not the person's. `422` for a format that
+        is not known. `503` when the file cannot be made right now; try again later.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [pdf, word]
+      responses:
+        "200":
+          description: The résumé as a file to save.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Content-Disposition:
+              description: An attachment named after the person, with the extension of the format.
+              schema:
+                type: string
+            X-Content-Type-Options:
+              schema:
+                type: string
+                enum: [nosniff]
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   securitySchemes:
     attemptCookie:
@@ -2241,6 +2508,102 @@ components:
             $ref: "#/components/schemas/Problem"
 
   schemas:
+    TailoredResume:
+      type: object
+      required: [headline, skills, sections, templates, frozen]
+      properties:
+        headline: {type: string}
+        skills:
+          type: array
+          items: {type: string}
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/TailoredResumeSection"
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/TailoredResumeTemplateChoice"
+        frozen:
+          type: boolean
+          description: "True once the application was sent. Nothing of the résumé can change after that."
+    TailoredResumeSection:
+      type: object
+      required: [id, heading, period, lines]
+      properties:
+        id: {type: string, format: uuid}
+        heading: {type: string}
+        period: {type: string}
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/TailoredResumeLine"
+    TailoredResumeLine:
+      type: object
+      required: [id, text, style, sources]
+      properties:
+        id: {type: string, format: uuid}
+        text: {type: string}
+        style:
+          type: string
+          enum: [verbatim, rewritten_by_model, templated, edited_by_person]
+          description: "How the line was written. A line that was edited by the person is never rewritten by the model."
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/TailoredResumeSource"
+    TailoredResumeSource:
+      type: object
+      required: [quote, said_at]
+      properties:
+        quote: {type: string, description: "The person's own words the line rests on."}
+        said_at: {type: string, format: date-time}
+    TailoredResumeTemplateChoice:
+      type: object
+      required: [name, suits_ats, chosen]
+      properties:
+        name: {type: string, enum: [accent, plain, compact]}
+        suits_ats:
+          type: boolean
+          description: "True only for the plain template, which applicant tracking systems read reliably."
+        chosen: {type: boolean}
+    TailoredResumeLineChange:
+      type: object
+      required: [saved, unconfirmed]
+      properties:
+        saved: {type: boolean}
+        line:
+          $ref: "#/components/schemas/TailoredResumeLine"
+          description: "Only when saved is true: the line as it is kept now."
+        unconfirmed:
+          type: array
+          items: {type: string}
+          description: "The numbers and known names the text says that no fact gives. Empty when saved is true."
+    TailoredResumeChosenTemplate:
+      type: object
+      required: [template]
+      properties:
+        template: {type: string, enum: [accent, plain, compact]}
+    TailoredResumeBuildRequest:
+      type: object
+      required: [vacancy_id]
+      properties:
+        vacancy_id: {type: string, format: uuid, description: "The vacancy whose résumé is built."}
+    TailoredResumeLineTextRequest:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, maxLength: 250}
+    TailoredResumeLineInstructionRequest:
+      type: object
+      required: [instruction]
+      properties:
+        instruction: {type: string, maxLength: 1000}
+    TailoredResumeTemplateRequest:
+      type: object
+      required: [template]
+      properties:
+        template: {type: string, enum: [accent, plain, compact]}
     ModelProviders:
       type: object
       required: [providers, costs]

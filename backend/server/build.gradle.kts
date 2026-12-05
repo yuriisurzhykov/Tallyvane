@@ -22,6 +22,8 @@ dependencies {
     implementation(projects.platform.http)
     implementation(projects.platform.health)
     implementation(projects.platform.notification)
+    // The root names the process runner it hands to the résumé wiring, which starts the Typst program.
+    implementation(projects.platform.exec)
     // Each capability the process serves, by the layers the root wires: the use cases, the adapters that
     // keep their state, and the routes.
     implementation(projects.modules.identity.contract)
@@ -78,6 +80,9 @@ dependencies {
     implementation(projects.modules.vacancymatching.application)
     implementation(projects.modules.vacancymatching.infrastructure)
     implementation(projects.modules.vacancymatching.web)
+    implementation(projects.modules.resume.application)
+    implementation(projects.modules.resume.infrastructure)
+    implementation(projects.modules.resume.web)
     implementation(projects.modules.speechrecognition.application)
     implementation(projects.modules.speechrecognition.infrastructure)
     implementation(projects.modules.speechrecognition.web)

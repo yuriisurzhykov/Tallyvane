@@ -65,6 +65,17 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
 
     private val vacancyMatching = VacancyMatchingWiring(platform, product.gateway, vacancies.query, experience)
 
+    private val resume = ResumeWiring(
+        platform,
+        product.gateway,
+        configuration.resume,
+        vacancies,
+        vacancyMatching,
+        experience,
+        resumeContacts,
+        jobApplications,
+    )
+
     private val surfaces = Surfaces(configuration.signIn.appOrigin, configuration.signIn.adminOrigin)
 
     private val authentication =
@@ -87,7 +98,7 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
     public val events: EventPublisher by lazy {
         EventBus(
             sessions.subscribers + jobPreferences.subscribers + resumeContacts.subscribers + vacancies.subscribers +
-                experience.subscribers + jobApplications.subscribers + vacancyMatching.subscribers,
+                experience.subscribers + jobApplications.subscribers + vacancyMatching.subscribers + resume.subscribers,
         )
     }
 
@@ -109,7 +120,8 @@ public class Wiring(private val platform: PlatformWiring, private val configurat
                 ),
             ) + authentication.routes + sessions.routes + journal.routes + identity.routes + product.routes +
                 models.routes + jobPreferences.routes + resumeContacts.routes + vacancies.routes +
-                speechRecognition.routes + experience.routes + jobApplications.routes + vacancyMatching.routes,
+                speechRecognition.routes + experience.routes + jobApplications.routes + vacancyMatching.routes +
+                resume.routes,
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(platform.ids),
             ledger = platform.persistence.ledger,

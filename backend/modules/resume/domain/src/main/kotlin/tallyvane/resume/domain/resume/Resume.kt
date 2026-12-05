@@ -1,6 +1,8 @@
 package tallyvane.resume.domain.resume
 
 import tallyvane.resume.domain.line.ResumeLine
+import tallyvane.resume.domain.snapshot.ResumeDocument
+import tallyvane.resume.domain.snapshot.ResumeHeaderContacts
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -55,6 +57,13 @@ public class Resume private constructor(
      */
     public fun templateChosen(chosen: ResumeTemplate): Resume? =
         if (isFrozen()) null else Resume(key, content, chosen, builtAt, frozenAt)
+
+    /**
+     * This resume as the document a file shows: the header [header], the headline, the skills, the sections and the
+     * template it is in now.
+     */
+    public fun documentWith(header: ResumeHeaderContacts): ResumeDocument =
+        ResumeDocument(header, content.headline, content.skills, content.sections, template)
 
     /**
      * This resume frozen at [at]: the application it was built for has been sent.

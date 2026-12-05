@@ -139,9 +139,9 @@ modules:
     reads: [identity, vacancies, experience]
     publishes: []
   # The resume for one vacancy, built from the facts and the contact details, edited by the person and frozen when the
-  # application is sent. The domain and the ports of the application layer exist yet; later layers extend it.
+  # application is sent. Its routes build, show and change the resume and give it as a PDF or Word file.
   resume:
-    layers: [domain, application, infrastructure]
+    layers: [domain, application, infrastructure, web]
     reads: [identity, vacancies, experience, vacancymatching, resumecontacts, jobapplications, catalog]
     publishes: []
   # The memo for an interview about one application: what to say about the person and the company, what is still open
