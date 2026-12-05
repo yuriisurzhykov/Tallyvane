@@ -4,6 +4,8 @@ import { Icon } from "frontend-shared/ui/icon";
 import { List } from "frontend-shared/ui/list";
 import { Section } from "frontend-shared/ui/section";
 import { Stack } from "frontend-shared/ui/stack";
+import { ChangeConsoleLanguage } from "@/features/change-console-language";
+import { ChangeConsoleTheme } from "@/features/change-console-theme";
 import { SignOutButton } from "@/features/sign-out";
 import { consolePaths } from "@/shared/config";
 import { useStrings } from "@/shared/i18n";
@@ -41,6 +43,12 @@ export function AccountOverview() {
                         icon={<Icon name="history" />}
                         currentValue={<SignInJournalVerdict />}
                     />
+                </List>
+            </Section>
+            <Section title={useStrings("account.app")}>
+                <List label={useStrings("account.app")}>
+                    <ChangeConsoleLanguage />
+                    <ChangeConsoleTheme />
                 </List>
             </Section>
             <Section title={useStrings("account.personalData")}>
