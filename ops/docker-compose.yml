@@ -51,6 +51,8 @@ x-server: &server-defaults
     # Speech recognition the client uses (both optional): the kind, and the languages as a comma-separated list.
     TALLYVANE_SPEECH_RECOGNITION_KIND: ${TALLYVANE_SPEECH_RECOGNITION_KIND:-}
     TALLYVANE_SPEECH_RECOGNITION_LANGUAGES: ${TALLYVANE_SPEECH_RECOGNITION_LANGUAGES:-}
+    # How many lines one workplace may hold in a résumé: a positive whole number, optional.
+    TALLYVANE_RESUME_LINES_PER_WORKPLACE: ${TALLYVANE_RESUME_LINES_PER_WORKPLACE:-8}
     # Signing in (ADR-080, 3a/3b). The API answers on the console's own origin (nginx routes
     # `/api/` there), so one address serves as both: it is what the browser's Origin header
     # must equal on every unsafe request, and the base of the redirect URI given to Google.

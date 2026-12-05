@@ -38,6 +38,15 @@ public class EnvironmentConfiguration(private val environment: Environment) {
                 signIn = signIn(faults),
                 model = model(faults),
                 speechRecognition = speechRecognition(),
+                // Optional, and a positive whole number. Absent means ResumeConfiguration.DEFAULT_LINES_PER_WORKPLACE.
+                resume = ResumeConfiguration(
+                    linesPerWorkplace = number(
+                        RESUME_LINES_PER_WORKPLACE,
+                        ResumeConfiguration.DEFAULT_LINES_PER_WORKPLACE,
+                        1..Int.MAX_VALUE,
+                        faults,
+                    ),
+                ),
             )
         check(faults.isEmpty()) {
             faults.joinToString(separator = "\n", prefix = "Refusing to start.\n") { "  - $it" }
@@ -158,6 +167,8 @@ public class EnvironmentConfiguration(private val environment: Environment) {
         public const val SPEECH_RECOGNITION_KIND: String = "TALLYVANE_SPEECH_RECOGNITION_KIND"
 
         public const val SPEECH_RECOGNITION_LANGUAGES: String = "TALLYVANE_SPEECH_RECOGNITION_LANGUAGES"
+
+        public const val RESUME_LINES_PER_WORKPLACE: String = "TALLYVANE_RESUME_LINES_PER_WORKPLACE"
 
         private const val DEFAULT_BUDGET = 200_000
         private const val MIN_BUDGET = 1_000
