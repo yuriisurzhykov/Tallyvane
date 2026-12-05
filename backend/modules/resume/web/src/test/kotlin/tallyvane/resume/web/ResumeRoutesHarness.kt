@@ -9,7 +9,6 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
-import tallyvane.catalog.contract.SkillCatalogFake
 import tallyvane.experience.contract.model.ExperienceFactView
 import tallyvane.experience.contract.model.WorkExperienceView
 import tallyvane.experience.contract.model.WorkplaceView
@@ -27,11 +26,16 @@ import tallyvane.platform.kernel.TransactionRunnerFake
 import tallyvane.resume.application.command.ResumeBuiltHistoryCommandFake
 import tallyvane.resume.application.command.WorkExperienceRecordingCommandFake
 import tallyvane.resume.application.flow.ResumeBuildFlow
+import tallyvane.resume.application.flow.ResumeFileRendering
 import tallyvane.resume.application.flow.ResumeSources
 import tallyvane.resume.application.flow.ResumeStorage
+import tallyvane.resume.application.model.file.ResumeFileFormat
 import tallyvane.resume.application.model.writing.ResumeWritingOutcome
 import tallyvane.resume.application.model.writing.WrittenResumeLineView
+import tallyvane.resume.application.port.document.ResumeFileReadabilityVerifierFake
+import tallyvane.resume.application.port.document.ResumeFileRendererFake
 import tallyvane.resume.application.port.model.ResumeLineWriterFake
+import tallyvane.resume.application.port.storage.FrozenResumeSnapshotRepositoryFake
 import tallyvane.resume.application.port.storage.ResumeRepositoryFake
 import tallyvane.resume.application.query.ResumeContactDetailsQueryFake
 import tallyvane.resume.application.query.VacancyComparisonQueryFake
@@ -39,6 +43,7 @@ import tallyvane.resume.application.query.VacancyQueryFake
 import tallyvane.resume.application.query.WorkExperienceQueryFake
 import tallyvane.resume.application.usecase.build.BuildResumeForVacancyUseCase
 import tallyvane.resume.application.usecase.confirm.ConfirmResumeLineAsNewExperienceUseCase
+import tallyvane.resume.application.usecase.download.DownloadResumeFileUseCase
 import tallyvane.resume.application.usecase.edit.EditResumeLineTextUseCase
 import tallyvane.resume.application.usecase.rewrite.RewriteResumeLineByInstructionUseCase
 import tallyvane.resume.application.usecase.show.ShowResumeForVacancyUseCase
@@ -65,6 +70,7 @@ class ResumeRoutesHarness(
     private val answer: ResumeWritingOutcome = WRITTEN,
     recorded: List<ExperienceFactView> = emptyList(),
     modelStatus: String = "heard",
+    files: ResumeFileOutcomes = ResumeFileOutcomes(),
 ) {
     val vacancies = VacancyQueryFake()
     val comparisons = VacancyComparisonQueryFake()
@@ -75,7 +81,7 @@ class ResumeRoutesHarness(
     private val clock = ClockFake(NOW)
     private val ids = IdGeneratorFake()
     private val writer = ResumeLineWriterFake(answer)
-    private val skills = SkillCatalogFake()
+    private val skills = ResumeSkillCatalogFake()
     private val sources = ResumeSources(vacancies, comparisons, experience, ResumeContactDetailsQueryFake())
     private val storage = ResumeStorage(resumes, ResumeBuiltHistoryCommandFake())
     private val recording = WorkExperienceRecordingCommandFake(experience, recorded, modelStatus)
@@ -103,6 +109,21 @@ class ResumeRoutesHarness(
         transactions,
     )
     private val choose = ChooseResumeTemplateUseCase.ChooseResumeTemplate(resumes, transactions)
+    private val snapshots = FrozenResumeSnapshotRepositoryFake()
+    private val rendering = ResumeFileRendering(
+        listOf(
+            ResumeFileRendererFake(ResumeFileFormat.Pdf, files.pdf),
+            ResumeFileRendererFake(ResumeFileFormat.Word, files.word),
+        ),
+        ResumeFileReadabilityVerifierFake(files.readable),
+    )
+    private val download = DownloadResumeFileUseCase.DownloadResumeFile(
+        resumes,
+        snapshots,
+        ResumeContactDetailsQueryFake(),
+        rendering,
+        transactions,
+    )
 
     init {
         vacancies.keep(ADA, vacancy())
@@ -135,6 +156,7 @@ class ResumeRoutesHarness(
                 routes.lineRewrite(rewrite),
                 routes.lineConfirmation(confirm),
                 routes.template(choose),
+                routes.resumeFile(download),
             ),
             failures = FailureTranslator.Chained(emptyList()),
             trace = TraceHeader(IdGeneratorFake()),

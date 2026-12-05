@@ -1661,6 +1661,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resume-file/{vacancy}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the résumé of a vacancy as a file
+         * @description Makes the file on each request; nothing is kept. A sent résumé is downloaded as it was sent, with its copy. The
+         *     file is an attachment named after the person. It is sent with `Cache-Control: no-store` and
+         *     `X-Content-Type-Options: nosniff`. A PDF is read back before it is sent, so a file whose text cannot be found is
+         *     never handed out.
+         *
+         *     `404` when no résumé was built for the vacancy yet, or the vacancy is not the person's. `422` for a format that
+         *     is not known. `503` when the file cannot be made right now; try again later.
+         */
+        get: operations["downloadTailoredResumeFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4454,6 +4480,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TailoredResumeChosenTemplate"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    downloadTailoredResumeFile: {
+        parameters: {
+            query: {
+                format: "pdf" | "word";
+            };
+            header?: never;
+            path: {
+                vacancy: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The résumé as a file to save. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    /** @description An attachment named after the person, with the extension of the format. */
+                    "Content-Disposition"?: string;
+                    "X-Content-Type-Options"?: "nosniff";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
                 };
             };
             default: components["responses"]["Problem"];

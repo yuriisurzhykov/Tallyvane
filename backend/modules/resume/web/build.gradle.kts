@@ -17,8 +17,6 @@ dependencies {
     testImplementation(libs.ktor.server.content.negotiation)
     testImplementation(libs.ktor.serialization.kotlinx.json)
     testImplementation(testFixtures(projects.modules.resume.application))
-    // The skill list the line check reads, as the application's own tests read it.
-    testImplementation(testFixtures(projects.modules.catalog.contract))
     testImplementation(testFixtures(projects.platform.http))
     testImplementation(testFixtures(projects.platform.kernel))
     testImplementation(testFixtures(projects.platform.idempotency))

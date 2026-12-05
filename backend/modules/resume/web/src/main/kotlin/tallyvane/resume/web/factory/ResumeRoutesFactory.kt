@@ -3,6 +3,7 @@ package tallyvane.resume.web.factory
 import tallyvane.platform.http.RouteModule
 import tallyvane.resume.application.usecase.build.BuildResumeForVacancyUseCase
 import tallyvane.resume.application.usecase.confirm.ConfirmResumeLineAsNewExperienceUseCase
+import tallyvane.resume.application.usecase.download.DownloadResumeFileUseCase
 import tallyvane.resume.application.usecase.edit.EditResumeLineTextUseCase
 import tallyvane.resume.application.usecase.rewrite.RewriteResumeLineByInstructionUseCase
 import tallyvane.resume.application.usecase.show.ShowResumeForVacancyUseCase
@@ -10,10 +11,12 @@ import tallyvane.resume.application.usecase.template.ChooseResumeTemplateUseCase
 import tallyvane.resume.web.problem.BuildResumeForVacancyProblems
 import tallyvane.resume.web.problem.ChooseResumeTemplateProblems
 import tallyvane.resume.web.problem.ConfirmResumeLineAsNewExperienceProblems
+import tallyvane.resume.web.problem.DownloadResumeFileProblems
 import tallyvane.resume.web.problem.EditResumeLineTextProblems
 import tallyvane.resume.web.problem.RewriteResumeLineByInstructionProblems
 import tallyvane.resume.web.problem.ShowResumeForVacancyProblems
 import tallyvane.resume.web.route.ResumeBuildingRoutes
+import tallyvane.resume.web.route.ResumeFileRoutes
 import tallyvane.resume.web.route.ResumeLineConfirmationRoutes
 import tallyvane.resume.web.route.ResumeLineEditingRoutes
 import tallyvane.resume.web.route.ResumeLineRewriteRoutes
@@ -59,6 +62,12 @@ public class ResumeRoutesFactory {
      */
     public fun template(choose: ChooseResumeTemplateUseCase): RouteModule =
         ResumeTemplateRoutes(choose, ChooseResumeTemplateProblems())
+
+    /**
+     * `GET /resume-file/{vacancy}`, over [download].
+     */
+    public fun resumeFile(download: DownloadResumeFileUseCase): RouteModule =
+        ResumeFileRoutes(download, DownloadResumeFileProblems())
 
     override fun toString(): String = "ResumeRoutesFactory"
 }

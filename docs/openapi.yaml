@@ -2365,6 +2365,60 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /resume-file/{vacancy}:
+    get:
+      tags: [resume]
+      operationId: downloadTailoredResumeFile
+      summary: Download the résumé of a vacancy as a file
+      description: |
+        Makes the file on each request; nothing is kept. A sent résumé is downloaded as it was sent, with its copy. The
+        file is an attachment named after the person. It is sent with `Cache-Control: no-store` and
+        `X-Content-Type-Options: nosniff`. A PDF is read back before it is sent, so a file whose text cannot be found is
+        never handed out.
+
+        `404` when no résumé was built for the vacancy yet, or the vacancy is not the person's. `422` for a format that
+        is not known. `503` when the file cannot be made right now; try again later.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: vacancy
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [pdf, word]
+      responses:
+        "200":
+          description: The résumé as a file to save.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+            Content-Disposition:
+              description: An attachment named after the person, with the extension of the format.
+              schema:
+                type: string
+            X-Content-Type-Options:
+              schema:
+                type: string
+                enum: [nosniff]
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: "#/components/responses/Problem"
+
 components:
   securitySchemes:
     attemptCookie:
