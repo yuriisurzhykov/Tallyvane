@@ -36,12 +36,12 @@
   },
   "//": "design-token-engine is a devDependency on purpose, same reasoning as frontend-web/package.json: the compiler is build-time only. frontend-shared and content-kit are regular dependencies: their code IS the runtime bundle here. @swc/helpers and @next/env are pinned as direct dependencies to work around a real, currently-open Next.js 16.3.1 bug \u2014 see the identical note in frontend-web/package.json for the full explanation and the exact failure each prevents.",
   "dependencies": {
-    "@next/env": "16.3.1",
+    "@next/env": "16.5.0",
     "@swc/helpers": "0.5.23",
     "auth-kit": "workspace:*",
     "content-kit": "workspace:*",
     "frontend-shared": "workspace:*",
-    "next": "^16.3.1",
+    "next": "^16.5.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   }

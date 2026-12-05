@@ -10,6 +10,7 @@ import { Icon } from "frontend-shared/ui/icon";
 import { IconButton } from "frontend-shared/ui/icon-button";
 import { Panel } from "frontend-shared/ui/panel";
 import { Spinner } from "frontend-shared/ui/spinner";
+import { TextArea } from "frontend-shared/ui/text-area";
 import { VacanciesApi } from "@/entities/vacancy";
 import { useServerRequest } from "@/shared/api/client";
 import { consolePaths } from "@/shared/config";
@@ -43,8 +44,9 @@ export function NewVacancyPanel() {
         >
             <Form className="relative" onFormSubmit={() => void saveVacancy()}>
                 <Field label={fieldLabel} hideLabel {...error}>
-                    <textarea
-                        className="w-full field-sizing-content resize-none rounded-control-large border border-border-default bg-transparent py-stack ps-group-gap pe-[calc(var(--control-height-md)+2*var(--spacing-inline))] text-body text-text-primary placeholder:text-text-muted focus-visible:focus-ring aria-invalid:border-status-danger"
+                    <TextArea
+                        compact
+                        className="pe-[calc(var(--control-height-md)+2*var(--spacing-inline))]"
                         rows={1}
                         value={linkOrText}
                         placeholder={fieldLabel}
