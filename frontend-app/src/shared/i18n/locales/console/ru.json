@@ -271,6 +271,31 @@
         "rejected": "Отказ",
         "silent": "Молчат"
     },
+    "jobApplicationDetails": {
+        "backToApplications": "Все отклики",
+        "status": "Статус",
+        "interviewAt": "Дата и время интервью",
+        "resume": "Резюме",
+        "openComparison": "Открыть сравнение",
+        "vacancy": "Вакансия",
+        "showWholeText": "Показать полностью",
+        "foldText": "Свернуть",
+        "history": "История",
+        "vacancyAdded": "Вакансия добавлена",
+        "resumeBuilt": "Резюме собрано",
+        "interviewScheduled": "Назначено интервью"
+    },
+    "vacancyCheck": {
+        "title": "Проверка вакансии",
+        "accepted": "Принял. Сравниваю с вашим опытом.",
+        "coveredRequirements": "{covered} из {total} обязательных требований есть в вашем опыте",
+        "openComparison": "Открыть сравнение",
+        "noRequirements": "Не нашёл в этом тексте требований к кандидату.",
+        "bringAnotherVacancy": "Вставить другую вакансию",
+        "noExperience": "Сравнить пока не с чем: расскажите об опыте.",
+        "tellAboutExperience": "Рассказать об опыте",
+        "comparisonFailed": "Не получилось сравнить. Попробуйте ещё раз."
+    },
     "dates": {
         "today": "сегодня",
         "yesterday": "вчера",

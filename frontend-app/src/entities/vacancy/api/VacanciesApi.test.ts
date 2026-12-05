@@ -36,4 +36,72 @@ describe("VacanciesApi", () => {
 
         expect(vacancyId).toBe("v-1");
     });
+
+    it("reads the vacancy with the identifier given and maps its fields", async () => {
+        const { api, requests } = scriptedApi({
+            id: "v-1",
+            company: "Acme",
+            position: "Senior engineer",
+            link: "https://jobs.example/123",
+            text: "We need a TypeScript engineer.",
+            added_at: "2026-12-01T08:00:00Z",
+            requirements: [],
+        });
+
+        const vacancy = await new VacanciesApi(api).read("v-1");
+
+        expect(requests[0]).toMatchObject({ method: "GET", url: "/api/v1/vacancy/v-1" });
+        expect(vacancy).toEqual({
+            id: "v-1",
+            company: "Acme",
+            position: "Senior engineer",
+            link: "https://jobs.example/123",
+            text: "We need a TypeScript engineer.",
+            hasRequirements: false,
+        });
+    });
+
+    it("gives null for a company, a position or a link the server did not send", async () => {
+        const { api } = scriptedApi({
+            id: "v-1",
+            text: "We need a TypeScript engineer.",
+            added_at: "2026-12-01T08:00:00Z",
+            requirements: [],
+        });
+
+        const vacancy = await new VacanciesApi(api).read("v-1");
+
+        expect(vacancy).toMatchObject({ company: null, position: null, link: null });
+    });
+
+    it("has requirements once the server has read some from the vacancy", async () => {
+        const { api } = scriptedApi({
+            id: "v-1",
+            text: "We need a TypeScript engineer.",
+            added_at: "2026-12-01T08:00:00Z",
+            requirements: [
+                {
+                    id: "r-1",
+                    phrase: "TypeScript",
+                    start: 11,
+                    end: 21,
+                    summary: "Writes TypeScript",
+                    priority: "required",
+                },
+            ],
+        });
+
+        const vacancy = await new VacanciesApi(api).read("v-1");
+
+        expect(vacancy.hasRequirements).toBe(true);
+    });
+
+    it("asks the server to find the requirements with a POST to the vacancy and no body", async () => {
+        const { api, requests } = scriptedApi({});
+
+        await new VacanciesApi(api).findRequirements("v-1");
+
+        expect(requests[0]).toMatchObject({ method: "POST", url: "/api/v1/vacancy-requirement-extractions/v-1" });
+        expect(requests[0]?.body).toBeUndefined();
+    });
 });

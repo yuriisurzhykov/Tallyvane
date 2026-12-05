@@ -271,6 +271,31 @@
         "rejected": "Rejected",
         "silent": "No reply"
     },
+    "jobApplicationDetails": {
+        "backToApplications": "All applications",
+        "status": "Status",
+        "interviewAt": "Interview date and time",
+        "resume": "Résumé",
+        "openComparison": "Open comparison",
+        "vacancy": "Vacancy",
+        "showWholeText": "Show the whole text",
+        "foldText": "Fold",
+        "history": "History",
+        "vacancyAdded": "Vacancy added",
+        "resumeBuilt": "Résumé built",
+        "interviewScheduled": "Interview scheduled"
+    },
+    "vacancyCheck": {
+        "title": "Vacancy check",
+        "accepted": "Got it. Comparing it with your experience.",
+        "coveredRequirements": "{covered} of {total} required requirements are in your experience",
+        "openComparison": "Open comparison",
+        "noRequirements": "I found no requirements for a candidate in this text.",
+        "bringAnotherVacancy": "Paste another vacancy",
+        "noExperience": "There's nothing to compare with yet: tell me about your experience.",
+        "tellAboutExperience": "Tell about experience",
+        "comparisonFailed": "The comparison didn't work. Try again."
+    },
     "dates": {
         "today": "today",
         "yesterday": "yesterday",
