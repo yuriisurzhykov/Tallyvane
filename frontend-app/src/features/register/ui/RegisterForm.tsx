@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ProblemError, useApi } from "frontend-shared/api";
@@ -11,7 +11,7 @@ import { Input } from "frontend-shared/ui/input";
 import { Link } from "frontend-shared/ui/link";
 import { Row } from "frontend-shared/ui/row";
 import { Text } from "frontend-shared/ui/text";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 import { Registrations } from "../api/Registrations";
 
 const PRIVACY_URL = "https://tallyvane.com/privacy";
@@ -30,7 +30,7 @@ interface Mistakes {
 }
 
 export function RegisterForm({ initialName, onRegistered }: RegisterFormProps) {
-    const t = useStrings("welcome");
+    const t = useAuthStrings("welcome");
     const api = useApi();
     const [name, setName] = useState(initialName);
     const [agreed, setAgreed] = useState(false);
@@ -73,7 +73,7 @@ export function RegisterForm({ initialName, onRegistered }: RegisterFormProps) {
     );
 }
 
-function explain(failure: unknown, t: ReturnType<typeof useStrings<"welcome">>): Mistakes {
+function explain(failure: unknown, t: ReturnType<typeof useAuthStrings<"welcome">>): Mistakes {
     if (failure instanceof ProblemError) {
         const name = failure.fieldCode("name") === "name-invalid" ? t("nameInvalid") : undefined;
         const agreed = failure.fieldCode("agreed") === "consent-required" ? t("consentRequired") : undefined;

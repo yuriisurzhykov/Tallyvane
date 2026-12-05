@@ -83,6 +83,24 @@ describe("SecurityEntry.device", () => {
     });
 });
 
+describe("SecurityEntry.city", () => {
+    it("is the city the sign-in came from when the device names one", () => {
+        const withCity = entry("signed_in", { device: { browser: "chrome", platform: "windows", mobile: false, city: "Kyiv" } });
+
+        expect(withCity.city()).toBe("Kyiv");
+    });
+
+    it("is nothing when the device names no city", () => {
+        const withoutCity = entry("signed_in", { device: { browser: "safari", platform: "ios", mobile: true } });
+
+        expect(withoutCity.city()).toBeNull();
+    });
+
+    it("is nothing when the entry has no device", () => {
+        expect(entry("guessing_stopped").city()).toBeNull();
+    });
+});
+
 describe("SecurityEntry.occurredOn", () => {
     it("is the date and the time, in the zone of the reader", () => {
         const text = entry("signed_in").occurredOn("en");

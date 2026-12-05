@@ -1,6 +1,6 @@
 import type { AuthTexts } from "auth-kit/texts";
 import { consolePaths } from "@/shared/config";
-import { enDictionary } from "@/shared/i18n";
+import { enDictionary } from "@/shared/i18n/auth";
 
 /** The words of the sign-in screens, taken from this app's dictionary. A namespace or a key missing from it is a compile error. */
 export const authTexts: AuthTexts = {

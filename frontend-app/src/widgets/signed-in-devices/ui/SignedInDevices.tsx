@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { AsyncState } from "frontend-shared/ui/async-state";
@@ -7,24 +7,24 @@ import { List } from "frontend-shared/ui/list";
 import { Stack } from "frontend-shared/ui/stack";
 import { useDevices, type Device } from "@/entities/device";
 import { SignOutOtherDevicesButton } from "@/features/sign-out-other-devices";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useConsoleStringLookup } from "@/shared/i18n";
 import { SignedInDeviceRow } from "./SignedInDeviceRow";
 
 /** Every device the person is signed in on. */
 export function SignedInDevices() {
-    const common = useConsoleStrings("common");
     const { state, refresh } = useDevices();
+    const strings = useConsoleStringLookup();
     return (
         <AsyncState
             status={state.status === "failed" ? "error" : state.status}
-            loadingLabel={common("loading")}
-            errorMessage={common("loadFailed")}
-            retryLabel={common("tryAgain")}
+            loadingLabel={strings("common.loading")}
+            errorMessage={strings("common.loadFailed")}
+            retryLabel={strings("common.tryAgain")}
             onRetry={refresh}
         >
             {state.status === "ready" ? (
                 <Stack gap="stack">
-                    {state.stale ? <Callout tone="attention">{common("refreshFailed")}</Callout> : null}
+                    {state.stale ? <Callout tone="attention">{strings("common.refreshFailed")}</Callout> : null}
                     <SignedInDeviceList devices={state.devices} onSignedOut={refresh} />
                 </Stack>
             ) : null}
@@ -38,8 +38,8 @@ interface SignedInDeviceListProps {
 }
 
 function SignedInDeviceList({ devices, onSignedOut }: SignedInDeviceListProps) {
-    const t = useConsoleStrings("signedInDevices");
     const [hasFailed, setHasFailed] = useState(false);
+    const strings = useConsoleStringLookup();
     const now = new Date();
     const otherDeviceCount = devices.filter((device) => !device.isCurrent()).length;
     const showFailure = () => { setHasFailed(true); };
@@ -50,8 +50,8 @@ function SignedInDeviceList({ devices, onSignedOut }: SignedInDeviceListProps) {
 
     return (
         <Stack gap="stack">
-            {hasFailed ? <Callout tone="danger">{t("actionFailed")}</Callout> : null}
-            <List label={t("title")}>
+            {hasFailed ? <Callout tone="danger">{strings("signedInDevices.actionFailed")}</Callout> : null}
+            <List label={strings("signedInDevices.title")}>
                 {devices.map((device) => (
                     <SignedInDeviceRow
                         key={device.key()}

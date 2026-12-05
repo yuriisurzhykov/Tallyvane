@@ -1,0 +1,6 @@
+{
+    "translationsRoot": "frontend-app/src/shared/i18n/locales/console",
+    "foldingPreferredLanguage": "en",
+    "keySeparator": ".",
+    "flatKeys": false
+}

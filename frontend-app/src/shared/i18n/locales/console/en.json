@@ -28,7 +28,7 @@
         "microphoneRefused": "We can't use the microphone. Allow it in your browser, or type your answer.",
         "nothingHeard": "We didn't catch any words. Record again, or type your answer.",
         "wordsKeptForLater": "Your words are saved, but we couldn't work through them just now.",
-        "dailyLimitReached": "Your words are saved. We'll work through them when the daily limit resets.",
+        "dailyLimitReached": "Your words are saved, but they weren't sorted into facts.",
         "sendFailed": "We couldn't send that. Try again."
     },
     "jobPreferences": {
@@ -59,6 +59,7 @@
         "save": "Save",
         "wrongEmail": "Check the email address",
         "tooLong": "Too long: 200 characters at most",
+        "phoneCannotBeRead": "This phone number cannot be read.",
         "privacyQuestion": "Where this data goes",
         "privacyTitle": "This data is never sent to a model",
         "privacyExplanation": "The name, email, phone, city, address and links on this screen are not sent to any model. We put them into your résumé ourselves.",
@@ -90,6 +91,8 @@
         "signOutOthers": "Sign out everywhere else",
         "confirmSignOut": "Sign out {count} other {devices}?",
         "deviceOne": "device",
+        "deviceFew": "devices",
+        "deviceMany": "devices",
         "deviceOther": "devices",
         "confirmYes": "Sign out",
         "confirmCancel": "Cancel"
@@ -107,6 +110,8 @@
         "nothingUnusual": "Nothing unusual in the last {days} {dayWord}",
         "somethingUnusual": "Check the marked events from the last {days} {dayWord}",
         "dayOne": "day",
+        "dayFew": "days",
+        "dayMany": "days",
         "dayOther": "days",
         "noEntries": "No entries yet",
         "showMore": "Show more",
@@ -180,5 +185,155 @@
         "confirm": "Replace codes",
         "cancel": "Cancel",
         "failed": "That didn't work. Try again in a moment."
+    },
+    "language": {
+        "title": "Language",
+        "options": "Console language",
+        "browser": "Use browser preference",
+        "english": "English",
+        "russian": "Russian",
+        "saveFailed": "We couldn't save your language choice. Try again."
+    },
+    "workExperience": {
+        "title": "My experience",
+        "nothingTold": "You haven't told us anything yet",
+        "withoutWorkplace": "No workplace",
+        "unnamedWorkplace": "Unnamed workplace",
+        "allWords": "All your words: {workplace}",
+        "quoted": "“{words}”",
+        "correctFact": "Correct: {words}",
+        "workplace": "Workplace",
+        "project": "Project",
+        "technology": "Technology",
+        "result": "Result",
+        "mentoring": "Mentoring",
+        "documentation": "Documentation"
+    },
+    "experienceTelling": {
+        "dockLabel": "Add experience",
+        "tellByVoice": "Tell",
+        "tellInWriting": "Write"
+    },
+    "experienceQuestions": {
+        "lastJob": "Where did you work last, and what did you do there?",
+        "addition": "What would you like to add to your experience?",
+        "newAtWork": "What's new at work?",
+        "weekAchievement": "What went well this week?",
+        "difficulty": "What did you have to figure out?",
+        "helpedSomeone": "Who have you helped lately?",
+        "learned": "What new things did you learn?",
+        "correction": "What in your experience needs correcting?"
+    },
+    "workplaceWords": {
+        "backToExperience": "My experience",
+        "saidWhenAndHow": "{day}, {channel}",
+        "voice": "by voice",
+        "typed": "typed",
+        "documentImport": "from DOCX",
+        "requirementAnswer": "answer to a vacancy question",
+        "factCorrection": "correction",
+        "resumeLineEdit": "résumé edit"
+    },
+    "experienceConversations": {
+        "tellingTitle": "About your experience",
+        "wordsKept": "Got it. You can add more or close.",
+        "correctionTitle": "Correct your experience",
+        "whatToCorrect": "What should we correct in “{words}”?",
+        "corrected": "Corrected.",
+        "nothingToCorrect": "We can't tell from these words what to correct. Say it another way."
+    },
+    "jobApplications": {
+        "title": "Vacancies and applications",
+        "searchByCompany": "Search by company",
+        "clearSearch": "Clear the search",
+        "needsAction": "Needs your action",
+        "awaitingReply": "Waiting for a reply",
+        "closed": "Closed",
+        "showMore": "Show more",
+        "showClosed": "Show closed",
+        "hideClosed": "Hide closed",
+        "nothingFound": "Nothing found",
+        "unnamedCompany": "Company not named",
+        "changeStatus": "{company}: {status}. Change the status"
+    },
+    "newVacancy": {
+        "title": "New vacancy",
+        "linkOrText": "Link or text of the vacancy",
+        "next": "Next",
+        "notReadable": "We couldn't read this vacancy. Paste its text."
+    },
+    "applicationStatus": {
+        "chooserLabel": "Application status",
+        "notSent": "Not sent",
+        "sent": "Sent",
+        "interview": "Interview",
+        "offer": "Offer",
+        "rejected": "Rejected",
+        "silent": "No reply"
+    },
+    "jobApplicationDetails": {
+        "backToApplications": "All applications",
+        "status": "Status",
+        "interviewAt": "Interview date and time",
+        "resume": "Résumé",
+        "openComparison": "Open comparison",
+        "vacancy": "Vacancy",
+        "showWholeText": "Show the whole text",
+        "foldText": "Fold",
+        "history": "History",
+        "vacancyAdded": "Vacancy added",
+        "resumeBuilt": "Résumé built",
+        "interviewScheduled": "Interview scheduled"
+    },
+    "vacancyCheck": {
+        "title": "Vacancy check",
+        "accepted": "Got it. Comparing it with your experience.",
+        "coveredRequirements": "{covered} of {total} required requirements are in your experience",
+        "openComparison": "Open comparison",
+        "noRequirements": "I found no requirements for a candidate in this text.",
+        "bringAnotherVacancy": "Paste another vacancy",
+        "noExperience": "There's nothing to compare with yet: tell me about your experience.",
+        "tellAboutExperience": "Tell about experience",
+        "comparisonFailed": "The comparison didn't work. Try again."
+    },
+    "vacancyComparison": {
+        "backToApplications": "All applications",
+        "unnamedVacancy": "Vacancy",
+        "coveredOfRequired": "{covered} of {total}",
+        "coveredCaption": "required requirements are in your experience",
+        "requirementsLabel": "Vacancy requirements",
+        "requiredCovered": "Required, you have",
+        "requiredMissing": "Required, missing",
+        "niceToHave": "Nice to have",
+        "quoted": "“{words}”",
+        "partial": "Partly",
+        "missing": "No",
+        "neverHad": "Never had",
+        "dockLabel": "What's next",
+        "answerQuestions": "Answer {count} {questions}",
+        "questionOne": "question",
+        "questionFew": "questions",
+        "questionMany": "questions",
+        "questionOther": "questions",
+        "vacancyText": "Vacancy text",
+        "closeVacancyText": "Close the vacancy text",
+        "experienceChanged": "You added experience after this comparison.",
+        "compareAgain": "Compare again",
+        "compareAgainFailed": "The comparison didn't work. Try again."
+    },
+    "requirementQuestions": {
+        "title": "Questions about the vacancy",
+        "progress": "Question {number} of {total}",
+        "question": "The vacancy says: “{phrase}”. Have you done something like that?",
+        "neverHad": "I've never had that experience",
+        "keptAndNext": "Got it. Next one. {question}",
+        "keptAndAllAnswered": "Got it. Everything required has an answer.",
+        "kept": "Got it."
+    },
+    "dates": {
+        "today": "today",
+        "yesterday": "yesterday",
+        "tomorrow": "tomorrow",
+        "now": "present"
     }
 }

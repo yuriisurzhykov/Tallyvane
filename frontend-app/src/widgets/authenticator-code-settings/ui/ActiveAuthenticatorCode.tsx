@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Icon } from "frontend-shared/ui/icon";
 import { Panel } from "frontend-shared/ui/panel";
@@ -8,8 +8,7 @@ import { Text } from "frontend-shared/ui/text";
 import { Tile } from "frontend-shared/ui/tile";
 import type { Standing } from "@/entities/second-factor";
 import { DisableTotp } from "@/features/disable-totp";
-import { useConsoleStrings } from "@/shared/i18n";
-import { formatDayAndMonth } from "@/shared/lib";
+import { useConsoleFormatting, useConsoleStringLookup, useStrings } from "@/shared/i18n";
 import { RecoveryCodesPanelCard } from "./RecoveryCodesPanelCard";
 
 export interface ActiveAuthenticatorCodeProps {
@@ -20,7 +19,11 @@ export interface ActiveAuthenticatorCodeProps {
 
 /** The code is on: since when, what is left to recover with, and the way to turn it off. */
 export function ActiveAuthenticatorCode({ standing, onChanged }: ActiveAuthenticatorCodeProps) {
-    const t = useConsoleStrings("authenticatorCode");
+    const format = useConsoleFormatting();
+    const strings = useConsoleStringLookup();
+    const isOnLabel = useStrings("authenticatorCode.isOn");
+    const whenAskedLabel = useStrings("authenticatorCode.whenAsked");
+    const confirmationNotice = useStrings("authenticatorCode.confirmationNotice");
     const turnedOnAt = standing.turnedOnAt();
     return (
         <Stack gap="stack">
@@ -29,15 +32,15 @@ export function ActiveAuthenticatorCode({ standing, onChanged }: ActiveAuthentic
                     <Tile size="xl" tone="success"><Icon name="shield" /></Tile>
                     <Stack gap="inline-tight">
                         <Text variant="bodyStrong">
-                            {turnedOnAt === null ? t("isOn") : t("isOnSince", { date: formatDayAndMonth(turnedOnAt) })}
+                            {turnedOnAt === null ? isOnLabel : strings("authenticatorCode.isOnSince", { date: format.dayAndMonth(turnedOnAt) })}
                         </Text>
-                        <Text variant="small" color="secondary">{t("whenAsked")}</Text>
+                        <Text variant="small" color="secondary">{whenAskedLabel}</Text>
                     </Stack>
                 </Row>
             </Panel>
             <RecoveryCodesPanelCard standing={standing} onReissued={onChanged} />
             <DisableTotp onDisabled={onChanged} />
-            <Text variant="small" color="secondary">{t("confirmationNotice")}</Text>
+            <Text variant="small" color="secondary">{confirmationNotice}</Text>
         </Stack>
     );
 }

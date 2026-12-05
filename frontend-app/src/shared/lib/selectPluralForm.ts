@@ -1,13 +1,24 @@
 export interface PluralForms {
-    /** 1 */
+    /** The category `one`. */
     readonly one: string;
-    /** 0, 2, 3 and so on */
+    /** The category `few` in Russian. */
+    readonly few: string;
+    /** The category `many` in Russian. */
+    readonly many: string;
+    /** The category `other` in English and other languages. */
     readonly other: string;
 }
 
-const ENGLISH_PLURALS = new Intl.PluralRules("en-US");
-
-/** The form of an English noun that agrees with the number. */
-export function selectPluralForm(count: number, forms: PluralForms): string {
-    return ENGLISH_PLURALS.select(count) === "one" ? forms.one : forms.other;
+/** The locale's noun form that agrees with the number. */
+export function selectPluralForm(count: number, forms: PluralForms, locale = "en-US"): string {
+    switch (new Intl.PluralRules(locale).select(count)) {
+        case "one":
+            return forms.one;
+        case "few":
+            return forms.few;
+        case "many":
+            return forms.many;
+        default:
+            return forms.other;
+    }
 }

@@ -1,13 +1,13 @@
-import { Button } from "frontend-shared/ui/button";
+﻿import { Button } from "frontend-shared/ui/button";
 import { Row } from "frontend-shared/ui/row";
 import { Heading } from "frontend-shared/ui/heading";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
 import type { Home } from "@/entities/career";
-import { useStrings } from "@/shared/i18n";
+import { useAuthStrings } from "@/shared/i18n/auth";
 
-type Strings = ReturnType<typeof useStrings<"home">>;
+type Strings = ReturnType<typeof useAuthStrings<"home">>;
 
 export interface StepCardProps {
     readonly home: Home;
@@ -17,7 +17,7 @@ export interface StepCardProps {
 
 /** The one thing worth doing now, said once. Everything else on the page is quieter than this. */
 export function StepCard({ home, onChoose, onAnswer }: StepCardProps) {
-    const t = useStrings("home");
+    const t = useAuthStrings("home");
     return (
         <Surface variant="elevated" className="p-group-gap">
             <Stack gap="stack-tight">

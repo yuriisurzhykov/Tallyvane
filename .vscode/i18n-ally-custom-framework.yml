@@ -1,0 +1,6 @@
+languageIds:
+  - typescript
+  - typescriptreact
+usageMatchRegex:
+  - "[^\\w\\d]useStrings\\(['\"]({key})['\"]"
+  - "[^\\w\\d]strings\\(['\"]({key})['\"]"

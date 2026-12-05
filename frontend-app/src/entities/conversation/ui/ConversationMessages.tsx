@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import type { ReactNode } from "react";
 import { MessageBubble } from "frontend-shared/ui/message-bubble";
 import { MessageLog } from "frontend-shared/ui/message-log";
 import { TypingDots } from "frontend-shared/ui/typing-dots";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useConsoleStringLookup } from "@/shared/i18n";
 import type { ConversationMessage } from "../model/ConversationMessage";
 
 export interface ConversationMessagesProps {
@@ -19,19 +19,19 @@ const LOG_HEIGHT_CLASS = "h-[calc(100dvh-var(--control-height-lg)*4)]";
 
 /** The messages of a conversation, oldest first, resting on the bottom edge. */
 export function ConversationMessages({ messages, isAssistantTyping, quickReply = null }: ConversationMessagesProps) {
-    const t = useConsoleStrings("conversation");
+    const strings = useConsoleStringLookup();
     return (
         <MessageLog
-            label={t("messagesLabel")}
+            label={strings("conversation.messagesLabel")}
             className={LOG_HEIGHT_CLASS}
-            typing={isAssistantTyping ? <TypingDots label={t("assistantIsTyping")} /> : null}
+            typing={isAssistantTyping ? <TypingDots label={strings("conversation.assistantIsTyping")} /> : null}
             quickReply={quickReply}
         >
             {messages.map((message) => (
                 <MessageBubble
                     key={message.id}
                     side={message.author === "person" ? "me" : "bot"}
-                    author={message.author === "person" ? t("personAuthor") : t("assistantAuthor")}
+                    author={message.author === "person" ? strings("conversation.personAuthor") : strings("conversation.assistantAuthor")}
                     {...("card" in message ? { card: message.card } : {})}
                 >
                     {"card" in message ? null : message.text}

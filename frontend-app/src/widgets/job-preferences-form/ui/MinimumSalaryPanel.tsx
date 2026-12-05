@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { MoneyField } from "frontend-shared/ui/money-field";
 import { Panel } from "frontend-shared/ui/panel";
 import { Row } from "frontend-shared/ui/row";
 import { Text } from "frontend-shared/ui/text";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useStrings } from "@/shared/i18n";
 
 /** The limits of the server, in cents: one dollar and ten million dollars. */
 const MIN_SALARY_CENTS = 100;
@@ -19,11 +19,10 @@ export interface MinimumSalaryPanelProps {
 
 /** The lowest yearly salary the person agrees to. It is reported when the person leaves the field, not on every digit. */
 export function MinimumSalaryPanel({ savedCents, onCommit }: MinimumSalaryPanelProps) {
-    const t = useConsoleStrings("jobPreferences");
-    const [typedCents, setTypedCents] = useState(savedCents);
+        const [typedCents, setTypedCents] = useState(savedCents);
 
     return (
-        <Panel variant="elevated" padding="lg" divided={false} title={t("minimumSalary")}>
+        <Panel variant="elevated" padding="lg" divided={false} title={useStrings("jobPreferences.minimumSalary")}>
             <Row gap="stack">
                 <MoneyField.Root
                     className="flex-1"
@@ -34,10 +33,10 @@ export function MinimumSalaryPanel({ savedCents, onCommit }: MinimumSalaryPanelP
                     onValueCommitted={(cents) => { onCommit(cents); }}
                 >
                     <MoneyField.Group size="lg">
-                        <MoneyField.Input aria-label={t("minimumSalary")} placeholder={t("salaryPlaceholder")} />
+                        <MoneyField.Input aria-label={useStrings("jobPreferences.minimumSalary")} placeholder={useStrings("jobPreferences.salaryPlaceholder")} />
                     </MoneyField.Group>
                 </MoneyField.Root>
-                <Text variant="body" as="span" color="secondary">{t("salaryUnit")}</Text>
+                <Text variant="body" as="span" color="secondary">{useStrings("jobPreferences.salaryUnit")}</Text>
             </Row>
         </Panel>
     );

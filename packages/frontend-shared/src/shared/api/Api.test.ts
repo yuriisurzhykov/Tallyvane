@@ -75,6 +75,14 @@ describe("Api", () => {
         ]);
     });
 
+    it("sends a GET with params to the filled and escaped path", async () => {
+        const wire = new ScriptedTransport(ok({ id: "a/b c" }));
+
+        await new Api(wire).get("/vacancy/{id}", { params: { id: "a/b c" } });
+
+        expect(wire.requests[0]).toMatchObject({ method: "GET", path: "/vacancy/a%2Fb%20c" });
+    });
+
     it("refuses to send a path whose segment has no value", async () => {
         const wire = new ScriptedTransport();
         const api = new Api(wire);

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Grid } from "frontend-shared/ui/grid";
 import { Icon } from "frontend-shared/ui/icon";
@@ -8,7 +8,7 @@ import { Row } from "frontend-shared/ui/row";
 import { Stack } from "frontend-shared/ui/stack";
 import { Surface } from "frontend-shared/ui/surface";
 import { Text } from "frontend-shared/ui/text";
-import { useConsoleStrings } from "@/shared/i18n";
+import { useStrings } from "@/shared/i18n";
 import { addPreferredValue } from "../model/addPreferredValue";
 import { AddPreferredValueForm } from "./AddPreferredValueForm";
 
@@ -50,12 +50,11 @@ export function PreferredValuesPanel({ title, addLabel, values, onChange }: Pref
 }
 
 function PreferredValue({ value, onRemove }: { readonly value: string; readonly onRemove: () => void }) {
-    const t = useConsoleStrings("jobPreferences");
-    return (
+        return (
         <Surface variant="inset">
             <Row gap="inline" className="py-inline pr-inline pl-stack">
                 <Text variant="body" className="min-w-0 flex-1 break-words">{value}</Text>
-                <IconButton tone="ghost" size="sm" label={t("removeValue", { value })} onClick={onRemove}>
+                <IconButton tone="ghost" size="sm" label={useStrings("jobPreferences.removeValue", { value })} onClick={onRemove}>
                     <Icon name="close" />
                 </IconButton>
             </Row>

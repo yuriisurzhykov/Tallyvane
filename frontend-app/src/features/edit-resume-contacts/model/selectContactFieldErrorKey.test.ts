@@ -28,6 +28,12 @@ describe("selectContactFieldErrorKey", () => {
         expect(selectContactFieldErrorKey(failure, "address")).toBe("tooLong");
     });
 
+    it("asks to check the phone number when the server says it cannot be read", () => {
+        const failure = refusedWith([{ field: "phone", code: "cannot_be_read" }]);
+
+        expect(selectContactFieldErrorKey(failure, "phone")).toBe("phoneCannotBeRead");
+    });
+
     it("has no message for a field the server did not refuse", () => {
         const failure = refusedWith([{ field: "email", code: "not_an_email" }]);
 

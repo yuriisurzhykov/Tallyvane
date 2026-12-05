@@ -77,6 +77,11 @@ export class SecurityEntry {
         return device.name === undefined ? label : words.named(device.name, label);
     }
 
+    /** The city the sign-in came from, or `null` when the entry has no device or the network named no city. */
+    public city(): string | null {
+        return this.wire.device?.city ?? null;
+    }
+
     /** The exact time, in the person's zone. */
     public occurredOn(locale: string): string {
         return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(

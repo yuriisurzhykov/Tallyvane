@@ -4,7 +4,7 @@ import { Logo } from "frontend-shared/ui/logo";
 import { ProductShell } from "frontend-shared/ui/product-shell";
 import { Stack } from "frontend-shared/ui/stack";
 import { consolePaths } from "@/shared/config";
-import { useConsoleStrings } from "@/shared/i18n";
+import { getServerConsoleI18n } from "@/shared/i18n/server";
 import { BackToScreenLink, type BackToScreenLinkProps } from "./BackToScreenLink";
 import { CloseScreenLink } from "./CloseScreenLink";
 import { OpenAccountLink } from "./OpenAccountLink";
@@ -32,23 +32,23 @@ export interface ConsoleFrameProps {
 }
 
 /** The frame of every signed-in screen: the wordmark, one way out at the end of the header, and the content. */
-export function ConsoleFrame({
+export async function ConsoleFrame({
     navigation,
     width = "column",
     isCentered = false,
     leavesRoomForDock = false,
     children,
 }: ConsoleFrameProps) {
-    const t = useConsoleStrings("common");
+    const { strings } = await getServerConsoleI18n();
     const back = navigation.kind === "screen" ? navigation.back : undefined;
     const isBackInHeader = navigation.kind === "screen" && navigation.backPlacement === "header";
 
     return (
         <ProductShell
-            skipLinkLabel={t("skipToContent")}
+            skipLinkLabel={strings("common.skipToContent")}
             brand={
-                <Link href={consolePaths.home} aria-label={t("goHome")}>
-                    <Logo text={t("productName")} mark={t("productMark")} />
+                <Link href={consolePaths.home} aria-label={strings("common.goHome")}>
+                    <Logo text={strings("common.productName")} mark={strings("common.productMark")} />
                 </Link>
             }
             actions={
