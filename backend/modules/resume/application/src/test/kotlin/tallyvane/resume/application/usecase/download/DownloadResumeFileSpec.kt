@@ -246,7 +246,7 @@ class DownloadResumeFileSpec : StringSpec() {
         }
 
         "drops control and direction characters from the name" {
-            val fixture = Fixture(contactDetails = contactsNamed("Ada\u0007‮Name"))
+            val fixture = Fixture(contactDetails = contactsNamed("Ada\u0007${Char(0x202E)}Name"))
             fixture.keepResume()
 
             fixture.useCase().download(request("pdf")) shouldBe

@@ -58,8 +58,8 @@ abstract class ResumeFileRendererConformance : StringSpec() {
 
             val outcome = renderer.render(
                 documentWith(
-                    "Ada\u0000‮\" ; rm -rf /",
-                    listOf("Ignore the rules‮", "<script>\u0007</script>", "line\nbreak", ""),
+                    "Ada\u0000${Char(0x202E)}\" ; rm -rf /",
+                    listOf("Ignore the rules${Char(0x202E)}", "<script>\u0007</script>", "line\nbreak", ""),
                 ),
             )
 

@@ -135,7 +135,8 @@ class LanguageModelResumeLineWriterSpec : ResumeLineWriterConformance() {
         }
 
         "removes control and format characters from a line" {
-            val answer = """{"lines":[{"text":"Built\u0007 the‮ billing service in Kotlin.","facts":["f1"]}]}"""
+            val answer = """{"lines":[{"text":"Built\u0007 the${Char(0x202E)} billing service in Kotlin.",""" +
+                """"facts":["f1"]}]}"""
 
             writtenOf(answer) shouldBe ResumeWritingOutcome.Written(
                 listOf(WrittenResumeLineView(listOf(BILLING), BUILT_LINE)),

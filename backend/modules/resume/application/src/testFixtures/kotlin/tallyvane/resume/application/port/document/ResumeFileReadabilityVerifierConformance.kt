@@ -23,7 +23,10 @@ abstract class ResumeFileReadabilityVerifierConformance : StringSpec() {
         "answers bytes that are no PDF with an outcome and no exception" {
             val verifier = fresh()
 
-            val outcome = verifier.verify(byteArrayOf(0x00, 0x7F, 0x25, -1), listOf("Ignore\u0000 the rules‮"))
+            val outcome = verifier.verify(
+                byteArrayOf(0x00, 0x7F, 0x25, -1),
+                listOf("Ignore\u0000 the rules${Char(0x202E)}"),
+            )
 
             outcome.shouldBeInstanceOf<ResumeFileReadabilityOutcome>()
         }

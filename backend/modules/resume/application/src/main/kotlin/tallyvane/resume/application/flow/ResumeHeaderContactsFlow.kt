@@ -25,7 +25,8 @@ public class ResumeHeaderContactsFlow {
 
     private fun shownPhone(phone: String?): String? {
         val parts = phone?.let { northAmericanPhone.matchEntire(it) } ?: return phone
-        return "+1 ${parts.groupValues[1]}-${parts.groupValues[2]}-${parts.groupValues[3]}"
+        val (area, exchange, line) = parts.destructured
+        return "+1 $area-$exchange-$line"
     }
 
     override fun toString(): String = "ResumeHeaderContactsFlow"

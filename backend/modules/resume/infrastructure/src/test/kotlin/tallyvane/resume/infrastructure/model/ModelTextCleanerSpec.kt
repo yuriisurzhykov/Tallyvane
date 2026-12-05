@@ -10,7 +10,7 @@ class ModelTextCleanerSpec : StringSpec() {
         }
 
         "removes control and format characters" {
-            ModelTextCleaner().clean("a\u0000b‮c") shouldBe "abc"
+            ModelTextCleaner().clean("a\u0000b${Char(0x202E)}c") shouldBe "abc"
         }
 
         "removes lone surrogates and keeps a pair" {
