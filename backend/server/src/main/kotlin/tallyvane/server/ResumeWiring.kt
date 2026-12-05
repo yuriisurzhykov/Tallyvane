@@ -2,10 +2,12 @@ package tallyvane.server
 
 import tallyvane.catalog.infrastructure.CatalogFactory
 import tallyvane.platform.events.EventSubscriber
+import tallyvane.platform.exec.factory.ExternalProcessRunnerFactory
 import tallyvane.platform.http.RouteModule
 import tallyvane.platform.kernel.Clock
 import tallyvane.platform.llm.core.Model
 import tallyvane.resume.application.flow.ResumeBuildFlow
+import tallyvane.resume.application.flow.ResumeFileRendering
 import tallyvane.resume.application.flow.ResumeSources
 import tallyvane.resume.application.flow.ResumeStorage
 import tallyvane.resume.application.subscriber.EraseResumesOnAccountDeletedSubscriber
@@ -13,6 +15,7 @@ import tallyvane.resume.application.subscriber.FreezeResumeOnJobApplicationSentS
 import tallyvane.resume.application.subscriber.UnfreezeResumeOnJobApplicationReturnedToNotSentSubscriber
 import tallyvane.resume.application.usecase.build.BuildResumeForVacancyUseCase
 import tallyvane.resume.application.usecase.confirm.ConfirmResumeLineAsNewExperienceUseCase
+import tallyvane.resume.application.usecase.download.DownloadResumeFileUseCase
 import tallyvane.resume.application.usecase.edit.EditResumeLineTextUseCase
 import tallyvane.resume.application.usecase.rewrite.RewriteResumeLineByInstructionUseCase
 import tallyvane.resume.application.usecase.show.ShowResumeForVacancyUseCase
@@ -26,7 +29,8 @@ import tallyvane.server.config.ResumeConfiguration
  * frozen with a copy when the application is sent. Nothing here touches a database until a request or an event asks
  * for it; each adapter runs inside the transaction of whoever asks.
  *
- * The download of a résumé file is not mounted yet: its renderers are not built.
+ * The file download is served in Word always, and in PDF only when the deploy names a Typst program. Without one the
+ * PDF download answers 503, so a file is never handed out that was not made.
  *
  * It publishes no event, so it takes no event bus; its subscribers are handed to the bus of the root.
  */
@@ -90,9 +94,32 @@ public class ResumeWiring(
         ChooseResumeTemplateUseCase.ChooseResumeTemplate(resumes, transactions)
     }
 
+    private val processes by lazy { ExternalProcessRunnerFactory().jvm() }
+
+    // Built once per process, so the PDF renderer is made once and not again on each download.
+    private val fileRendering by lazy {
+        ResumeFileRendering(
+            renderers = listOfNotNull(
+                storage.wordResumeFileRenderer(),
+                settings.typstProgram?.let { storage.typstPdfResumeFileRenderer(processes, it) },
+            ),
+            verifier = storage.resumeFileReadabilityVerifier(),
+        )
+    }
+
+    private val download by lazy {
+        DownloadResumeFileUseCase.DownloadResumeFile(
+            resumes,
+            snapshots,
+            resumeContacts.query,
+            fileRendering,
+            transactions,
+        )
+    }
+
     /**
-     * The routes this module serves: building, showing, editing, rewriting and confirming a line, and choosing a
-     * template.
+     * The routes this module serves: building, showing, editing, rewriting and confirming a line, choosing a template,
+     * and downloading the file.
      */
     public val routes: List<RouteModule> by lazy {
         val factory = ResumeRoutesFactory()
@@ -103,6 +130,7 @@ public class ResumeWiring(
             factory.lineRewrite(rewrite),
             factory.lineConfirmation(confirm),
             factory.template(choose),
+            factory.resumeFile(download),
         )
     }
 

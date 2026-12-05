@@ -53,6 +53,8 @@ x-server: &server-defaults
     TALLYVANE_SPEECH_RECOGNITION_LANGUAGES: ${TALLYVANE_SPEECH_RECOGNITION_LANGUAGES:-}
     # How many lines one workplace may hold in a résumé: a positive whole number, optional.
     TALLYVANE_RESUME_LINES_PER_WORKPLACE: ${TALLYVANE_RESUME_LINES_PER_WORKPLACE:-8}
+    # The Typst program the image ships (backend/Dockerfile); the PDF download needs it, and is not set by the deploy.
+    TALLYVANE_TYPST_PROGRAM: /opt/tallyvane/typst/typst
     # Signing in (ADR-080, 3a/3b). The API answers on the console's own origin (nginx routes
     # `/api/` there), so one address serves as both: it is what the browser's Origin header
     # must equal on every unsafe request, and the base of the redirect URI given to Google.

@@ -5,6 +5,8 @@ import tallyvane.platform.kernel.Environment
 import tallyvane.platform.kernel.Secret
 import tallyvane.platform.persistence.DEFAULT_SIZE
 import tallyvane.platform.persistence.DatabaseAccess
+import java.nio.file.InvalidPathException
+import java.nio.file.Path
 
 /**
  * Reads [Configuration] out of the process environment, and refuses the whole of it at once.
@@ -23,6 +25,16 @@ public class EnvironmentConfiguration(private val environment: Environment) {
      */
     public fun read(): Configuration {
         val faults = mutableListOf<String>()
+        // Optional. Blank is absent; a value that is not a file path is refused, and its text is not quoted back.
+        val typstProgram = environment.read(RESUME_TYPST_PROGRAM)?.takeIf { it.isNotBlank() }?.let { raw ->
+            try {
+                Path.of(raw)
+            } catch (expected: InvalidPathException) {
+                // The value is deliberately not quoted: the message is pasted into logs and must not echo it.
+                faults += "$RESUME_TYPST_PROGRAM is not a valid file path"
+                null
+            }
+        }
         val settings =
             Configuration(
                 database =
@@ -46,6 +58,7 @@ public class EnvironmentConfiguration(private val environment: Environment) {
                         1..Int.MAX_VALUE,
                         faults,
                     ),
+                    typstProgram = typstProgram,
                 ),
             )
         check(faults.isEmpty()) {
@@ -169,6 +182,8 @@ public class EnvironmentConfiguration(private val environment: Environment) {
         public const val SPEECH_RECOGNITION_LANGUAGES: String = "TALLYVANE_SPEECH_RECOGNITION_LANGUAGES"
 
         public const val RESUME_LINES_PER_WORKPLACE: String = "TALLYVANE_RESUME_LINES_PER_WORKPLACE"
+
+        public const val RESUME_TYPST_PROGRAM: String = "TALLYVANE_TYPST_PROGRAM"
 
         private const val DEFAULT_BUDGET = 200_000
         private const val MIN_BUDGET = 1_000

@@ -22,6 +22,27 @@ RUN apk add --no-cache curl \
       "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/${OTEL_JAVAAGENT_VERSION}/opentelemetry-javaagent.jar" \
     && echo "${OTEL_JAVAAGENT_SHA256}  /tmp/opentelemetry-javaagent.jar" | sha256sum -c -
 
+# Typst turns a résumé into a PDF. Downloaded as a release asset, so it gets the same treatment as the agent above: the
+# archive is checked against its SHA-256 before anything is unpacked from it, and nothing from it is run during the
+# build. busybox tar calls out to xz to unpack it, hence the package.
+FROM alpine:3.22 AS typst
+ARG TYPST_VERSION=v0.15.1
+ARG TYPST_SHA256=a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+RUN apk add --no-cache curl xz \
+    && curl --fail --location --silent --show-error \
+      --output /tmp/typst.tar.xz \
+      "https://github.com/typst/typst/releases/download/${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
+    && echo "${TYPST_SHA256}  /tmp/typst.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/typst.tar.xz -C /tmp typst-x86_64-unknown-linux-musl/typst \
+    && chmod 0755 /tmp/typst-x86_64-unknown-linux-musl/typst
+
+# The fonts Typst sets the résumé in. Built on the final image's base, so the font files come from the same distribution
+# as the rest of the image; only the four Noto Sans weights the résumé uses are copied out of this stage.
+FROM eclipse-temurin:21-jre AS fonts
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends fonts-noto-core \
+    && rm -rf /var/lib/apt/lists/*
+
 FROM eclipse-temurin:21-jre
 
 # Unused, and vulnerable as shipped: this base image's Canonical rock layer includes Pebble
@@ -40,6 +61,11 @@ WORKDIR /opt/tallyvane
 COPY server/build/install/server server
 COPY migrate/build/install/migrate migrate
 COPY --from=otel-agent /tmp/opentelemetry-javaagent.jar opentelemetry-javaagent.jar
+
+# The Typst program, at the path `TALLYVANE_TYPST_PROGRAM` names in docker-compose.yml, and the four Noto Sans weights
+# it reads, at the system's font path, so Typst finds them without any setting.
+COPY --from=typst /tmp/typst-x86_64-unknown-linux-musl/typst /opt/tallyvane/typst/typst
+COPY --from=fonts /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf /usr/share/fonts/truetype/noto/NotoSans-Italic.ttf /usr/share/fonts/truetype/noto/NotoSans-BoldItalic.ttf /usr/share/fonts/truetype/noto/
 
 # The image ships with a root account it has no use for. Same reasoning as the tunnel's
 # credentials file: the process gets what it needs to run and nothing else.
