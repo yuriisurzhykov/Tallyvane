@@ -79,8 +79,9 @@ function hasSomethingToSend(props: ComposerProps): boolean {
 }
 
 /**
- * Tier 1 — the one frame pinned to the bottom of a screen: say what is new, then send. A pill, because it is
- * the single thing on the screen that is always there, and nothing else is pill-shaped.
+ * Tier 1 — the one frame pinned to the bottom of a screen: say what is new, then send. A pill while it is one
+ * line high, because it is the single thing on the screen that is always there; a taller field keeps the same
+ * corner radius and straightens its sides.
  *
  * `mode` picks what fills the frame: a text field, a voice recording or a file. In text, Enter sends and
  * Shift+Enter starts a new line. Nothing is sent while there is nothing to send or a send is under way. All state
@@ -100,9 +101,10 @@ export function Composer(props: ComposerProps) {
         <form
             onSubmit={ submit }
             className={ [
-                "flex gap-inline rounded-pill border border-border-default bg-surface-elevated py-inline pr-inline shadow-elevation1",
+                // Half of the one-line height, not `rounded-pill`: a pill's radius grows with the text into a bubble.
+                "flex gap-inline rounded-[calc(var(--control-height-lg)/2)] border border-border-default bg-surface-elevated py-inline pr-inline shadow-elevation1",
                 isText ? "items-end" : "items-center",
-                // A bare field needs room from the pill's curve; a leading button sits as close as the send button.
+                // A bare field needs room from the rounded end; a leading button sits as close as the send button.
                 isText && !props.onAttach ? "pl-group-gap" : "pl-inline",
                 className,
             ]

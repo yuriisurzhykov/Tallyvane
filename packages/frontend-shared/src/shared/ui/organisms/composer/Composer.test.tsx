@@ -59,6 +59,14 @@ describe("Composer shape", () => {
 
         expect(screen.getByRole("button", { name: "Send" })).toHaveClass("rounded-pill");
     });
+
+    it("keeps a fixed corner radius, so a tall field does not turn into a bubble", () => {
+        setup("hello");
+        const frame = screen.getByLabelText("What's new").closest("form");
+
+        expect(frame).toHaveClass("rounded-[calc(var(--control-height-lg)/2)]");
+        expect(frame).not.toHaveClass("rounded-pill");
+    });
 });
 
 describe("Composer text mode buttons", () => {
