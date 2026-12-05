@@ -11,6 +11,9 @@ dependencies {
     implementation(projects.platform.llm)
     // Word files are written by the platform writer, and a PDF is read back with PDFBox to check it.
     implementation(projects.platform.worddocument)
+    // The PDF is made by the Typst compiler, which is started through the platform's external process runner.
+    implementation(projects.platform.exec)
+    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.pdfbox)
     implementation(libs.exposed.core)
     implementation(libs.exposed.jdbc)

@@ -1,5 +1,6 @@
 package tallyvane.resume.infrastructure.factory
 
+import tallyvane.platform.exec.ExternalProcessRunner
 import tallyvane.platform.llm.core.Model
 import tallyvane.platform.worddocument.factory.WordDocumentFactory
 import tallyvane.resume.application.port.document.ResumeFileReadabilityVerifier
@@ -11,6 +12,7 @@ import tallyvane.resume.infrastructure.model.LanguageModelResumeLineWriter
 import tallyvane.resume.infrastructure.persistence.PostgresFrozenResumeSnapshotRepository
 import tallyvane.resume.infrastructure.persistence.PostgresResumeRepository
 import tallyvane.resume.infrastructure.render.PdfBoxResumeFileReadabilityVerifier
+import tallyvane.resume.infrastructure.render.TypstPdfResumeFileRenderer
 import tallyvane.resume.infrastructure.render.WordResumeFileRenderer
 
 /**
@@ -36,6 +38,14 @@ public class ResumeInfrastructureFactory {
      * Makes the Word file of a resume, written by the platform's Word writer.
      */
     public fun wordResumeFileRenderer(): ResumeFileRenderer = WordResumeFileRenderer(WordDocumentFactory().writer())
+
+    /**
+     * Makes the PDF of a resume by running the Typst compiler at [typstProgram] through [runner].
+     */
+    public fun typstPdfResumeFileRenderer(
+        runner: ExternalProcessRunner,
+        typstProgram: java.nio.file.Path,
+    ): ResumeFileRenderer = TypstPdfResumeFileRenderer(runner, typstProgram)
 
     /**
      * Reads a rendered PDF back with PDFBox to check that its expected lines are in it, in order.
