@@ -7,8 +7,9 @@ interface Meta {
 
 const NAMES: readonly IconName[] = [
     "arrowDown", "arrowUp", "attach", "back", "briefcase", "check", "chevronDown", "chevronRight", "chevronsUpDown",
-    "close", "download", "edit", "eye", "eyeOff", "file", "folder", "history", "laptop", "logout", "mail", "mic", "minus",
-    "phone", "play", "plus", "search", "shield", "sliders", "template", "upload", "user",
+    "close", "download", "edit", "eye", "eyeOff", "file", "folder", "globe", "history", "laptop", "logout", "mail", "mic",
+    "minus", "monitor", "moon", "palette", "phone", "play", "plus", "search", "shield", "sliders", "sun", "template",
+    "upload", "user",
 ];
 
 function Gallery() {

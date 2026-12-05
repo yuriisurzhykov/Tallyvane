@@ -3,28 +3,22 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Callout } from "frontend-shared/ui/callout";
-import { ChoiceCard } from "frontend-shared/ui/choice-card";
-import { RadioGroup } from "frontend-shared/ui/radio-group";
-import { Section } from "frontend-shared/ui/section";
-import { useStrings, useConsoleLanguagePreference } from "@/shared/i18n";
-import { isConsoleLanguagePreference } from "@/shared/i18n/consoleLanguage";
+import { Icon } from "frontend-shared/ui/icon";
+import { useConsoleLanguagePreference, useConsoleStringLookup } from "@/shared/i18n";
+import type { ConsoleLanguagePreference } from "@/shared/i18n/consoleLanguage";
+import { SelectSettingRow } from "@/shared/ui";
 import { saveConsoleLanguagePreference } from "../api/saveConsoleLanguagePreference";
 
-/** Lets the signed-in person choose a console language or return to browser-based selection. */
+/** The setting row where the signed-in person chooses a console language or returns to browser-based selection. */
 export function ChangeConsoleLanguage() {
     const router = useRouter();
+    const strings = useConsoleStringLookup();
     const preference = useConsoleLanguagePreference();
     const [isSaving, setIsSaving] = useState(false);
     const [hasFailed, setHasFailed] = useState(false);
-    const title = useStrings("language.title");
-    const optionsLabel = useStrings("language.options");
-    const browserLabel = useStrings("language.browser");
-    const englishLabel = useStrings("language.english");
-    const russianLabel = useStrings("language.russian");
-    const failureLabel = useStrings("language.saveFailed");
 
-    async function savePreference(value: string) {
-        if (!isConsoleLanguagePreference(value) || isSaving) return;
+    async function savePreference(value: ConsoleLanguagePreference) {
+        if (isSaving) return;
         setIsSaving(true);
         setHasFailed(false);
         try {
@@ -38,17 +32,18 @@ export function ChangeConsoleLanguage() {
     }
 
     return (
-        <Section title={title}>
-            <RadioGroup
-                value={preference}
-                aria-label={optionsLabel}
-                onValueChange={(value) => { void savePreference(value); }}
-            >
-                <ChoiceCard value="browser" title={browserLabel} disabled={isSaving} />
-                <ChoiceCard value="en-US" title={englishLabel} disabled={isSaving} />
-                <ChoiceCard value="ru-RU" title={russianLabel} disabled={isSaving} />
-            </RadioGroup>
-            {hasFailed ? <Callout tone="danger">{failureLabel}</Callout> : null}
-        </Section>
+        <SelectSettingRow<ConsoleLanguagePreference>
+            title={strings("language.title")}
+            icon={<Icon name="globe" />}
+            value={preference}
+            options={[
+                { value: "browser", label: strings("language.browser") },
+                { value: "en-US", label: strings("language.english") },
+                { value: "ru-RU", label: strings("language.russian") },
+            ]}
+            onChange={(value) => { void savePreference(value); }}
+            isDisabled={isSaving}
+            panel={hasFailed ? <Callout tone="danger">{strings("language.saveFailed")}</Callout> : null}
+        />
     );
 }

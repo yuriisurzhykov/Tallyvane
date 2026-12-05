@@ -117,7 +117,7 @@ export interface SelectPopupOwnProps {
 
 export type SelectPopupProps =
     SelectPopupOwnProps
-    & Pick<BaseSelect.Positioner.Props, "align" | "alignOffset" | "collisionPadding">;
+    & Pick<BaseSelect.Positioner.Props, "align" | "alignItemWithTrigger" | "alignOffset" | "collisionPadding" | "sideOffset">;
 
 /**
  * `align`/`side`/`sideOffset` are left at Base UI's own defaults, unlike
@@ -125,7 +125,10 @@ export type SelectPopupProps =
  * deliberately overlaps the trigger so the selected item's text lines up
  * with the trigger's own value text (`alignItemWithTrigger`, true by
  * default; "Special positioning behavior" in Select's own usage guidelines),
- * which a differing default here would fight rather than complement.
+ * which a differing default here would fight rather than complement. That
+ * overlap cannot flip upwards, so near the bottom of a window it cuts a short
+ * list off: a caller there passes `alignItemWithTrigger={false}` and gets a
+ * plain dropdown beside the trigger.
  *
  * `min-w-(--anchor-width)` — Base UI's own CSS variable, exposed on the
  * `Positioner` and inherited by this descendant `Popup` — keeps the popup at
@@ -144,10 +147,11 @@ const POSITIONER_CLASS = "z-popover";
 const POPUP_CLASS =
     "min-w-(--anchor-width) max-h-(--available-height) overflow-y-auto rounded-card border border-border-subtle bg-surface-elevated p-inline-tight shadow-elevation2 outline-none transition-popover data-[starting-style]:opacity-0 data-[ending-style]:opacity-0";
 
-function Popup({ children, className, align, alignOffset, collisionPadding }: SelectPopupProps) {
+function Popup({ children, className, align, alignItemWithTrigger, alignOffset, collisionPadding, sideOffset }: SelectPopupProps) {
     return (
         <BaseSelect.Portal>
-            <BaseSelect.Positioner align={ align } alignOffset={ alignOffset } collisionPadding={ collisionPadding }
+            <BaseSelect.Positioner align={ align } alignItemWithTrigger={ alignItemWithTrigger } alignOffset={ alignOffset }
+                                   collisionPadding={ collisionPadding } sideOffset={ sideOffset }
                                    className={ POSITIONER_CLASS }>
                 <BaseSelect.Popup
                     className={ [POPUP_CLASS, className].filter(Boolean).join(" ") }>{ children }</BaseSelect.Popup>

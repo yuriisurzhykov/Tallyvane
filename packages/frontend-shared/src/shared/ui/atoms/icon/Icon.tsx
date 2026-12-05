@@ -1,7 +1,7 @@
 import {
     ArrowDown, ArrowUp, Briefcase, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Download, Eye, EyeOff,
-    FileText, FolderOpen, History, Laptop, LayoutTemplate, LogOut, Mail, Mic, Minus, Paperclip, Pencil, Play, Plus,
-    Search, Shield, SlidersHorizontal, Smartphone, Upload, User, X, type LucideIcon,
+    FileText, FolderOpen, Globe, History, Laptop, LayoutTemplate, LogOut, Mail, Mic, Minus, Monitor, Moon, Palette,
+    Paperclip, Pencil, Play, Plus, Search, Shield, SlidersHorizontal, Smartphone, Sun, Upload, User, X, type LucideIcon,
 } from "lucide-react";
 // The file, not the `lib` barrel: the barrel holds a client hook, and `Icon` also renders on the server.
 import { CONTROL_ICON_CLASS } from "../../../lib/control-icon-class";
@@ -23,18 +23,23 @@ const GLYPH = {
     eyeOff: EyeOff,
     file: FileText,
     folder: FolderOpen,
+    globe: Globe,
     history: History,
     laptop: Laptop,
     logout: LogOut,
     mail: Mail,
     mic: Mic,
     minus: Minus,
+    monitor: Monitor,
+    moon: Moon,
+    palette: Palette,
     phone: Smartphone,
     play: Play,
     plus: Plus,
     search: Search,
     shield: Shield,
     sliders: SlidersHorizontal,
+    sun: Sun,
     template: LayoutTemplate,
     upload: Upload,
     user: User,
