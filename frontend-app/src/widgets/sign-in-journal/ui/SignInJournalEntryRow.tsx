@@ -11,11 +11,14 @@ export interface SignInJournalEntryRowProps {
     readonly now: Date;
 }
 
+/** Joins the parts that are known, skipping the unknown ones. */
+function joinKnownParts(parts: readonly (string | null | undefined)[]): string {
+    return parts.filter((part): part is string => Boolean(part)).join(" · ");
+}
+
 /** One event on one line. The dot of a notable event also says in words why it stands out. */
 export function SignInJournalEntryRow({ entry, words, now }: SignInJournalEntryRowProps) {
     const format = useConsoleFormatting();
-    const device = entry.device(words);
-    const title = entry.title(words);
     const reason = entry.badge(words);
     const tone = entry.tone();
 
@@ -23,7 +26,7 @@ export function SignInJournalEntryRow({ entry, words, now }: SignInJournalEntryR
         <ListItem
             density="slim"
             leading={<Dot tone={tone === "neutral" ? "success" : tone} {...(reason === undefined ? {} : { label: reason })} />}
-            title={device === undefined ? title : `${title} · ${device}`}
+            title={joinKnownParts([entry.title(words), entry.device(words), entry.city()])}
             meta={format.nearbyDayAndTime(entry.occurredAt(), now)}
         />
     );
