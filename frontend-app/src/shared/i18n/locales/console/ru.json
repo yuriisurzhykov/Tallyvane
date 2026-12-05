@@ -35,7 +35,7 @@
         "title": "Предпочтения",
         "minimumSalary": "Зарплата от",
         "salaryPlaceholder": "Сумма",
-        "salaryUnit": "₽ в год",
+        "salaryUnit": "$ в год",
         "regions": "Регионы",
         "addRegion": "Добавить регион",
         "positions": "Должности",
