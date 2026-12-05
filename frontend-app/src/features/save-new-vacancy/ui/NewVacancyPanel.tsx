@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApi } from "frontend-shared/api";
-import { Button } from "frontend-shared/ui/button";
 import { Field } from "frontend-shared/ui/field";
 import { Form } from "frontend-shared/ui/form";
+import { Heading } from "frontend-shared/ui/heading";
 import { Icon } from "frontend-shared/ui/icon";
+import { IconButton } from "frontend-shared/ui/icon-button";
 import { Panel } from "frontend-shared/ui/panel";
-import { TextArea } from "frontend-shared/ui/text-area";
+import { Spinner } from "frontend-shared/ui/spinner";
 import { VacanciesApi } from "@/entities/vacancy";
 import { useServerRequest } from "@/shared/api/client";
 import { consolePaths } from "@/shared/config";
@@ -22,6 +23,7 @@ export function NewVacancyPanel() {
     const router = useRouter();
     const saving = useServerRequest();
     const [linkOrText, setLinkOrText] = useState("");
+    const fieldLabel = strings("newVacancy.linkOrText");
     const failureKey = selectSaveVacancyFailureKey(saving.failure);
     const error = failureKey === null ? {} : { error: strings(failureKey) };
 
@@ -33,26 +35,32 @@ export function NewVacancyPanel() {
         });
 
     return (
-        <Panel variant="elevated" padding="lg" divided={false} title={strings("newVacancy.title")}>
-            <Form onFormSubmit={() => void saveVacancy()}>
-                <Field label={strings("newVacancy.linkOrText")} hideLabel {...error}>
-                    <TextArea
-                        rows={2}
+        <Panel
+            variant="elevated"
+            padding="lg"
+            divided={false}
+            header={<Heading level={2} variant="bodyStrong" className="text-center">{strings("newVacancy.title")}</Heading>}
+        >
+            <Form className="relative" onFormSubmit={() => void saveVacancy()}>
+                <Field label={fieldLabel} hideLabel {...error}>
+                    <textarea
+                        className="w-full field-sizing-content resize-none rounded-control-large border border-border-default bg-transparent py-stack ps-group-gap pe-[calc(var(--control-height-md)+2*var(--spacing-inline))] text-body text-text-primary placeholder:text-text-muted focus-visible:focus-ring aria-invalid:border-status-danger"
+                        rows={1}
                         value={linkOrText}
-                        placeholder={strings("newVacancy.linkOrText")}
+                        placeholder={fieldLabel}
                         onChange={(event) => { setLinkOrText(event.target.value); }}
                     />
                 </Field>
-                <Button
+                <IconButton
                     type="submit"
                     tone="primary"
-                    size="lg"
-                    block
-                    loading={saving.isPending}
-                    trailingIcon={<Icon name="chevronRight" />}
+                    label={strings("newVacancy.next")}
+                    className="absolute end-inline top-inline"
+                    disabled={saving.isPending}
+                    aria-busy={saving.isPending}
                 >
-                    {strings("newVacancy.next")}
-                </Button>
+                    {saving.isPending ? <Spinner /> : <Icon name="arrowRight" />}
+                </IconButton>
             </Form>
         </Panel>
     );

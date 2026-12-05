@@ -258,6 +258,8 @@
         "showMore": "Show more",
         "showClosed": "Show closed",
         "hideClosed": "Hide closed",
+        "emptyTitle": "No applications yet",
+        "emptyDescription": "Add your first vacancy above. You’ll be able to track the application status here.",
         "nothingFound": "Nothing found",
         "unnamedCompany": "Company not named",
         "changeStatus": "{company}: {status}. Change the status"

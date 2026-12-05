@@ -25,6 +25,8 @@ export interface SearchFieldOwnProps {
     readonly onSearch: (value: string) => void;
     /** @default 300 */
     readonly debounceMs?: number;
+    /** @default true */
+    readonly showSearchIcon?: boolean;
     /** Accessible name for the clear button. Only rendered while `value` is non-empty. */
     readonly clearLabel: string;
 }
@@ -61,6 +63,7 @@ export function SearchField({
     onChange,
     onSearch,
     debounceMs = 300,
+    showSearchIcon = true,
     clearLabel,
     size = "md",
     className,
@@ -112,7 +115,7 @@ export function SearchField({
             role="searchbox"
             value={value}
             onChange={onChange}
-            leading={<Icon name="search" />}
+            leading={showSearchIcon ? <Icon name="search" /> : null}
             trailing={
                 value ? (
                     <IconButton label={clearLabel} tone="ghost" size={CLEAR_SIZE[size]} onClick={handleClear}>
