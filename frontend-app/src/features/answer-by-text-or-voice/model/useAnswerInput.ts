@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { sentMessageHistory } from "@/shared/lib";
 import { useSpeechRecording, type SpeechRecording } from "./useSpeechRecording";
 
 export type AnswerInputMode = "text" | "voice";
@@ -54,7 +55,9 @@ export function useAnswerInput(initialMode: AnswerInputMode, onAnswer: (answer: 
     const sendDraft = () => {
         setProblem(null);
         setDraft("");
-        onAnswer({ words: draft.trim(), channel: "typed" });
+        const words = draft.trim();
+        sentMessageHistory.remember(words);
+        onAnswer({ words, channel: "typed" });
     };
     const startRecording = () => {
         setProblem(null);
@@ -67,7 +70,9 @@ export function useAnswerInput(initialMode: AnswerInputMode, onAnswer: (answer: 
     const sendRecording = () => {
         void finish().then((words) => {
             returnToText(words === "" ? "nothing-heard" : null);
-            if (words !== "") onAnswer({ words, channel: "voice" });
+            if (words === "") return;
+            sentMessageHistory.remember(words);
+            onAnswer({ words, channel: "voice" });
         });
     };
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Composer } from "./Composer";
@@ -50,6 +51,80 @@ describe("Composer", () => {
         const busy = setup("hello", true);
         fireEvent.keyDown(screen.getByLabelText("What's new"), { key: "Enter" });
         expect(busy.onSubmit).not.toHaveBeenCalled();
+    });
+});
+
+describe("Composer recalling sent messages", () => {
+    function Recalling({ sentMessages }: { readonly sentMessages: readonly string[] }) {
+        const [value, setValue] = useState("");
+        return (
+            <Composer
+                label="Message"
+                placeholder="Write"
+                submitLabel="Send"
+                value={value}
+                onChange={setValue}
+                onSubmit={vi.fn()}
+                sentMessages={sentMessages}
+            />
+        );
+    }
+
+    function setupRecall(sentMessages: readonly string[] = ["first", "second"]) {
+        render(<Recalling sentMessages={sentMessages} />);
+        const field = screen.getByLabelText<HTMLTextAreaElement>("Message");
+        const press = (key: string, extra: object = {}) => fireEvent.keyDown(field, { key, ...extra });
+        const type = (text: string) => fireEvent.change(field, { target: { value: text } });
+        return { field, press, type };
+    }
+
+    it("walks back to the oldest on ArrowUp and forward to an empty field on ArrowDown", () => {
+        const { field, press } = setupRecall();
+
+        press("ArrowUp");
+        expect(field).toHaveValue("second");
+        press("ArrowUp");
+        expect(field).toHaveValue("first");
+        press("ArrowUp");
+        expect(field).toHaveValue("first");
+        press("ArrowDown");
+        expect(field).toHaveValue("second");
+        press("ArrowDown");
+        expect(field).toHaveValue("");
+    });
+
+    it("never replaces words the person typed or edited", () => {
+        const { field, press, type } = setupRecall();
+
+        type("draft");
+        press("ArrowUp");
+        expect(field).toHaveValue("draft");
+
+        type("");
+        press("ArrowUp");
+        type("second, changed");
+        press("ArrowUp");
+        expect(field).toHaveValue("second, changed");
+    });
+
+    it("leaves the arrows to the cursor once it has moved, or with a modifier held", () => {
+        const { field, press } = setupRecall();
+
+        press("ArrowUp", { shiftKey: true });
+        expect(field).toHaveValue("");
+
+        press("ArrowUp");
+        field.setSelectionRange(0, 0);
+        press("ArrowUp");
+        expect(field).toHaveValue("second");
+    });
+
+    it("does nothing when nothing has been sent", () => {
+        const { field, press } = setupRecall([]);
+
+        press("ArrowUp");
+
+        expect(field).toHaveValue("");
     });
 });
 

@@ -6,6 +6,7 @@ import { IconButton } from "../../atoms/icon-button";
 import { Numeric } from "../../atoms/numeric";
 import { Waveform } from "../../atoms/waveform";
 import { FileDrop } from "../../molecules/file-drop";
+import { useSentMessageRecall } from "./use-sent-message-recall";
 
 interface ComposerFrameProps {
     readonly onSubmit: () => void;
@@ -39,6 +40,8 @@ export type ComposerTextProps = ComposerFrameProps &
         readonly maxLength?: number;
         /** The text area itself, for a screen that moves the cursor here when the person chooses to answer. */
         readonly fieldRef?: Ref<HTMLTextAreaElement>;
+        /** Messages sent earlier, oldest first. ArrowUp in an empty field brings them back. */
+        readonly sentMessages?: readonly string[];
     };
 
 export type ComposerVoiceProps = ComposerFrameProps & {
@@ -72,6 +75,8 @@ export type ComposerProps = ComposerTextProps | ComposerVoiceProps | ComposerFil
 
 type Submit = (event: SyntheticEvent) => void;
 
+const NOTHING_SENT: readonly string[] = [];
+
 function hasSomethingToSend(props: ComposerProps): boolean {
     if (props.mode === "voice") return true;
     if (props.mode === "file") return props.file !== null;
@@ -83,8 +88,8 @@ function hasSomethingToSend(props: ComposerProps): boolean {
  * line high, because it is the single thing on the screen that is always there; a taller field keeps the same
  * corner radius and straightens its sides.
  *
- * `mode` picks what fills the frame: a text field, a voice recording or a file. In text, Enter sends and
- * Shift+Enter starts a new line. Nothing is sent while there is nothing to send or a send is under way. All state
+ * `mode` picks what fills the frame: a text field, a voice recording or a file. In text, Enter sends,
+ * Shift+Enter starts a new line and ArrowUp recalls what was sent. Nothing is sent while there is nothing to send or a send is under way. All state
  * is the caller's; this component records nothing and keeps no timer.
  */
 export function Composer(props: ComposerProps) {
@@ -126,11 +131,13 @@ export function Composer(props: ComposerProps) {
 }
 
 function TextContent(props: ComposerTextProps & { readonly onEnter: Submit }) {
-    const { label, placeholder, value, onChange, maxLength, fieldRef, onEnter } = props;
+    const { label, placeholder, value, onChange, maxLength, fieldRef, onEnter, sentMessages = NOTHING_SENT } = props;
     const id = useId();
+    const recall = useSentMessageRecall(sentMessages, value, onChange);
 
     const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) onEnter(event);
+        else recall(event);
     };
 
     return (

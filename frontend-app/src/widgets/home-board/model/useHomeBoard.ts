@@ -5,6 +5,7 @@ import { ProblemError, useApi } from "frontend-shared/api";
 import { Career, type Home } from "@/entities/career";
 import { Stories, type Story } from "@/entities/story";
 import { useAuthStrings } from "@/shared/i18n/auth";
+import { sentMessageHistory } from "@/shared/lib";
 
 export interface HomeBoardState {
     readonly home: Home | null;
@@ -61,6 +62,7 @@ export function useHomeBoard(): HomeBoardState {
     const send = useCallback(async () => {
         setBusy(true);
         setNotice(null);
+        sentMessageHistory.remember(words);
         try {
             setKept(await stories.tell(words, continuing));
             setWords("");
